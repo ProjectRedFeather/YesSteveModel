@@ -1,0 +1,31 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="Apache-2.0"
+issueTrackerURL="https://github.com/YesSteveModel/YSM-Wiki-Issues/issues"
+
+[[mods]]
+    modId="ysm"
+    version="${mod_version}"
+    displayName="Yes Steve Model"
+    displayURL="https://ysm.cfpa.team/"
+    logoFile="ysm.png"
+    credits="bernie-g (GeckoLib), fadookie (mclib), TT432 & SQwatermark (helped me solve many difficult problems)"
+    authors="YS Group, TartaricAcid, TomatoPuddin, AryochiL"
+    description="A mod based on GeckoLib that modifies the player model"
+
+[[dependencies.ysm]]
+    modId="neoforge"
+    type="required"
+    versionRange="[26.2,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.ysm]]
+    modId="minecraft"
+    type="required"
+    versionRange="[26.2,26.3)"
+    ordering="NONE"
+    side="BOTH"
+
+[[mixins]]
+config = "ysm.mixins.json"

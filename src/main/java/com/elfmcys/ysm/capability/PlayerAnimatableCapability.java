@@ -1,7 +1,5 @@
 package com.elfmcys.ysm.capability;
 
-import com.elfmcys.ysm.client.compat.FirstPersonCompat;
-import com.elfmcys.ysm.client.compat.bettercombat.BetterCombatCompat;
 import com.elfmcys.ysm.client.entity.CustomPlayerEntity;
 import com.elfmcys.ysm.client.model.ModelRenderTarget;
 import com.elfmcys.ysm.client.model.ModelRenderTargetLease;
@@ -13,12 +11,9 @@ import it.unimi.dsi.fastutil.ints.Int2FloatMap;
 import it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-@OnlyIn(Dist.CLIENT)
 public final class PlayerAnimatableCapability extends CustomPlayerEntity {
     private final ClientRoamingSession roamingSession;
 
@@ -78,17 +73,6 @@ public final class PlayerAnimatableCapability extends CustomPlayerEntity {
                 if (model.getFirstPersonHead() != null) {
                     model.getFirstPersonHead().setHidden(true);
                 }
-                if (model.getFirstPersonViewLocator() != null) {
-                    FirstPersonCompat.setHeadPos(model.getFirstPersonViewLocator().getPivot().y * getHeightScale());
-                } else if (update) {
-                    // TODO
-                    /*
-                    if (!model.headBones().isEmpty()) {
-                        var head = model.headBones().get(model.headBones().size() - 1);
-                        FirstPersonCompat.setHeadPos(head == null ? 24f : (head.getPivotY() * getHeightScale()));
-                    }
-                    */
-                }
             }
         }
     }
@@ -96,13 +80,6 @@ public final class PlayerAnimatableCapability extends CustomPlayerEntity {
     @Override
     protected void recoverLastCodedAnimation(boolean lastFrameUpdated) {
         super.recoverLastCodedAnimation(lastFrameUpdated);
-
-        AnimatedGeoModel model = getLoadedGeoModel();
-        if (model != null && isLocalPlayer()) {
-            if ((FirstPersonCompat.isInstalled() || BetterCombatCompat.isInstalled()) && model.getFirstPersonHead() != null) {
-                model.getFirstPersonHead().setHidden(false);
-            }
-        }
     }
 
     public void resetRoamingVars(int modelHashShort, Int2FloatOpenHashMap vars) {

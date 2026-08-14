@@ -1,8 +1,6 @@
 package com.elfmcys.ysm.network.forge;
 
-import com.elfmcys.ysm.capability.AuthModelsCapabilityProvider;
-import com.elfmcys.ysm.capability.ModelInfoCapabilityProvider;
-import com.elfmcys.ysm.capability.StarModelsCapabilityProvider;
+import com.elfmcys.ysm.init.ModAttachments;
 import com.elfmcys.ysm.client.model.ClientModelService;
 import com.elfmcys.ysm.model.server.ServerModelService;
 import com.elfmcys.ysm.network.NetworkHandler;
@@ -18,11 +16,10 @@ import com.elfmcys.ysm.config.ServerConfig;
 import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.model.ModelRuntime;
 import com.elfmcys.ysm.model.catalog.DefaultAnimationKey;
-import net.minecraftforge.fml.ModList;
+import net.neoforged.fml.ModList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 import java.util.Set;
@@ -54,7 +51,7 @@ public final class HandshakeHandler {
 
     public static void sendServerHello(ServerPlayer player) {
         var hello = createServerHello();
-        GameServerPlayerStateSession.offer(player.connection.connection,
+        GameServerPlayerStateSession.offer(player.connection.getConnection(),
                 ProtocolPolicies.fromServerHello(hello));
         NetworkHandler.sendToClientPlayer(hello, player);
     }
@@ -71,7 +68,7 @@ public final class HandshakeHandler {
     }
 
     public static void handleServerHello(HandshakeV0.ServerHello message,
-                                         Supplier<NetworkEvent.Context> contextSupplier) {
+                                         Supplier<ForgePayloadContext> contextSupplier) {
         var context = contextSupplier.get();
         if (!message.getProtocolVersion().equals(ProtocolVersion.CURRENT)) {
             context.getNetworkManager().disconnect(Component.literal(
@@ -123,7 +120,8 @@ public final class HandshakeHandler {
             context.setPacketHandled(true);
             return;
         }
-        if (!ClientSessionRuntime.acceptGameServer(profile, policy)) {
+        var accepted = ClientSessionRuntime.acceptGameServer(profile, policy);
+        if (!accepted) {
             context.setPacketHandled(true);
             return;
         }
@@ -136,7 +134,7 @@ public final class HandshakeHandler {
     }
 
     public static void handleClientHello(HandshakeV0.ClientHello message,
-                                         Supplier<NetworkEvent.Context> contextSupplier) {
+                                         Supplier<ForgePayloadContext> contextSupplier) {
         var context = contextSupplier.get();
         var player = context.getSender();
         if (player == null) {
@@ -203,15 +201,14 @@ public final class HandshakeHandler {
             return;
         }
         context.enqueueWork(() -> {
-            player.getCapability(ModelInfoCapabilityProvider.MODEL_INFO_CAP).ifPresent(capability -> {
-                capability.setMandatory(false);
-                capability.applyClientAnimation("");
-            });
+            var modelInfoCap = player.getData(ModAttachments.MODEL_INFO.get());
+            modelInfoCap.setMandatory(false);
+            modelInfoCap.applyClientAnimation("");
             PlayerStateHandler.sendAuthoritativeFull(player, false);
-            player.getCapability(AuthModelsCapabilityProvider.AUTH_MODELS_CAP).ifPresent(capability ->
-                    NetworkHandler.sendToClientPlayer(ControlHandler.authorizedModels(capability.getAuthModels(), 1), player));
-            player.getCapability(StarModelsCapabilityProvider.STAR_MODELS_CAP).ifPresent(capability ->
-                    NetworkHandler.sendToClientPlayer(ControlHandler.starredModels(capability.getStarModels(), 1), player));
+            var authModelsCap = player.getData(ModAttachments.AUTH_MODELS.get());
+            NetworkHandler.sendToClientPlayer(ControlHandler.authorizedModels(authModelsCap.getAuthModels(), 1), player);
+            var starModelsCap = player.getData(ModAttachments.STAR_MODELS.get());
+            NetworkHandler.sendToClientPlayer(ControlHandler.starredModels(starModelsCap.getStarModels(), 1), player);
             ServerModelService.instance().sendCatalog(player);
         });
         context.setPacketHandled(true);
@@ -261,10 +258,10 @@ public final class HandshakeHandler {
             Minecraft.getInstance().execute(() -> {
                 var player = Minecraft.getInstance().player;
                 if (player != null) {
-                    player.displayClientMessage(Component.literal(
+                    player.sendSystemMessage(Component.literal(
                             "YSM version differs from the server (client " + local
                                     + ", server " + peerVersion
-                                    + "); animation compatibility check passed."), false);
+                                    + "); animation compatibility check passed."));
                 }
             });
         }

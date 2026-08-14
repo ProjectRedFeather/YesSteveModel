@@ -25,7 +25,7 @@
 package com.elfmcys.ysm.molang.parser.ast;
 
 import com.elfmcys.ysm.geckolib3.core.molang.util.StringPool;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -42,7 +42,7 @@ import java.util.Objects;
 public final class StringExpression implements Expression {
     private final String value;
     private final int pooledValue;
-    private ResourceLocation cachedValue;
+    private Identifier cachedValue;
 
     public StringExpression(final @NotNull String value) {
         this.value = Objects.requireNonNull(value, "value");
@@ -74,11 +74,11 @@ public final class StringExpression implements Expression {
     }
 
     @Nullable
-    public ResourceLocation getCachedValue() {
+    public Identifier getCachedValue() {
         return cachedValue;
     }
 
-    public void setCachedValue(@Nullable final ResourceLocation cachedValue) {
+    public void setCachedValue(@Nullable final Identifier cachedValue) {
         this.cachedValue = cachedValue;
     }
 

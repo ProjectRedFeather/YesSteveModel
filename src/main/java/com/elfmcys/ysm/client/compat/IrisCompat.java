@@ -5,22 +5,18 @@ import com.elfmcys.ysm.client.texture.CustomPBRTextureSet;
 import com.elfmcys.ysm.info.type.PBRTextureType;
 import com.elfmcys.ysm.natives.render.VertexFormatType;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import net.irisshaders.iris.api.v0.IrisApi;
-import net.irisshaders.iris.texture.pbr.loader.PBRTextureLoader;
-import net.irisshaders.iris.texture.pbr.loader.PBRTextureLoaderRegistry;
-import net.irisshaders.iris.uniforms.CapturedRenderingState;
-import net.irisshaders.iris.vertices.IrisVertexFormats;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraftforge.fml.ModList;
+import net.neoforged.fml.ModList;
 import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.util.Optional;
 import java.util.function.LongSupplier;
 
 import static com.elfmcys.ysm.natives.render.VertexFormatType.IRIS_54;
 import static com.elfmcys.ysm.natives.render.VertexFormatType.IRIS_55;
 import static com.elfmcys.ysm.natives.render.VertexFormatType.IRIS_56;
-import static com.elfmcys.ysm.natives.render.VertexFormatType.IRIS_56_AR;
 
 public class IrisCompat {
     private static final String MOD_ID = "oculus";
@@ -28,18 +24,22 @@ public class IrisCompat {
     private static LongSupplier ENTITY_ID_GETTER;
     private static VertexFormat ENTITY_FORMAT;
 
+    // Reflection caches for shadow-pass query.
+    private static Object irisApiInstance;
+    private static Method isRenderingShadowPassMethod;
+
+    // Reflection caches for entity-id query.
+    private static Object capturedRenderingStateInstance;
+    private static Method getEntityMethod;
+    private static Method getBlockEntityMethod;
+    private static Method getItemMethod;
+
     public static void init() {
         ModList.get().getModContainerById(MOD_ID).ifPresent(mod -> {
             try {
-                if (mod.getModInfo().getVersion().compareTo(new DefaultArtifactVersion("1.7.0")) >= 0) {
-                    ENTITY_FORMAT = IrisVertexFormats.ENTITY;
-                    ENTITY_ID_GETTER = IrisCompat::getEntityIdModern;
-                    PBRLoader.register();
-                } else {
-                    ENTITY_FORMAT = net.coderbot.iris.vertices.IrisVertexFormats.ENTITY;
-                    ENTITY_ID_GETTER = IrisCompat::getEntityIdLegacy;
-                    LegacyPBRLoader.register();
-                }
+                boolean isModern = mod.getModInfo().getVersion().compareTo(new DefaultArtifactVersion("1.7.0")) >= 0;
+                String pkg = isModern ? "net.irisshaders.iris" : "net.coderbot.iris";
+                setupIris(pkg);
                 ENTITY_ID_GETTER.getAsLong();
                 isRenderingShadow();
                 INSTALLED = true;
@@ -52,10 +52,104 @@ public class IrisCompat {
         });
     }
 
+    private static void setupIris(String pkg) throws Exception {
+        // Vertex format: IrisVertexFormats.ENTITY
+        Class<?> vertexFormatsClass = Class.forName(pkg + ".vertices.IrisVertexFormats");
+        Field entityField = vertexFormatsClass.getField("ENTITY");
+        ENTITY_FORMAT = (VertexFormat) entityField.get(null);
+
+        // Captured rendering state: CapturedRenderingState.INSTANCE
+        Class<?> capturedStateClass = Class.forName(pkg + ".uniforms.CapturedRenderingState");
+        Field instanceField = capturedStateClass.getField("INSTANCE");
+        capturedRenderingStateInstance = instanceField.get(null);
+        getEntityMethod = capturedStateClass.getMethod("getCurrentRenderedEntity");
+        getBlockEntityMethod = capturedStateClass.getMethod("getCurrentRenderedBlockEntity");
+        getItemMethod = capturedStateClass.getMethod("getCurrentRenderedItem");
+
+        ENTITY_ID_GETTER = IrisCompat::getEntityIdViaReflection;
+
+        // Iris API: IrisApi.getInstance().isRenderingShadowPass()
+        // The API class lives under the irisshaders package; older builds may not expose it.
+        try {
+            Class<?> irisApiClass = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+            Method getInstance = irisApiClass.getMethod("getInstance");
+            irisApiInstance = getInstance.invoke(null);
+            isRenderingShadowPassMethod = irisApiClass.getMethod("isRenderingShadowPass");
+        } catch (ClassNotFoundException ignored) {
+            // Older Iris builds may not expose this API; shadow-pass detection will be disabled.
+            irisApiInstance = null;
+            isRenderingShadowPassMethod = null;
+        }
+
+        // PBR loader registration via dynamic proxy.
+        registerPBRLoader(pkg);
+    }
+
+    private static void registerPBRLoader(String pkg) throws Exception {
+        String loaderClassName = pkg + ".texture.pbr.loader.PBRTextureLoader";
+        String consumerClassName = loaderClassName + "$PBRTextureConsumer";
+        String registryClassName = pkg + ".texture.pbr.loader.PBRTextureLoaderRegistry";
+
+        Class<?> loaderClass = Class.forName(loaderClassName);
+        Class<?> consumerClass = Class.forName(consumerClassName);
+        Class<?> registryClass = Class.forName(registryClassName);
+
+        // Locate the consumer accept methods by name (parameter type varies across Iris versions).
+        Method acceptNormal = null;
+        Method acceptSpecular = null;
+        for (Method m : consumerClass.getMethods()) {
+            String name = m.getName();
+            if (name.equals("acceptNormalTexture") && m.getParameterCount() == 1) {
+                acceptNormal = m;
+            } else if (name.equals("acceptSpecularTexture") && m.getParameterCount() == 1) {
+                acceptSpecular = m;
+            }
+        }
+        final Method acceptNormalFinal = acceptNormal;
+        final Method acceptSpecularFinal = acceptSpecular;
+
+        // Build a proxy implementing PBRTextureLoader whose load() forwards to our texture logic.
+        Object loaderProxy = Proxy.newProxyInstance(
+                loaderClass.getClassLoader(),
+                new Class<?>[]{loaderClass},
+                (proxy, method, args) -> {
+                    if ("load".equals(method.getName()) && args != null && args.length == 3) {
+                        CustomPBRTextureSet texture = (CustomPBRTextureSet) args[0];
+                        Object consumer = args[2];
+
+                        var normalTexture = texture.getPBRTextures().get(PBRTextureType.NORMAL);
+                        if (normalTexture != null && acceptNormalFinal != null) {
+                            acceptNormalFinal.invoke(consumer, normalTexture);
+                        }
+                        var specularTexture = texture.getPBRTextures().get(PBRTextureType.SPECULAR);
+                        if (specularTexture != null && acceptSpecularFinal != null) {
+                            acceptSpecularFinal.invoke(consumer, specularTexture);
+                        }
+                    }
+                    return null;
+                }
+        );
+
+        // PBRTextureLoaderRegistry.INSTANCE.register(CustomPBRTextureSet.class, proxy)
+        Field registryInstanceField = registryClass.getField("INSTANCE");
+        Object registry = registryInstanceField.get(null);
+
+        Method registerMethod = null;
+        for (Method m : registryClass.getMethods()) {
+            if ("register".equals(m.getName()) && m.getParameterCount() == 2) {
+                registerMethod = m;
+                break;
+            }
+        }
+        if (registerMethod != null) {
+            registerMethod.invoke(registry, CustomPBRTextureSet.class, loaderProxy);
+        }
+    }
+
     public static Optional<VertexFormatType> determineVertexFormatType(VertexFormat vertexFormat) {
         if (INSTALLED && ENTITY_FORMAT == vertexFormat) {
             if (vertexFormat.getVertexSize() == 56) {
-                return Optional.of(ARCompat.isInstalled() ? IRIS_56_AR : IRIS_56);
+                return Optional.of(IRIS_56);
             }
             if (vertexFormat.getVertexSize() == 55) {   // 逆天设计
                 return Optional.of(IRIS_55);
@@ -73,70 +167,28 @@ public class IrisCompat {
     }
 
     public static boolean isRenderingShadow() {
-        return INSTALLED && IrisApi.getInstance().isRenderingShadowPass();
+        if (!INSTALLED || irisApiInstance == null || isRenderingShadowPassMethod == null) {
+            return false;
+        }
+        try {
+            return (boolean) isRenderingShadowPassMethod.invoke(irisApiInstance);
+        } catch (Exception e) {
+            return false;
+        }
     }
 
-    private static long getEntityIdLegacy() {
-        short s0 = (short) net.coderbot.iris.uniforms.CapturedRenderingState.INSTANCE.getCurrentRenderedEntity();
-        short s1 = (short) net.coderbot.iris.uniforms.CapturedRenderingState.INSTANCE.getCurrentRenderedBlockEntity();
-        short s2 = (short) net.coderbot.iris.uniforms.CapturedRenderingState.INSTANCE.getCurrentRenderedItem();
-        return s0 | ((long) s1 << 16) | ((long) s2 << 32);     // little endian
+    private static long getEntityIdViaReflection() {
+        try {
+            short s0 = ((Number) getEntityMethod.invoke(capturedRenderingStateInstance)).shortValue();
+            short s1 = ((Number) getBlockEntityMethod.invoke(capturedRenderingStateInstance)).shortValue();
+            short s2 = ((Number) getItemMethod.invoke(capturedRenderingStateInstance)).shortValue();
+            return s0 | ((long) s1 << 16) | ((long) s2 << 32);     // little endian
+        } catch (Exception e) {
+            return 0;
+        }
     }
 
     public static long getEntityId() {
         return INSTALLED ? ENTITY_ID_GETTER.getAsLong() : 0;
-    }
-
-    private static long getEntityIdModern() {
-        short s0 = (short) CapturedRenderingState.INSTANCE.getCurrentRenderedEntity();
-        short s1 = (short) CapturedRenderingState.INSTANCE.getCurrentRenderedBlockEntity();
-        short s2 = (short) CapturedRenderingState.INSTANCE.getCurrentRenderedItem();
-        return s0 | ((long) s1 << 16) | ((long) s2 << 32);     // little endian
-    }
-
-    private static class LegacyPBRLoader implements net.coderbot.iris.texture.pbr.loader.PBRTextureLoader<CustomPBRTextureSet> {
-        private static final LegacyPBRLoader INSTANCE = new LegacyPBRLoader();
-
-        private LegacyPBRLoader() {
-        }
-
-        @Override
-        public void load(CustomPBRTextureSet texture, ResourceManager resourceManager, PBRTextureConsumer pbrTextureConsumer) {
-            var normalTexture = texture.getPBRTextures().get(PBRTextureType.NORMAL);
-            if (normalTexture != null) {
-                pbrTextureConsumer.acceptNormalTexture(normalTexture);
-            }
-            var specularTexture = texture.getPBRTextures().get(PBRTextureType.SPECULAR);
-            if (specularTexture != null) {
-                pbrTextureConsumer.acceptSpecularTexture(specularTexture);
-            }
-        }
-
-        public static void register() {
-            net.coderbot.iris.texture.pbr.loader.PBRTextureLoaderRegistry.INSTANCE.register(CustomPBRTextureSet.class, INSTANCE);
-        }
-    }
-
-    private static class PBRLoader implements PBRTextureLoader<CustomPBRTextureSet> {
-        private static final PBRLoader INSTANCE = new PBRLoader();
-
-        private PBRLoader(){
-        }
-
-        @Override
-        public void load(CustomPBRTextureSet texture, ResourceManager resourceManager, PBRTextureLoader.PBRTextureConsumer pbrTextureConsumer) {
-            var normalTexture = texture.getPBRTextures().get(PBRTextureType.NORMAL);
-            if (normalTexture != null) {
-                pbrTextureConsumer.acceptNormalTexture(normalTexture);
-            }
-            var specularTexture = texture.getPBRTextures().get(PBRTextureType.SPECULAR);
-            if (specularTexture != null) {
-                pbrTextureConsumer.acceptSpecularTexture(specularTexture);
-            }
-        }
-
-        public static void register() {
-            PBRTextureLoaderRegistry.INSTANCE.register(CustomPBRTextureSet.class, INSTANCE);
-        }
     }
 }

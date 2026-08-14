@@ -3,16 +3,6 @@ package com.elfmcys.ysm.client.animation.molang;
 import com.elfmcys.ysm.capability.PlayerAnimatableCapability;
 import com.elfmcys.ysm.client.animation.Priority;
 import com.elfmcys.ysm.client.animation.molang.functions.*;
-import com.elfmcys.ysm.client.compat.backpack.sophisticated.SophisticatedCompat;
-import com.elfmcys.ysm.client.compat.bettercombat.BetterCombatCompat;
-import com.elfmcys.ysm.client.compat.carryon.CarryOnCompat;
-import com.elfmcys.ysm.client.compat.create.CreateCompat;
-import com.elfmcys.ysm.client.compat.immersivemelodies.ImmersiveMelodiesCompat;
-import com.elfmcys.ysm.client.compat.ironsspellbooks.IronsSpellBooksCompat;
-import com.elfmcys.ysm.client.compat.parcool.ParCoolCompat;
-import com.elfmcys.ysm.client.compat.slashblade.SlashBladeCompat;
-import com.elfmcys.ysm.client.compat.swem.SwemCompat;
-import com.elfmcys.ysm.client.compat.tacz.TACZCompat;
 import com.elfmcys.ysm.client.controller.collections.PlayerControllerCollection;
 import com.elfmcys.ysm.client.entity.CustomPlayerEntity;
 import com.elfmcys.ysm.client.entity.IPreviewEntity;
@@ -81,18 +71,6 @@ public class CtrlBinding extends ContextBinding {
         function("armor", ArmorCheck.armorCheck());
         function("ride", RideCheck.rideCheck());
 
-        // 模组的
-        CarryOnCompat.addBinding(this);
-        TACZCompat.addBinding(this);
-        SwemCompat.addBinding(this);
-        ParCoolCompat.addBinding(this);
-        SlashBladeCompat.addBinding(this);
-        SophisticatedCompat.addBinding(this);
-        CreateCompat.addBinding(this);
-        BetterCombatCompat.addBinding(this);
-        ImmersiveMelodiesCompat.addBinding(this);
-        IronsSpellBooksCompat.addBinding(this);
-
         // 硬编码预测函数用
         constValue("state_continue", STATE_CONTINUE);
         constValue("state_stop", STATE_STOP);
@@ -146,15 +124,6 @@ public class CtrlBinding extends ContextBinding {
             return false;
         }
 
-        // 跑酷
-        if (entity instanceof Player player) {
-            boolean parcool = ParCoolCompat.hasAnimation(player);
-            if (parcool) {
-                stateTracker.setMainAnimationCache("");
-                return false;
-            }
-        }
-
         // 载具
         Entity vehicle = entity.getVehicle();
         if (vehicle != null && vehicle.isAlive()) {
@@ -175,7 +144,7 @@ public class CtrlBinding extends ContextBinding {
     }
 
     private static boolean isMoving(LivingEntity entity) {
-        float partialTick = Minecraft.getInstance().getPartialTick();
+        float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         float limbSwingAmount = entity.walkAnimation.speed(partialTick);
         return Math.abs(limbSwingAmount) > MIN_SPEED;
     }

@@ -3,13 +3,12 @@ package com.elfmcys.ysm.client.animation.molang.functions;
 import com.elfmcys.ysm.geckolib3.core.molang.context.IContext;
 import com.elfmcys.ysm.geckolib3.core.molang.function.entity.LivingEntityFunction;
 import com.elfmcys.ysm.molang.runtime.ExecutionContext;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.tags.ITagManager;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.apache.commons.lang3.StringUtils;
 
 public class RideCheck extends LivingEntityFunction {
@@ -50,7 +49,7 @@ public class RideCheck extends LivingEntityFunction {
         String subInput = input.substring(1);
         EntityType<?> entityType = checkEntity.getType();
         if (input.startsWith(ID_PREFIX)) {
-            ResourceLocation registryName = ForgeRegistries.ENTITY_TYPES.getKey(entityType);
+            Identifier registryName = BuiltInRegistries.ENTITY_TYPE.getKey(entityType);
             if (registryName == null) {
                 return FALSE;
             }
@@ -59,13 +58,8 @@ public class RideCheck extends LivingEntityFunction {
         }
 
         if (input.startsWith(TAG_PREFIX)) {
-            ITagManager<EntityType<?>> tags = ForgeRegistries.ENTITY_TYPES.tags();
-            if (tags == null) {
-                return FALSE;
-            }
-            ResourceLocation tag = new ResourceLocation(subInput);
-            TagKey<EntityType<?>> tagKey = tags.createTagKey(tag);
-            return entityType.is(tagKey) ? TRUE : FALSE;
+            TagKey<EntityType<?>> tagKey = TagKey.create(BuiltInRegistries.ENTITY_TYPE.key(), Identifier.parse(subInput));
+            return entityType.builtInRegistryHolder().is(tagKey) ? TRUE : FALSE;
         }
 
         return FALSE;

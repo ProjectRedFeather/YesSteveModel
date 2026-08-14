@@ -6,11 +6,10 @@ import com.sun.jna.NativeLibrary;
 import com.sun.jna.Platform;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringUtil;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.ModLoadingStage;
-import net.minecraftforge.fml.ModLoadingWarning;
-import net.minecraftforge.fml.loading.FMLPaths;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.ModLoadingContext;
+import net.neoforged.fml.ModLoadingIssue;
+import net.neoforged.fml.loading.FMLPaths;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -446,11 +445,9 @@ public final class NativeLibUtil {
     }
 
     @SuppressWarnings("removal")
-    public static ModLoadingWarning getUnavailableWarning() {
-        return new ModLoadingWarning(
-                ModLoadingContext.get().getActiveContainer().getModInfo(),
-                ModLoadingStage.SIDED_SETUP,
-                UNSUPPORTED_MSG_KEY, UNSUPPORTED_MSG_CTX);
+    public static ModLoadingIssue getUnavailableWarning() {
+        return ModLoadingIssue.warning(UNSUPPORTED_MSG_KEY, UNSUPPORTED_MSG_CTX)
+                .withAffectedMod(ModLoadingContext.get().getActiveContainer().getModInfo());
     }
 
     /**

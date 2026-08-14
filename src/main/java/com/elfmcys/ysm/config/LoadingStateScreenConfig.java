@@ -1,12 +1,12 @@
 package com.elfmcys.ysm.config;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 public class LoadingStateScreenConfig {
-    public static ForgeConfigSpec.BooleanValue DISABLE_LOADING_STATE_SCREEN;
-    public static ForgeConfigSpec.EnumValue<Position> LOADING_STATE_POSITION;
+    public static ModConfigSpec.BooleanValue DISABLE_LOADING_STATE_SCREEN;
+    public static ModConfigSpec.EnumValue<Position> LOADING_STATE_POSITION;
 
-    public static void init(ForgeConfigSpec.Builder builder) {
+    public static void init(ModConfigSpec.Builder builder) {
         builder.push("loading_state_screen");
 
         builder.comment("Whether to disable loading state screen");

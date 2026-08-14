@@ -1,7 +1,6 @@
 package com.elfmcys.ysm.mixin;
 
 import com.elfmcys.ysm.YesSteveModel;
-import com.elfmcys.ysm.client.compat.touhoulittlemaid.TlmCommonCompat;
 import com.elfmcys.ysm.event.CapabilityEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -13,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Projectile.class)
 public class ProjectileEntityMixin {
-    @Inject(at = @At("RETURN"), method = "setOwner(Lnet/minecraft/world/entity/Entity;)V")
+    @Inject(at = @At("RETURN"), method = "setOwner(Lnet/minecraft/world/entity/Entity;)V", remap = false)
     private void setOwner(Entity owner, CallbackInfo callbackInfo) {
         if (!YesSteveModel.isAvailable()) {
             return;
@@ -25,8 +24,6 @@ public class ProjectileEntityMixin {
         }
         if (owner instanceof ServerPlayer) {
             CapabilityEvent.onProjectileSetOwner(projectile, (ServerPlayer) owner);
-        } else if (TlmCommonCompat.isMaid(owner)) {
-            TlmCommonCompat.onProjectileSetOwner(projectile, owner);
         }
     }
 }

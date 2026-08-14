@@ -1,14 +1,12 @@
 package com.elfmcys.ysm.network.forge;
 
 import com.elfmcys.ysm.YesSteveModel;
-import com.elfmcys.ysm.capability.AuthModelsCapabilityProvider;
-import com.elfmcys.ysm.capability.ModelInfoCapabilityProvider;
+import com.elfmcys.ysm.capability.ClientAnimatableCache;
 import com.elfmcys.ysm.capability.ModelSelectionService;
-import com.elfmcys.ysm.capability.PlayerAnimatableCapabilityProvider;
-import com.elfmcys.ysm.capability.StarModelsCapabilityProvider;
+import com.elfmcys.ysm.init.ModAttachments;
+import net.minecraft.client.player.AbstractClientPlayer;
 import com.elfmcys.ysm.config.ServerConfig;
 import com.elfmcys.ysm.client.animation.molang.CustomMolangParser;
-import com.elfmcys.ysm.client.compat.touhoulittlemaid.TlmCommonCompat;
 import com.elfmcys.ysm.event.CapabilityEvent;
 import com.elfmcys.ysm.geckolib3.core.molang.value.IValue;
 import com.elfmcys.ysm.model.domain.ModelHash;
@@ -32,8 +30,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkEvent;
-
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Set;
@@ -63,7 +59,7 @@ public final class ControlHandler {
     }
 
     public static void handleSelectModel(ControlV0.SelectModelRequest message,
-                                         Supplier<NetworkEvent.Context> contextSupplier) {
+                                         Supplier<ForgePayloadContext> contextSupplier) {
         var context = contextSupplier.get();
         var sender = context.getSender();
         if (sender != null && message.hasModel()
@@ -77,69 +73,54 @@ public final class ControlHandler {
     }
 
     public static void handleAuthorizedModels(ControlV0.AuthorizedModelsSnapshot message,
-                                              Supplier<NetworkEvent.Context> contextSupplier) {
+                                              Supplier<ForgePayloadContext> contextSupplier) {
         var context = contextSupplier.get();
         var hashes = readHashSet(message.getModelHashes());
         if (hashes != null) context.enqueueWork(() -> {
             var player = Minecraft.getInstance().player;
-            if (player != null) player.getCapability(AuthModelsCapabilityProvider.AUTH_MODELS_CAP)
-                    .ifPresent(capability -> capability.setAuthModels(hashes));
+            if (player != null) player.getData(ModAttachments.AUTH_MODELS.get()).setAuthModels(hashes);
         });
         context.setPacketHandled(true);
     }
 
     public static void handleStarredModels(ControlV0.StarredModelsSnapshot message,
-                                           Supplier<NetworkEvent.Context> contextSupplier) {
+                                           Supplier<ForgePayloadContext> contextSupplier) {
         var context = contextSupplier.get();
         var hashes = readHashSet(message.getModelHashes());
         if (hashes != null) context.enqueueWork(() -> {
             var player = Minecraft.getInstance().player;
-            if (player != null) player.getCapability(StarModelsCapabilityProvider.STAR_MODELS_CAP)
-                    .ifPresent(capability -> capability.setStarModels(hashes));
+            if (player != null) player.getData(ModAttachments.STAR_MODELS.get()).setStarModels(hashes);
         });
         context.setPacketHandled(true);
     }
 
     public static void handleUpdateStar(ControlV0.UpdateStarredModelRequest message,
-                                        Supplier<NetworkEvent.Context> contextSupplier) {
+                                        Supplier<ForgePayloadContext> contextSupplier) {
         var context = contextSupplier.get();
         var sender = context.getSender();
         if (sender != null && message.getModelHash().length() == ModelHash.SIZE
                 && message.getOperation() != ControlV0.StarredModelOperation.STARRED_MODEL_OPERATION_UNSPECIFIED) {
             var hash = new ModelHash(message.getModelHash().array(), 0, message.getModelHash().length());
-            context.enqueueWork(() -> sender.getCapability(StarModelsCapabilityProvider.STAR_MODELS_CAP)
-                    .ifPresent(capability -> {
-                        if (message.getOperation() == ControlV0.StarredModelOperation.STARRED_MODEL_OPERATION_ADD) {
-                            capability.addModel(hash);
-                        } else {
-                            capability.removeModel(hash);
-                        }
-                    }));
-        }
-        context.setPacketHandled(true);
-    }
-
-    public static void handleEntityAnimation(ControlV0.EntityAnimationActionRequest message,
-                                             Supplier<NetworkEvent.Context> contextSupplier) {
-        var context = contextSupplier.get();
-        var sender = context.getSender();
-        if (sender != null && validNonPlayerTarget(message.hasTarget() ? message.getTarget() : null)) {
             context.enqueueWork(() -> {
-                var entity = sender.serverLevel().getEntity(message.getTarget().getEntityId());
-                if (!TlmCommonCompat.canControlMaid(entity, sender)) return;
-                if (message.hasStop() && message.getStop()) {
-                    TlmCommonCompat.setRouletteAnim(entity, "", -1);
-                } else if (message.hasPlay() && message.getPlay().getClassificationId().length() <= 128) {
-                    TlmCommonCompat.setRouletteAnim(entity, message.getPlay().getClassificationId(),
-                            message.getPlay().getAnimationIndex());
+                var capability = sender.getData(ModAttachments.STAR_MODELS.get());
+                if (message.getOperation() == ControlV0.StarredModelOperation.STARRED_MODEL_OPERATION_ADD) {
+                    capability.addModel(hash);
+                } else {
+                    capability.removeModel(hash);
                 }
             });
         }
         context.setPacketHandled(true);
     }
 
+    public static void handleEntityAnimation(ControlV0.EntityAnimationActionRequest message,
+                                             Supplier<ForgePayloadContext> contextSupplier) {
+        var context = contextSupplier.get();
+        context.setPacketHandled(true);
+    }
+
     public static void handleExecuteMolang(ControlV0.ExecuteMolangEvent message,
-                                           Supplier<NetworkEvent.Context> contextSupplier) {
+                                           Supplier<ForgePayloadContext> contextSupplier) {
         var context = contextSupplier.get();
         if (message.getTargets().length() <= MAX_MOLANG_TARGETS
                 && message.getExpression().length() <= MAX_EXPRESSION_LENGTH) {
@@ -149,14 +130,14 @@ public final class ControlHandler {
     }
 
     public static void handleSubmitRoulette(ControlV0.SubmitRouletteExpressionRequest message,
-                                            Supplier<NetworkEvent.Context> contextSupplier) {
+                                            Supplier<ForgePayloadContext> contextSupplier) {
         var context = contextSupplier.get();
         var sender = context.getSender();
         if (sender != null && message.hasTarget() && !message.getTarget().hasPlayerId()
                 && message.getExpression().length() <= MAX_EXPRESSION_LENGTH) {
             context.enqueueWork(() -> {
-                var entity = sender.serverLevel().getEntity(message.getTarget().getEntityId());
-                if (entity != sender && !TlmCommonCompat.canControlMaid(entity, sender)) return;
+                var entity = sender.level().getEntity(message.getTarget().getEntityId());
+                if (entity != sender) return;
                 var event = ControlV0.ExecuteMolangEvent.newInstance()
                         .addTargets(CommonV0.EntityRef.newInstance().setEntityId(entity.getId()))
                         .setExpression(message.getExpression());
@@ -167,7 +148,7 @@ public final class ControlHandler {
     }
 
     public static void handleEmitMolangSync(ControlV0.EmitMolangSync message,
-                                            Supplier<NetworkEvent.Context> contextSupplier) {
+                                            Supplier<ForgePayloadContext> contextSupplier) {
         var context = contextSupplier.get();
         var sender = context.getSender();
         if (sender != null && validArguments(message.getArguments())) {
@@ -182,24 +163,25 @@ public final class ControlHandler {
     }
 
     public static void handleMolangSync(ControlV0.MolangSyncEvent message,
-                                        Supplier<NetworkEvent.Context> contextSupplier) {
+                                        Supplier<ForgePayloadContext> contextSupplier) {
         var context = contextSupplier.get();
         if (message.hasSubject() && !message.getSubject().hasPlayerId() && validArguments(message.getArguments())) {
             context.enqueueWork(() -> {
                 var level = Minecraft.getInstance().level;
                 var entity = level == null ? null : level.getEntity(message.getSubject().getEntityId());
-                if (entity != null) entity.getCapability(PlayerAnimatableCapabilityProvider.CAP).ifPresent(capability -> {
+                if (entity instanceof AbstractClientPlayer player) {
+                    var capability = ClientAnimatableCache.getOrCreate(player);
                     var args = new FloatArrayList(message.getArguments().length());
                     message.getArguments().forEach(args::add);
                     capability.molangSync(args);
-                });
+                }
             });
         }
         context.setPacketHandled(true);
     }
 
     public static void handleSwingHand(ControlV0.SwingHandRequest message,
-                                       Supplier<NetworkEvent.Context> contextSupplier) {
+                                       Supplier<ForgePayloadContext> contextSupplier) {
         var context = contextSupplier.get();
         var sender = context.getSender();
         if (sender != null && message.getHand() != ControlV0.Hand.HAND_UNSPECIFIED) {
@@ -210,30 +192,26 @@ public final class ControlHandler {
     }
 
     private static void applyModelSelection(ServerPlayer sender, ModelHash hash, String textureId) {
-        var modelCapability = sender.getCapability(ModelInfoCapabilityProvider.MODEL_INFO_CAP)
-                .resolve().orElse(null);
-        if (modelCapability == null) {
-            return;
-        }
+        var modelCapability = sender.getData(ModAttachments.MODEL_INFO.get());
         if (ServerConfig.CAN_SWITCH_MODEL.get()) {
-            sender.getCapability(AuthModelsCapabilityProvider.AUTH_MODELS_CAP).resolve()
-                    .ifPresent(authCapability -> ServerModelService.instance().snapshot().ifPresent(snapshot -> {
-                        if (hash == null) {
-                            ModelSelectionService.selectBuiltinDefault(
-                                    modelCapability, snapshot, textureId);
-                        } else {
-                            var model = snapshot.find(hash);
-                            if (model.isEmpty() || model.get().location().rootKind().accessPolicy()
-                                    == AccessPolicy.SESSION_AUTHORIZED
-                                    && !authCapability.containModel(hash)
-                                    || !model.get().view().getPlayer().getTextureNames().contains(textureId)) {
-                                ModelSelectionService.selectDefault(modelCapability, snapshot);
-                            } else {
-                                modelCapability.setModelAndTexture(hash, textureId);
-                            }
-                        }
-                        modelCapability.applyClientAnimation("");
-                    }));
+            var authCapability = sender.getData(ModAttachments.AUTH_MODELS.get());
+            ServerModelService.instance().snapshot().ifPresent(snapshot -> {
+                if (hash == null) {
+                    ModelSelectionService.selectBuiltinDefault(
+                            modelCapability, snapshot, textureId);
+                } else {
+                    var model = snapshot.find(hash);
+                    if (model.isEmpty() || model.get().location().rootKind().accessPolicy()
+                            == AccessPolicy.SESSION_AUTHORIZED
+                            && !authCapability.containModel(hash)
+                            || !model.get().view().getPlayer().getTextureNames().contains(textureId)) {
+                        ModelSelectionService.selectDefault(modelCapability, snapshot);
+                    } else {
+                        modelCapability.setModelAndTexture(hash, textureId);
+                    }
+                }
+                modelCapability.applyClientAnimation("");
+            });
         }
         if (!PlayerStateHandler.sendAuthoritativeFull(sender, true)) {
             modelCapability.markDirty();
@@ -269,23 +247,20 @@ public final class ControlHandler {
             if (target.hasPlayerId()) continue;
             Entity entity = level.getEntity(target.getEntityId());
             if (entity instanceof Player player) {
-                player.getCapability(PlayerAnimatableCapabilityProvider.CAP).ifPresent(capability -> {
-                    try {
-                        IValue value = CustomMolangParser.parseSingleExpressionUnsafe(message.getExpression());
-                        capability.executeMolangExp(value, true, false, null);
-                    } catch (ParseException error) {
-                        YesSteveModel.LOGGER.error("Failed to execute molang " + message.getExpression(), error);
-                    }
-                });
-            } else if (TlmCommonCompat.isMaid(entity)) {
-                TlmCommonCompat.handleExecuteMolang(entity, message.getExpression());
+                var capability = ClientAnimatableCache.getOrCreate((AbstractClientPlayer) player);
+                try {
+                    IValue value = CustomMolangParser.parseSingleExpressionUnsafe(message.getExpression());
+                    capability.executeMolangExp(value, true, false, null);
+                } catch (ParseException error) {
+                    YesSteveModel.LOGGER.error("Failed to execute molang " + message.getExpression(), error);
+                }
             }
         }
     }
 
     private static void swing(ServerPlayer player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (stack.isEmpty() || !stack.onEntitySwing(player)) {
+        if (stack.isEmpty() || !stack.onEntitySwing(player, hand)) {
             if (!player.swinging || player.swingTime >= currentSwingDuration(player) / 2 || player.swingTime < 0) {
                 player.swingTime = -1;
                 player.swinging = true;
@@ -293,7 +268,7 @@ public final class ControlHandler {
                 if (player.level() instanceof ServerLevel level) {
                     var packet = new ClientboundAnimatePacket(player, hand == InteractionHand.MAIN_HAND ? 0 : 3);
                     ServerChunkCache chunks = level.getChunkSource();
-                    chunks.broadcast(player, packet);
+                    chunks.sendToTrackingPlayers(player, packet);
                 }
             }
         }
@@ -301,7 +276,7 @@ public final class ControlHandler {
 
     private static int currentSwingDuration(LivingEntity entity) {
         if (MobEffectUtil.hasDigSpeed(entity)) return 6 - (1 + MobEffectUtil.getDigSpeedAmplification(entity));
-        return entity.hasEffect(MobEffects.DIG_SLOWDOWN)
-                ? 6 + (1 + entity.getEffect(MobEffects.DIG_SLOWDOWN).getAmplifier()) * 2 : 6;
+        return entity.hasEffect(MobEffects.MINING_FATIGUE)
+                ? 6 + (1 + entity.getEffect(MobEffects.MINING_FATIGUE).getAmplifier()) * 2 : 6;
     }
 }

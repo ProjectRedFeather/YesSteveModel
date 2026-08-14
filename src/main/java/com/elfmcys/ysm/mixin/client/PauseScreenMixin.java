@@ -18,7 +18,7 @@ public abstract class PauseScreenMixin extends Screen {
         super(title);
     }
 
-    @Inject(method = "init()V", at = @At(value = "TAIL"))
+    @Inject(method = "init()V", at = @At(value = "TAIL"), remap = false)
     private void ysmInit(CallbackInfo ci) {
         List<Button> buttons = AndroidCompat.addYsmSkinButton((PauseScreen) (Object) this);
         if (buttons != null && !buttons.isEmpty()) {

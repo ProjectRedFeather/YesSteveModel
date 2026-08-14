@@ -4,7 +4,7 @@ import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.natives.image.Image;
 import com.elfmcys.ysm.format.schema.file.AssetFileWriter;
 import mixel.manifest.ManifestOuterClass;
-import net.minecraftforge.fml.loading.moddiscovery.ModFileInfo;
+import net.neoforged.fml.loading.moddiscovery.ModFileInfo;
 
 import java.io.IOException;
 

@@ -1,7 +1,6 @@
 package com.elfmcys.ysm.natives.image;
 
 import com.elfmcys.ysm.buffer.NativeBuffer;
-import com.elfmcys.ysm.mixin.client.NativeImageAccessor;
 import com.mojang.blaze3d.platform.NativeImage;
 
 import java.io.IOException;
@@ -25,14 +24,14 @@ public class ImageEncoder {
         if (image.format() != NativeImage.Format.RGBA) {
             throw new UnsupportedOperationException("Image format not supported");
         }
-        return encode(((NativeImageAccessor) (Object) image).ysm$pixels(), image.getWidth(), image.getHeight(), false, maxWidth, maxHeight);
+        return encode(image.getPointer(), image.getWidth(), image.getHeight(), false, maxWidth, maxHeight);
     }
 
     public static Image encodeLossless(NativeImage image) throws IOException {
         if (image.format() != NativeImage.Format.RGBA) {
             throw new UnsupportedOperationException("Image format not supported");
         }
-        return encode(((NativeImageAccessor) (Object) image).ysm$pixels(), image.getWidth(), image.getHeight(), true, 0, 0);
+        return encode(image.getPointer(), image.getWidth(), image.getHeight(), true, 0, 0);
     }
 
     private static Image encode(long pixels, int width, int height, boolean lossless, int maxWidth, int maxHeight) throws IOException {

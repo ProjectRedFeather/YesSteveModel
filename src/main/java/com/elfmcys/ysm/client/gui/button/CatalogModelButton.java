@@ -1,7 +1,7 @@
 package com.elfmcys.ysm.client.gui.button;
 
 import com.elfmcys.ysm.YesSteveModel;
-import com.elfmcys.ysm.capability.StarModelsCapabilityProvider;
+import com.elfmcys.ysm.init.ModAttachments;
 import com.elfmcys.ysm.client.event.RegisterEntityRenderersEvent;
 import com.elfmcys.ysm.client.gui.CustomGuiPlayerEntity;
 import com.elfmcys.ysm.client.model.ClientAssetBatch;
@@ -15,16 +15,20 @@ import com.elfmcys.ysm.task.TaskContext;
 import com.elfmcys.ysm.util.ModelIdUtil;
 import com.elfmcys.ysm.util.RenderUtil;
 import com.mojang.blaze3d.platform.Window;
-import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.Util;
+import org.lwjgl.glfw.GLFW;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.Nullable;
 
@@ -33,9 +37,7 @@ import java.util.List;
 
 /** A catalog entry that progresses from loading indicator to preview image to a full local renderTarget. */
 public final class CatalogModelButton extends Button implements AutoCloseable {
-    private static final ResourceLocation ICON = new ResourceLocation(YesSteveModel.MOD_ID, "texture/icon.png");
-    private static final int CARD_OVERLAY_Z = 3500;
-    private static final int TOOLTIP_Z = 4000;
+    private static final Identifier ICON = Identifier.fromNamespaceAndPath(YesSteveModel.MOD_ID, "texture/icon.png");
 
     private final ClientCatalogEntry entry;
     private final CatalogModelMetadata metadata;
@@ -75,24 +77,27 @@ public final class CatalogModelButton extends Button implements AutoCloseable {
     }
 
     @Override
-    public void onPress() {
+    public void onPress(InputWithModifiers input) {
         if (!needAuth) {
             selection.select(entry.modelHash(), metadata.path(), metadata.defaultTexture(), state.renderTarget());
         }
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         var renderTarget = state.renderTarget();
-        if (button == 1 && isMouseOver(mouseX, mouseY) && renderTarget != null) {
+        if (event.button() == 1 && isMouseOver(event.x(), event.y()) && renderTarget != null) {
             openRenderTarget.open(entry.modelHash(), metadata.path(), renderTarget);
             return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        if (needAuth) {
+            return false;
+        }
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
-    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         state.updatePreviewAnimations(isHovered(), isFocused(), Util.getMillis());
         var color = needAuth ? 0x7F000000 : 0xFF434242;
         graphics.fillGradient(getX(), getY(), getX() + width, getY() + height, color, color);
@@ -107,31 +112,20 @@ public final class CatalogModelButton extends Button implements AutoCloseable {
         renderState(graphics);
     }
 
-    public void renderTooltip(GuiGraphics graphics, Screen screen, int mouseX, int mouseY) {
+    public void renderTooltip(GuiGraphicsExtractor graphics, Screen screen, int mouseX, int mouseY) {
         if (!isHovered()) {
             return;
         }
         var locale = Minecraft.getInstance().getLanguageManager().getSelected();
         var input = CatalogModelTooltipFormatter.input(metadata, entry, locale, state.loadError());
-        var lines = CatalogModelTooltipFormatter.format(input, Screen.hasShiftDown(), I18n::get);
+        var lines = CatalogModelTooltipFormatter.format(input, hasShiftDown(), I18n::get);
         var wrapped = new ArrayList<FormattedCharSequence>();
         for (var line : lines) {
             wrapped.addAll(screen.getMinecraft().font.split(
                     Component.literal(line.text()).withStyle(line.color()),
                     CatalogModelTooltipFormatter.MAX_WIDTH));
         }
-        graphics.pose().pushPose();
-        try {
-            graphics.pose().translate(0, 0, TOOLTIP_Z);
-            graphics.renderTooltip(screen.getMinecraft().font, wrapped, mouseX, mouseY);
-        } finally {
-            graphics.pose().popPose();
-        }
-    }
-
-    @Override
-    protected boolean clicked(double mouseX, double mouseY) {
-        return !needAuth && super.clicked(mouseX, mouseY);
+        graphics.setTooltipForNextFrame(screen.getMinecraft().font, wrapped, mouseX, mouseY);
     }
 
     @Override
@@ -139,70 +133,67 @@ public final class CatalogModelButton extends Button implements AutoCloseable {
         state.close();
     }
 
-    private void renderEntity(GuiGraphics graphics) {
-        Window window = Minecraft.getInstance().getWindow();
-        double scale = window.getGuiScale();
-        RenderSystem.enableScissor((int) (getX() * scale),
-                (int) (window.getHeight() - ((getY() + height - 20) * scale)),
-                (int) (width * scale), (int) ((height - 20) * scale));
-        RenderUtil.renderModelInGui(getX() + width / 2f, getY() + height / 2f + 20f, 30f,
-                Minecraft.getInstance().getFrameTime(), entity,
+    private void renderEntity(GuiGraphicsExtractor graphics) {
+        graphics.enableScissor(getX(), getY(), getX() + width, getY() + height - 20);
+        RenderUtil.renderModelInGui(graphics, getX(), getY(), getX() + width, getY() + height - 20, 30f,
+                Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false), entity,
                 RegisterEntityRenderersEvent.getPlayerRenderer(),
                 metadata.info().properties().disablePreviewRotation(), true);
-        RenderSystem.disableScissor();
+        graphics.disableScissor();
     }
 
-    private void renderImage(GuiGraphics graphics, @Nullable TextureHolder image) {
+    private void renderImage(GuiGraphicsExtractor graphics, @Nullable TextureHolder image) {
         if (image == null || image.id().isEmpty()) {
             return;
         }
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        graphics.blit(image.id().get(), getX(), getY(), 0, 0, width, height, width, height);
-        RenderSystem.disableBlend();
+        graphics.blit(RenderPipelines.GUI_TEXTURED, image.id().get(), getX(), getY(), 0, 0, width, height, width, height);
     }
 
-    private void renderLoading(GuiGraphics graphics) {
+    private void renderLoading(GuiGraphicsExtractor graphics) {
         var phase = (int) ((Util.getMillis() / 250L) % 4L);
         var dots = ".".repeat(phase);
-        graphics.drawCenteredString(Minecraft.getInstance().font, dots, getX() + width / 2,
+        graphics.centeredText(Minecraft.getInstance().font, dots, getX() + width / 2,
                 getY() + (height - 20) / 2, 0xFFF3EFE0);
     }
 
-    private void renderName(GuiGraphics graphics) {
+    private void renderName(GuiGraphicsExtractor graphics) {
         Font font = Minecraft.getInstance().font;
         List<FormattedCharSequence> split = font.split(getMessage(), 45);
         if (split.size() > 1) {
-            graphics.drawCenteredString(font, split.get(0), getX() + width / 2, getY() + height - 19, 0xF3EFE0);
-            graphics.drawCenteredString(font, split.get(1), getX() + width / 2, getY() + height - 10, 0xF3EFE0);
+            graphics.centeredText(font, split.get(0), getX() + width / 2, getY() + height - 19, 0xFFF3EFE0);
+            graphics.centeredText(font, split.get(1), getX() + width / 2, getY() + height - 10, 0xFFF3EFE0);
         } else {
-            graphics.drawCenteredString(font, getMessage(), getX() + width / 2, getY() + height - 15, 0xF3EFE0);
+            graphics.centeredText(font, getMessage(), getX() + width / 2, getY() + height - 15, 0xFFF3EFE0);
         }
     }
 
-    private void renderState(GuiGraphics graphics) {
-        var z = CARD_OVERLAY_Z;
+    private void renderState(GuiGraphicsExtractor graphics) {
         if (!needAuth && isHoveredOrFocused()) {
             graphics.fillGradient(getX(), getY() + 1, getX() + 1, getY() + height - 1,
-                    z, 0xFFF3EFE0, 0xFFF3EFE0);
-            graphics.fillGradient(getX(), getY(), getX() + width, getY() + 1, z, 0xFFF3EFE0, 0xFFF3EFE0);
+                    0xFFF3EFE0, 0xFFF3EFE0);
+            graphics.fillGradient(getX(), getY(), getX() + width, getY() + 1, 0xFFF3EFE0, 0xFFF3EFE0);
             graphics.fillGradient(getX() + width - 1, getY() + 1, getX() + width, getY() + height - 1,
-                    z, 0xFFF3EFE0, 0xFFF3EFE0);
+                    0xFFF3EFE0, 0xFFF3EFE0);
             graphics.fillGradient(getX(), getY() + height - 1, getX() + width, getY() + height,
-                    z, 0xFFF3EFE0, 0xFFF3EFE0);
+                    0xFFF3EFE0, 0xFFF3EFE0);
         }
         if (needAuth) {
             graphics.fillGradient(getX(), getY(), getX() + width, getY() + height,
-                    z, 0x9F222222, 0x9F222222);
+                    0x9F222222, 0x9F222222);
         }
         var player = Minecraft.getInstance().player;
         if (player != null) {
-            player.getCapability(StarModelsCapabilityProvider.STAR_MODELS_CAP).ifPresent(stars -> {
-                if (stars.containModel(entry.modelHash())) {
-                    graphics.blit(ICON, getX() + width - 14, getY(), z, 16, 0, 16, 16, 256, 256);
-                }
-            });
+            var stars = player.getData(ModAttachments.STAR_MODELS.get());
+            if (stars.containModel(entry.modelHash())) {
+                graphics.blit(RenderPipelines.GUI_TEXTURED, ICON, getX() + width - 14, getY(), 16, 0, 16, 16, 256, 256);
+            }
         }
+    }
+
+    private static boolean hasShiftDown() {
+        long handle = Minecraft.getInstance().getWindow().handle();
+        return GLFW.glfwGetKey(handle, GLFW.GLFW_KEY_LEFT_SHIFT) == GLFW.GLFW_PRESS
+                || GLFW.glfwGetKey(handle, GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
     }
 
     private static Component name(CatalogModelMetadata metadata) {

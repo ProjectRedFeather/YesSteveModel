@@ -3,21 +3,17 @@ package com.elfmcys.ysm.client.animation.predicate;
 import com.elfmcys.ysm.client.animation.condition.ConditionManager;
 import com.elfmcys.ysm.client.animation.condition.ConditionalChair;
 import com.elfmcys.ysm.client.animation.condition.ConditionalVehicle;
-import com.elfmcys.ysm.client.compat.carryon.CarryOnCompat;
-import com.elfmcys.ysm.client.compat.swem.SwemCompat;
-import com.elfmcys.ysm.client.compat.touhoulittlemaid.client.TlmClientCompat;
 import com.elfmcys.ysm.client.entity.CustomHumanoidEntity;
 import com.elfmcys.ysm.client.entity.IPreviewEntity;
 import com.elfmcys.ysm.geckolib3.core.PlayState;
 import com.elfmcys.ysm.geckolib3.core.builder.LoopType;
 import com.elfmcys.ysm.geckolib3.core.event.predicate.AnimationEvent;
 import com.elfmcys.ysm.molang.runtime.ExpressionEvaluator;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Saddleable;
-import net.minecraft.world.entity.animal.Pig;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.entity.vehicle.boat.Boat;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
 
@@ -43,20 +39,13 @@ public class VehiclePredicate implements IAnimationPredicate<CustomHumanoidEntit
             return null;
         }
 
-        String swemAnimation = SwemCompat.getAnimation(entity);
-        if (StringUtils.isNoneBlank(swemAnimation)) {
-            return playAnimation(event, swemAnimation, LoopType.LOOP);
-        }
-
         // 优先判断 chair
         ConditionManager conditionManager = event.getAnimatableEntity().getConditionManager();
-        if (TlmClientCompat.isInstalled()) {
-            ConditionalChair conditionalChair = conditionManager.getChair();
-            if (conditionalChair != null) {
-                String name = conditionalChair.doTest(entity);
-                if (StringUtils.isNoneBlank(name)) {
-                    return playAnimation(event, name, LoopType.LOOP);
-                }
+        ConditionalChair conditionalChair = conditionManager.getChair();
+        if (conditionalChair != null) {
+            String name = conditionalChair.doTest(entity);
+            if (StringUtils.isNoneBlank(name)) {
+                return playAnimation(event, name, LoopType.LOOP);
             }
         }
 
@@ -73,24 +62,11 @@ public class VehiclePredicate implements IAnimationPredicate<CustomHumanoidEntit
         if (vehicle instanceof Pig) {
             return playAnimation(event, "ride_pig", LoopType.LOOP);
         }
-        if (vehicle instanceof Saddleable) {
+        if (vehicle.getType().builtInRegistryHolder().is(EntityTypeTags.CAN_EQUIP_SADDLE)) {
             return playAnimation(event, "ride", LoopType.LOOP);
         }
         if (vehicle instanceof Boat) {
             return playAnimation(event, "boat", LoopType.LOOP);
-        }
-
-        // carry on 兼容
-        boolean playerIsOnPrincess = entity instanceof Player player && CarryOnCompat.isCarryOnPrincess(player);
-        boolean maidIsOnPrincess = TlmClientCompat.isMaid(entity) && entity.getVehicle() instanceof Player;
-        if (playerIsOnPrincess || maidIsOnPrincess) {
-            return playAnimation(event, "carryon:princess", LoopType.LOOP);
-        }
-
-        // 安装女仆模组后，那么需要兼容几个女仆的内容
-        PlayState playState = TlmClientCompat.getMaidVehicleAnimation(event, entity, vehicle);
-        if (playState != null) {
-            return playState;
         }
 
         return playAnimation(event, "sit", LoopType.LOOP);

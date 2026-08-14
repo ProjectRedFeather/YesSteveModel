@@ -1,45 +1,45 @@
 package com.elfmcys.ysm.geckolib3.geo;
 
-import com.elfmcys.ysm.api.ILivingRenderer;
-import com.elfmcys.ysm.capability.VehicleAnimatableCapabilityProvider;
+import com.elfmcys.ysm.capability.ClientAnimatableCache;
 import com.elfmcys.ysm.client.entity.CustomHumanoidEntity;
 import com.elfmcys.ysm.geckolib3.core.util.Color;
 import com.elfmcys.ysm.geckolib3.util.EModelRenderCycle;
 import com.elfmcys.ysm.geckolib3.util.IRenderCycle;
-import com.elfmcys.ysm.mixin.client.LivingEntityAccessor;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
 
 import java.util.List;
-import java.util.Optional;
 
-public abstract class GeoReplacedEntityRenderer<TEntity extends LivingEntity, T extends CustomHumanoidEntity<TEntity>> extends LivingEntityRenderer<TEntity, PlayerModel<TEntity>> implements IGeoRenderer<T> {
+public abstract class GeoReplacedEntityRenderer<TEntity extends LivingEntity, T extends CustomHumanoidEntity<TEntity>> extends LivingEntityRenderer<TEntity, AvatarRenderState, PlayerModel> implements IGeoRenderer<T> {
     protected final List<GeoLayerRenderer<T>> layerRenderers = new ObjectArrayList<>();
     private IRenderCycle currentModelRenderCycle = EModelRenderCycle.INITIAL;
 
     public GeoReplacedEntityRenderer(EntityRendererProvider.Context context) {
-        super(context, new PlayerModel<>(context.bakeLayer(ModelLayers.PLAYER_SLIM), true), 0.5F);
+        super(context, new PlayerModel(context.bakeLayer(ModelLayers.PLAYER_SLIM), true), 0.5F);
     }
 
-    public static int getPackedOverlay(LivingEntity entity, float u) {
-        return OverlayTexture.pack(OverlayTexture.u(u), OverlayTexture.v(entity.hurtTime > 0 || entity.deathTime > 0));
+    @Override
+    public AvatarRenderState createRenderState() {
+        return new AvatarRenderState();
     }
 
     @Override
@@ -59,15 +59,21 @@ public abstract class GeoReplacedEntityRenderer<TEntity extends LivingEntity, T 
     }
 
     public void renderAnimatableEntity(T animatableEntity, float entityYaw, float partialTick,
-                                       PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
-        renderAnimatableEntity(animatableEntity, null,  entityYaw, partialTick, poseStack, bufferSource, packedLight);
+                                       PoseStack poseStack, SubmitNodeCollector bufferSource, int packedLight,
+                                       Matrix4fc projection) {
+        renderAnimatableEntity(animatableEntity, null, entityYaw, partialTick, poseStack,
+                bufferSource, packedLight, projection);
     }
 
-    public void renderAnimatableEntity(T animatableEntity, @Nullable ResourceLocation textureOverride, float entityYaw, float partialTick,
-                                       PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
-        if (net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.client.event.RenderLivingEvent.Pre<>(animatableEntity.getEntity(), this, partialTick, poseStack, bufferSource, packedLight)))
-            return;
+    public void renderAnimatableEntity(T animatableEntity, @Nullable Identifier textureOverride,
+                                       float entityYaw, float partialTick, PoseStack poseStack,
+                                       SubmitNodeCollector bufferSource, int packedLight,
+                                       Matrix4fc projection) {
         final TEntity entity = animatableEntity.getEntity();
+        AvatarRenderState renderState = createRenderState(entity, partialTick);
+        var preEvent = new net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<>(renderState, this, partialTick, poseStack, bufferSource);
+        if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(preEvent).isCanceled())
+            return;
         var mc = Minecraft.getInstance();
         var data = animatableEntity.update(partialTick);
         if (data != null && mc.player != null) {
@@ -83,28 +89,31 @@ public abstract class GeoReplacedEntityRenderer<TEntity extends LivingEntity, T 
                     }
                 }
 
-                setupRotations(entity, poseStack, data.animationData.lerpedAge, data.animationData.lerpBodyRot, partialTick);
+                // 用调用方传入的 entityYaw（来自 render state 的 bodyRot），而不是
+                // 动画求值时的实体 yaw：GUI 预览（pip）在 extract 之后才真正渲染，
+                // 那时 renderModelInGui 已经恢复了实体朝向，直接读实体 yaw 会让
+                // 预览模型背对相机
+                this.setupRotations(entity, renderState, poseStack, entityYaw);
 
                 if (animatableEntity.getEntity().getVehicle() != null) {
-                    animatableEntity.getEntity().getVehicle().getCapability(VehicleAnimatableCapabilityProvider.CAP).ifPresent(cap -> {
-                        var rot = cap.getRotation();
-                        if (rot != null) {
-                            poseStack.mulPose(new Quaternionf().rotateZYX(rot.z, 0, rot.x).invert());
-                        }
-                    });
+                    var cap = ClientAnimatableCache.getOrCreate(animatableEntity.getEntity().getVehicle());
+                    var rot = cap.getRotation();
+                    if (rot != null) {
+                        poseStack.mulPose(new Quaternionf().rotateZYX(rot.z, 0, rot.x).invert());
+                    }
                 }
 
                 preRenderCallback(entity, poseStack, partialTick);
                 poseStack.translate(0, 0.01f, 0);
 
                 var texture = textureOverride == null ? data.texture : textureOverride;
-                var bodyVisible = this.isBodyVisible(entity) && !entity.isInvisibleTo(mc.player);
+                var bodyVisible = this.isBodyVisible(renderState) && !entity.isInvisibleTo(mc.player);
                 var glowing = mc.shouldEntityAppearGlowing(entity);
                 var renderType = getRenderType(texture,
                         bodyVisible, glowing, false); // TODO: model.getModelData().isTranslucent()
 
                 var renderLayersFirst = data.renderLayersFirst;
-                var packedOverlay = getPackedOverlay(entity, getOverlayProgress(entity, partialTick));
+                var packedOverlay = getOverlayCoords(renderState, getOverlayProgress(entity, partialTick));
 
                 preRender(data, animatableEntity, partialTick, poseStack, bufferSource, null,
                         packedLight, packedOverlay, Color.WHITE);
@@ -113,7 +122,7 @@ public abstract class GeoReplacedEntityRenderer<TEntity extends LivingEntity, T 
                 }
                 if (renderType != null) {
                     render(data, animatableEntity, renderType, poseStack, bufferSource, null,
-                            packedLight, packedOverlay, Color.WHITE);
+                            packedLight, packedOverlay, Color.WHITE, projection);
                 }
                 if (!renderLayersFirst && !entity.isSpectator()) {
                     renderLayer(poseStack, bufferSource, animatableEntity, data, packedLight, packedOverlay);
@@ -123,11 +132,11 @@ public abstract class GeoReplacedEntityRenderer<TEntity extends LivingEntity, T 
             }
         }
 
-        ((ILivingRenderer) this).ysm$renderNameTag(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.client.event.RenderLivingEvent.Post<>(entity, this, partialTick, poseStack, bufferSource, packedLight));
+        var postEvent = new net.neoforged.neoforge.client.event.RenderLivingEvent.Post<>(renderState, this, partialTick, poseStack, bufferSource);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(postEvent);
     }
 
-    protected void renderLayer(PoseStack poseStack, MultiBufferSource buffer, T animatable, GeoRenderData renderData, int packedLight, int overlay) {
+    protected void renderLayer(PoseStack poseStack, SubmitNodeCollector buffer, T animatable, GeoRenderData renderData, int packedLight, int overlay) {
         for (GeoLayerRenderer<T> layerRenderer : this.layerRenderers) {
             layerRenderer.render(poseStack, buffer, animatable, renderData, packedLight, overlay);
         }
@@ -140,46 +149,42 @@ public abstract class GeoReplacedEntityRenderer<TEntity extends LivingEntity, T 
     protected void preRenderCallback(TEntity entity, PoseStack poseStack, float partialTick) {
     }
 
-    @Override
-    protected void setupRotations(TEntity pEntityLiving, @NotNull PoseStack poseStack, float pAgeInTicks, float pRotationYaw, float pPartialTicks) {
-        int deathTime = pEntityLiving.deathTime;
-        boolean autoSpineAttach = pEntityLiving.isAutoSpinAttack();
+    protected void setupRotations(TEntity entity, AvatarRenderState renderState, PoseStack poseStack, float bodyRot) {
+        int deathTime = entity.deathTime;
+        float renderStateDeathTime = renderState.deathTime;
+        boolean renderStateAutoSpinAttack = renderState.isAutoSpinAttack;
         if (deathTime > 0) {
-            pEntityLiving.deathTime = 0;
+            renderState.deathTime = 0;
         }
-        if (autoSpineAttach) {
-            ((LivingEntityAccessor) pEntityLiving).setFlag(4, false);
+        if (entity.isAutoSpinAttack()) {
+            renderState.isAutoSpinAttack = false;
         }
 
-        // 爬梯时，禁止旋转
-        if (pEntityLiving.onClimbable()) {
-            Optional<BlockPos> climbablePos = pEntityLiving.getLastClimbablePos();
+        if (entity.onClimbable()) {
+            var climbablePos = entity.getLastClimbablePos();
             if (climbablePos.isPresent()) {
-                BlockState blockState = pEntityLiving.level().getBlockState(climbablePos.get());
-                Optional<Direction> optionalValue = blockState.getOptionalValue(HorizontalDirectionalBlock.FACING);
-                if (optionalValue.isPresent()) {
-                    pRotationYaw = optionalValue.get().getOpposite().get2DDataValue() * 90;
+                BlockState blockState = entity.level().getBlockState(climbablePos.get());
+                var facing = blockState.getOptionalValue(HorizontalDirectionalBlock.FACING);
+                if (facing.isPresent()) {
+                    bodyRot = facing.get().getOpposite().get2DDataValue() * 90;
                 }
             }
         }
 
-        super.setupRotations(pEntityLiving, poseStack, pAgeInTicks, pRotationYaw, pPartialTicks);
-
-        if (deathTime > 0) {
-            pEntityLiving.deathTime = deathTime;
-        }
-        if (autoSpineAttach) {
-            ((LivingEntityAccessor) pEntityLiving).setFlag(4, true);
+        try {
+            super.setupRotations(renderState, poseStack, bodyRot, renderState.scale);
+        } finally {
+            renderState.deathTime = renderStateDeathTime;
+            renderState.isAutoSpinAttack = renderStateAutoSpinAttack;
         }
     }
 
-    @Override
     public boolean shouldShowName(TEntity entity) {
         double nameRenderDistance = entity.isDiscrete() ? 32d : 64d;
         if (this.entityRenderDispatcher.distanceToSqr(entity) >= nameRenderDistance * nameRenderDistance) {
             return false;
         }
-        return entity == this.entityRenderDispatcher.crosshairPickEntity && entity.hasCustomName() && Minecraft.renderNames();
+        return entity.shouldShowName() || entity == this.entityRenderDispatcher.crosshairPickEntity && entity.hasCustomName();
     }
 
     public final boolean addLayer(GeoLayerRenderer<T> layer) {

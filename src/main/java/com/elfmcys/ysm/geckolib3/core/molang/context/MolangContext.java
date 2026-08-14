@@ -1,8 +1,6 @@
 package com.elfmcys.ysm.geckolib3.core.molang.context;
 
-import com.elfmcys.ysm.capability.PlayerAnimatableCapabilityProvider;
-import com.elfmcys.ysm.capability.ProjectileAnimatableCapabilityProvider;
-import com.elfmcys.ysm.capability.VehicleAnimatableCapabilityProvider;
+import com.elfmcys.ysm.capability.ClientAnimatableCache;
 import com.elfmcys.ysm.client.sound.instance.SoundInstanceManager;
 import com.elfmcys.ysm.geckolib3.core.event.predicate.AnimationEvent;
 import com.elfmcys.ysm.geckolib3.core.molang.storage.*;
@@ -14,6 +12,7 @@ import com.elfmcys.ysm.molang.runtime.ExpressionEvaluator;
 import com.elfmcys.ysm.molang.runtime.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -63,17 +62,14 @@ public class MolangContext<TEntity> implements IContext<TEntity> {
         this.debugSource = context.debugSource;
         this.globalSoundManager = context.globalSoundManager;
         if (entity instanceof Player player) {
-            player.getCapability(PlayerAnimatableCapabilityProvider.CAP).ifPresent(cap -> {
-                foreignStorage = cap.getPublicVariableStorage();
-            });
+            var cap = ClientAnimatableCache.getOrCreate((AbstractClientPlayer) player);
+            foreignStorage = cap.getPublicVariableStorage();
         } else if (entity instanceof Projectile projectile) {
-            projectile.getCapability(ProjectileAnimatableCapabilityProvider.CAP).ifPresent(cap -> {
-                foreignStorage = cap.getPublicVariableStorage();
-            });
+            var cap = ClientAnimatableCache.getOrCreate(projectile);
+            foreignStorage = cap.getPublicVariableStorage();
         } else if (entity instanceof Entity e) {
-            e.getCapability(VehicleAnimatableCapabilityProvider.CAP).ifPresent(cap -> {
-                foreignStorage = cap.getPublicVariableStorage();
-            });
+            var cap = ClientAnimatableCache.getOrCreate(e);
+            foreignStorage = cap.getPublicVariableStorage();
         }
     }
 

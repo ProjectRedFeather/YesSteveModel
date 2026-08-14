@@ -24,7 +24,7 @@ import com.elfmcys.ysm.util.RenderUtil;
 import com.google.common.collect.Maps;
 import it.unimi.dsi.fastutil.objects.Object2ReferenceMap;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -128,7 +128,7 @@ public abstract class AnimatableEntity<TEntity extends Entity> {
         return manager;
     }
 
-    public abstract ResourceLocation getTextureLocation();
+    public abstract Identifier getTextureLocation();
 
     public abstract boolean isModelPresent();
 
@@ -276,7 +276,7 @@ public abstract class AnimatableEntity<TEntity extends Entity> {
         final Entity entity = this.entity;
         final LivingEntity livingEntity = entity instanceof LivingEntity ? (LivingEntity) entity : null;
         int entityTickCount = this instanceof IPreviewEntity ? ClientTickEvent.getTickCount() : entity.tickCount;
-        float realPartialTicks = partialTicks != 1f ? partialTicks : Minecraft.getInstance().getFrameTime();
+        float realPartialTicks = partialTicks != 1f ? partialTicks : Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
 
         boolean shouldSit = entity.isPassenger() && (entity.getVehicle() != null && entity.getVehicle().shouldRiderSit());
         float limbSwingAmount = 0;

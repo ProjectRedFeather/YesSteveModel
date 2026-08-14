@@ -3,15 +3,16 @@ package com.elfmcys.ysm.client.animation.molang.functions;
 import com.elfmcys.ysm.capability.PlayerAnimatableCapability;
 import com.elfmcys.ysm.geckolib3.core.molang.context.IContext;
 import com.elfmcys.ysm.geckolib3.core.molang.function.ContextFunction;
-import com.elfmcys.ysm.mixin.client.ArrowEntityAccessor;
+import net.minecraft.world.item.alchemy.PotionContents;
 import com.elfmcys.ysm.molang.runtime.ExecutionContext;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class EffectLevel extends ContextFunction<Entity> {
     @Override
@@ -23,12 +24,12 @@ public class EffectLevel extends ContextFunction<Entity> {
     protected Object eval(ExecutionContext<IContext<Entity>> context, ArgumentCollection arguments) {
         int sum = 0;
         for (var i = 0; i < arguments.size(); ++i) {
-            ResourceLocation effectId = arguments.getAsResourceLocation(context, i);
+            Identifier effectId = arguments.getAsIdentifier(context, i);
             if (effectId == null) {
                 continue;
             }
 
-            MobEffect effect = ForgeRegistries.MOB_EFFECTS.getValue(effectId);
+            var effect = BuiltInRegistries.MOB_EFFECT.get(effectId).orElse(null);
             if (effect == null) {
                 continue;
             }
@@ -40,8 +41,9 @@ public class EffectLevel extends ContextFunction<Entity> {
                 if (instance != null) {
                     sum += instance.getAmplifier() + 1;
                 }
-            } else if (context.entity().entity() instanceof Arrow) {
-                for (MobEffectInstance instance : ((ArrowEntityAccessor) context.entity().entity()).getEffects()) {
+            } else if (context.entity().entity() instanceof Arrow arrow) {
+                for (MobEffectInstance instance : arrow.getPickupItemStackOrigin()
+                        .getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).getAllEffects()) {
                     if (instance.getEffect() == effect) {
                         sum += instance.getAmplifier() + 1;
                         break;

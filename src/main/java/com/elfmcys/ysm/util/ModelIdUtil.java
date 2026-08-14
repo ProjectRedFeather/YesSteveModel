@@ -3,8 +3,10 @@ package com.elfmcys.ysm.util;
 import com.elfmcys.ysm.YesSteveModel;
 import com.google.common.collect.Sets;
 import it.unimi.dsi.fastutil.Pair;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -61,26 +63,24 @@ public final class ModelIdUtil {
     }
 
     @SuppressWarnings("removal")
-    public static ResourceLocation getModelPackIconId(String hierarchy) {
-        return new ResourceLocation(YesSteveModel.MOD_ID, "model_pack_icon/" + hierarchy.hashCode());
+    public static Identifier getModelPackIconId(String hierarchy) {
+        return Identifier.fromNamespaceAndPath(YesSteveModel.MOD_ID, "model_pack_icon/" + hierarchy.hashCode());
     }
 
     @SuppressWarnings({"DataFlowIssue", "deprecation"})
-    public static Set<ResourceLocation> getEntityIdMatch(String[] matches) {
-        var set = new HashSet<ResourceLocation>();
+    public static Set<Identifier> getEntityIdMatch(String[] matches) {
+        var set = new HashSet<Identifier>();
         for (var match : matches) {
             if (match.startsWith("#")) {
-                var tagId = ResourceLocation.tryParse(match.substring(1));
+                var tagId = Identifier.tryParse(match.substring(1));
                 if (tagId == null) {
                     continue;
                 }
-                var tags = ForgeRegistries.ENTITY_TYPES.tags();
-                var tagKey = tags.createTagKey(tagId);
-                tags.getTag(tagKey).forEach(type -> {
-                    set.add(type.builtInRegistryHolder().key().location());
-                });
+                var tagKey = TagKey.create(Registries.ENTITY_TYPE, tagId);
+                BuiltInRegistries.ENTITY_TYPE.getTagOrEmpty(tagKey).forEach(type ->
+                        type.unwrapKey().ifPresent(key -> set.add(key.identifier())));
             } else {
-                var entityId = ResourceLocation.tryParse(match);
+                var entityId = Identifier.tryParse(match);
                 if (entityId == null) {
                     continue;
                 }

@@ -1,0 +1,77 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "request": "launch",
+      "name": "Client",
+      "presentation": {
+        "group": "Mod Development - YesSteveModel",
+        "order": 0
+      },
+      "projectName": "YesSteveModel",
+      "mainClass": "net.neoforged.devlaunch.Main",
+      "args": [
+        "@E:\\Projects\\neo\\YesSteveModel\\build\\moddev\\clientRunProgramArgs.txt"
+      ],
+      "vmArgs": [
+        "@E:\\Projects\\neo\\YesSteveModel\\build\\moddev\\clientRunVmArgs.txt",
+        "-Dfml.modFolders\u003dysm%%E:\\Projects\\neo\\YesSteveModel\\bin\\main"
+      ],
+      "cwd": "${workspaceFolder}\\run\\client_a",
+      "env": {
+        "YSM_NATIVE_PATH": "E:\\Projects\\neo\\YesSteveModel\\src\\main\\resources\\META-INF\\native\\ysm.dll"
+      },
+      "console": "internalConsole",
+      "shortenCommandLine": "none"
+    },
+    {
+      "type": "java",
+      "request": "launch",
+      "name": "Client2",
+      "presentation": {
+        "group": "Mod Development - YesSteveModel",
+        "order": 1
+      },
+      "projectName": "YesSteveModel",
+      "mainClass": "net.neoforged.devlaunch.Main",
+      "args": [
+        "@E:\\Projects\\neo\\YesSteveModel\\build\\moddev\\client2RunProgramArgs.txt"
+      ],
+      "vmArgs": [
+        "@E:\\Projects\\neo\\YesSteveModel\\build\\moddev\\client2RunVmArgs.txt",
+        "-Dfml.modFolders\u003dysm%%E:\\Projects\\neo\\YesSteveModel\\bin\\main"
+      ],
+      "cwd": "${workspaceFolder}\\run\\client_b",
+      "env": {
+        "YSM_NATIVE_PATH": "E:\\Projects\\neo\\YesSteveModel\\src\\main\\resources\\META-INF\\native\\ysm.dll"
+      },
+      "console": "internalConsole",
+      "shortenCommandLine": "none"
+    },
+    {
+      "type": "java",
+      "request": "launch",
+      "name": "Server",
+      "presentation": {
+        "group": "Mod Development - YesSteveModel",
+        "order": 2
+      },
+      "projectName": "YesSteveModel",
+      "mainClass": "net.neoforged.devlaunch.Main",
+      "args": [
+        "@E:\\Projects\\neo\\YesSteveModel\\build\\moddev\\serverRunProgramArgs.txt"
+      ],
+      "vmArgs": [
+        "@E:\\Projects\\neo\\YesSteveModel\\build\\moddev\\serverRunVmArgs.txt",
+        "-Dfml.modFolders\u003dysm%%E:\\Projects\\neo\\YesSteveModel\\bin\\main"
+      ],
+      "cwd": "${workspaceFolder}\\run\\server",
+      "env": {
+        "YSM_NATIVE_PATH": "E:\\Projects\\neo\\YesSteveModel\\src\\main\\resources\\META-INF\\native\\ysm.dll"
+      },
+      "console": "internalConsole",
+      "shortenCommandLine": "none"
+    }
+  ]
+}

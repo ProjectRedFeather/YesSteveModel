@@ -12,12 +12,12 @@ import com.elfmcys.ysm.model.domain.ModelHash;
 import com.elfmcys.ysm.task.TaskContext;
 import com.elfmcys.ysm.util.RenderUtil;
 import com.mojang.blaze3d.platform.Window;
-import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.Nullable;
@@ -28,8 +28,6 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutionException;
 
 public final class CatalogTextureButton extends Button implements AutoCloseable {
-    private static final int CARD_OVERLAY_Z = 3500;
-
     private final ModelHash modelHash;
     private final String path;
     private final String texture;
@@ -69,17 +67,17 @@ public final class CatalogTextureButton extends Button implements AutoCloseable 
     }
 
     @Override
-    public void onPress() {
+    public void onPress(InputWithModifiers input) {
         selection.select(modelHash, path, texture, renderTarget);
     }
 
     @Override
-    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         updateLazyFailure();
         graphics.fillGradient(getX(), getY(), getX() + width, getY() + height, 0xFF434242, 0xFF434242);
         if (renderTarget == null || error != null) {
             var text = error == null ? ".".repeat((int) ((Util.getMillis() / 250L) % 4L)) : "!";
-            graphics.drawCenteredString(Minecraft.getInstance().font, text, getX() + width / 2,
+            graphics.centeredText(Minecraft.getInstance().font, text, getX() + width / 2,
                     getY() + (height - 20) / 2, error == null ? 0xFFF3EFE0 : 0xFFFF5555);
         } else {
             renderEntity(graphics);
@@ -87,13 +85,13 @@ public final class CatalogTextureButton extends Button implements AutoCloseable 
         renderName(graphics);
         if (isHoveredOrFocused()) {
             graphics.fillGradient(getX(), getY() + 1, getX() + 1, getY() + height - 1,
-                    CARD_OVERLAY_Z, 0xFFF3EFE0, 0xFFF3EFE0);
+                    0xFFF3EFE0, 0xFFF3EFE0);
             graphics.fillGradient(getX(), getY(), getX() + width, getY() + 1,
-                    CARD_OVERLAY_Z, 0xFFF3EFE0, 0xFFF3EFE0);
+                    0xFFF3EFE0, 0xFFF3EFE0);
             graphics.fillGradient(getX() + width - 1, getY() + 1, getX() + width, getY() + height - 1,
-                    CARD_OVERLAY_Z, 0xFFF3EFE0, 0xFFF3EFE0);
+                    0xFFF3EFE0, 0xFFF3EFE0);
             graphics.fillGradient(getX(), getY() + height - 1, getX() + width, getY() + height,
-                    CARD_OVERLAY_Z, 0xFFF3EFE0, 0xFFF3EFE0);
+                    0xFFF3EFE0, 0xFFF3EFE0);
         }
     }
 
@@ -128,29 +126,25 @@ public final class CatalogTextureButton extends Button implements AutoCloseable 
         }
     }
 
-    private void renderEntity(GuiGraphics graphics) {
-        Window window = Minecraft.getInstance().getWindow();
-        double scale = window.getGuiScale();
-        RenderSystem.enableScissor((int) (getX() * scale),
-                (int) (window.getHeight() - ((getY() + height - 20) * scale)),
-                (int) (width * scale), (int) ((height - 20) * scale));
-        RenderUtil.renderModelInGui(getX() + width / 2f, getY() + height / 2f + 24f, 35f,
-                Minecraft.getInstance().getFrameTime(), entity,
+    private void renderEntity(GuiGraphicsExtractor graphics) {
+        graphics.enableScissor(getX(), getY(), getX() + width, getY() + height - 20);
+        RenderUtil.renderModelInGui(graphics, getX(), getY(), getX() + width, getY() + height - 20, 35f,
+                Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false), entity,
                 RegisterEntityRenderersEvent.getPlayerRenderer(), false, true);
-        RenderSystem.disableScissor();
+        graphics.disableScissor();
     }
 
-    private void renderName(GuiGraphics graphics) {
+    private void renderName(GuiGraphicsExtractor graphics) {
         Font font = Minecraft.getInstance().font;
         var name = renderTarget == null ? texture
                 : LanguageManager.getI18n(renderTarget, "files.player.texture.%s".formatted(texture), texture);
         List<FormattedCharSequence> split = font.split(Component.literal(name), 50);
         if (split.size() > 1) {
-            graphics.drawCenteredString(font, split.get(0), getX() + width / 2, getY() + height - 19, 0xF3EFE0);
-            graphics.drawCenteredString(font, split.get(1), getX() + width / 2, getY() + height - 10, 0xF3EFE0);
+            graphics.centeredText(font, split.get(0), getX() + width / 2, getY() + height - 19, 0xFFF3EFE0);
+            graphics.centeredText(font, split.get(1), getX() + width / 2, getY() + height - 10, 0xFFF3EFE0);
         } else {
-            graphics.drawCenteredString(font, Component.literal(name), getX() + width / 2,
-                    getY() + height - 15, 0xF3EFE0);
+            graphics.centeredText(font, Component.literal(name), getX() + width / 2,
+                    getY() + height - 15, 0xFFF3EFE0);
         }
     }
 

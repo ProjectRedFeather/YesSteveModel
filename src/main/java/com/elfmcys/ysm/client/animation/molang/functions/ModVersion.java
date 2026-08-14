@@ -2,8 +2,7 @@ package com.elfmcys.ysm.client.animation.molang.functions;
 
 import com.elfmcys.ysm.molang.runtime.ExecutionContext;
 import com.elfmcys.ysm.molang.runtime.Function;
-import net.minecraftforge.common.util.MavenVersionStringHelper;
-import net.minecraftforge.fml.ModList;
+import net.neoforged.fml.ModList;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -18,7 +17,7 @@ public class ModVersion implements Function {
         }
 
         return ModList.get().getModContainerById(modId)
-                .map(modContainer -> MavenVersionStringHelper.artifactVersionToString((modContainer.getModInfo().getVersion())))
+                .map(modContainer -> modContainer.getModInfo().getVersion().toString())
                 .orElse(null);
     }
 

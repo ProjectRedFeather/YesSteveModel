@@ -4,12 +4,12 @@ import com.elfmcys.ysm.geckolib3.core.molang.context.IContext;
 import com.elfmcys.ysm.geckolib3.core.molang.function.entity.EntityFunction;
 import com.elfmcys.ysm.molang.runtime.ExecutionContext;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 
 import net.minecraft.world.level.biome.Biome;
-import net.minecraftforge.registries.ForgeRegistries;
 
 public class BiomeHasAnyTag extends EntityFunction {
     @Override
@@ -18,11 +18,11 @@ public class BiomeHasAnyTag extends EntityFunction {
         Holder<Biome> biome = entity.level().getBiome(entity.blockPosition());
 
         for (int i = 0; i < arguments.size(); i++) {
-            ResourceLocation id = arguments.getAsResourceLocation(context, i);
+            Identifier id = arguments.getAsIdentifier(context, i);
             if (id == null) {
                 return null;
             }
-            TagKey<Biome> tag = ForgeRegistries.BIOMES.tags().createTagKey(id);
+            TagKey<Biome> tag = TagKey.create(Registries.BIOME, id);
             if (biome.is(tag)) {
                 return true;
             }

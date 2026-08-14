@@ -1,6 +1,6 @@
 package com.elfmcys.ysm.client.command.sub;
 
-import com.elfmcys.ysm.capability.PlayerAnimatableCapabilityProvider;
+import com.elfmcys.ysm.capability.ClientAnimatableCache;
 import com.elfmcys.ysm.client.animation.molang.CustomMolangParser;
 import com.elfmcys.ysm.client.gui.overlay.DebugAnimationScreen;
 import com.elfmcys.ysm.geckolib3.core.molang.value.IValue;
@@ -74,10 +74,10 @@ public class MolangCommand {
             ctx.getSource().sendFailure(Component.translatable("message.yes_steve_model.model.debug_animation.parser_error", e.getMessage()));
             return Command.SINGLE_SUCCESS;
         }
-        Minecraft.getInstance().execute(() ->
-                Minecraft.getInstance().player.getCapability(PlayerAnimatableCapabilityProvider.CAP).ifPresent(cap -> {
-                    DebugAnimationScreen.getDebugInfo().add(phase, expName, value);
-                }));
+        Minecraft.getInstance().execute(() -> {
+            ClientAnimatableCache.getOrCreate(Minecraft.getInstance().player);
+            DebugAnimationScreen.getDebugInfo().add(phase, expName, value);
+        });
 
         return Command.SINGLE_SUCCESS;
     }
@@ -87,10 +87,10 @@ public class MolangCommand {
             return Command.SINGLE_SUCCESS;
         }
         String expName = StringArgumentType.getString(ctx, EXPRESSION_NAME_NAME);
-        Minecraft.getInstance().execute(() ->
-                Minecraft.getInstance().player.getCapability(PlayerAnimatableCapabilityProvider.CAP).ifPresent(cap -> {
-                    DebugAnimationScreen.getDebugInfo().remove(expName);
-                }));
+        Minecraft.getInstance().execute(() -> {
+            ClientAnimatableCache.getOrCreate(Minecraft.getInstance().player);
+            DebugAnimationScreen.getDebugInfo().remove(expName);
+        });
 
         return Command.SINGLE_SUCCESS;
     }
@@ -99,10 +99,10 @@ public class MolangCommand {
         if (!isClientReady()) {
             return Command.SINGLE_SUCCESS;
         }
-        Minecraft.getInstance().execute(() ->
-                Minecraft.getInstance().player.getCapability(PlayerAnimatableCapabilityProvider.CAP).ifPresent(cap -> {
-                    DebugAnimationScreen.getDebugInfo().clear();
-                }));
+        Minecraft.getInstance().execute(() -> {
+            ClientAnimatableCache.getOrCreate(Minecraft.getInstance().player);
+            DebugAnimationScreen.getDebugInfo().clear();
+        });
 
         return Command.SINGLE_SUCCESS;
     }
@@ -122,7 +122,7 @@ public class MolangCommand {
 
         var target = DebugAnimationScreen.getTarget();
         if (target == null) {
-            target = Minecraft.getInstance().player.getCapability(PlayerAnimatableCapabilityProvider.CAP).orElse(null);
+            target = ClientAnimatableCache.getOrCreate(Minecraft.getInstance().player);
         }
         if (target != null) {
             target.executeMolangExp(value, true, false, result -> {

@@ -4,7 +4,6 @@ import com.elfmcys.ysm.model.domain.ModelHash;
 import com.google.common.collect.Sets;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
-import net.minecraft.nbt.Tag;
 
 import java.util.Set;
 
@@ -49,12 +48,13 @@ public class StarModelsCapability {
 
     public void deserializeNBT(ListTag nbt) {
         this.starModels.clear();
-        for (Tag tag : nbt) {
-            try {
-                starModels.add(ModelHash.parse(tag.getAsString()));
-            } catch (IllegalArgumentException ignored) {
-                // Old path-based favorites are intentionally not migrated.
-            }
+        for (int i = 0; i < nbt.size(); i++) {
+            nbt.getString(i).ifPresent(value -> {
+                try {
+                    starModels.add(ModelHash.parse(value));
+                } catch (IllegalArgumentException ignored) {
+                }
+            });
         }
     }
 }

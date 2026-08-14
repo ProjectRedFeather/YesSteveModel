@@ -8,15 +8,15 @@ import com.elfmcys.ysm.network.session.ActiveSessionMode;
 import com.elfmcys.ysm.network.session.SessionMode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
-@Mod.EventBusSubscriber(value = Dist.CLIENT)
+@EventBusSubscriber(value = Dist.CLIENT)
 public class ClientLoggedEvent {
     private static boolean LOGGED_IN = false;
 
@@ -40,10 +40,15 @@ public class ClientLoggedEvent {
             return;
         }
         var connectionGeneration = ClientSessionRuntime.beginConnection();
-        CompletableFuture.runAsync(
-                () -> Minecraft.getInstance().execute(
-                        () -> ClientSessionRuntime.completeGameServerDetection(connectionGeneration)),
-                CompletableFuture.delayedExecutor(5, TimeUnit.SECONDS));
+        // 单机整合服：双方都是本模组，ServerHello 一定会到达，但世界加载 + 内置
+        // 模型烘焙可能超过 5 秒；若按截止时间先落到 LOCAL_ONLY，之后的模型切换
+        // 请求会因为没有 transport 而全部静默失败。因此本地服务器不设探测截止。
+        if (!Minecraft.getInstance().isLocalServer()) {
+            CompletableFuture.runAsync(
+                    () -> Minecraft.getInstance().execute(
+                            () -> ClientSessionRuntime.completeGameServerDetection(connectionGeneration)),
+                    CompletableFuture.delayedExecutor(5, TimeUnit.SECONDS));
+        }
         LOGGED_IN = true;
 
         if (Minecraft.getInstance().isLocalServer()) {

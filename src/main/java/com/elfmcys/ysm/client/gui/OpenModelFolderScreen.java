@@ -1,8 +1,8 @@
 package com.elfmcys.ysm.client.gui;
 
 import com.elfmcys.ysm.model.catalog.ModelCatalogSources;
-import net.minecraft.Util;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.util.Util;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -24,15 +24,14 @@ public class OpenModelFolderScreen extends Screen {
             Util.getPlatform().openFile(ModelCatalogSources.customPath().toFile());
         }).bounds(x, y, 150, 20).build());
         this.addRenderableWidget(Button.builder(Component.translatable("gui.yes_steve_model.model.return"), b -> {
-            getMinecraft().setScreen(this.screen);
+            getMinecraft().gui.setScreen(this.screen);
         }).bounds(x + 160, y, 150, 20).build());
     }
 
     @Override
-    public void render(GuiGraphics graphics, int pMouseX, int pMouseY, float pPartialTick) {
-        renderBackground(graphics);
-        graphics.drawWordWrap(font, Component.translatable("gui.yes_steve_model.open_model_folder.tips"),
+    public void extractRenderState(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
+        super.extractRenderState(graphics, pMouseX, pMouseY, pPartialTick);
+        graphics.textWithWordWrap(font, Component.translatable("gui.yes_steve_model.open_model_folder.tips"),
                 (width - 400) / 2, height / 2 - 80, 400, 0XFFFFFF);
-        super.render(graphics, pMouseX, pMouseY, pPartialTick);
     }
 }

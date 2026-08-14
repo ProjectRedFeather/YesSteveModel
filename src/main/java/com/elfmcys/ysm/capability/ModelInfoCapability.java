@@ -156,18 +156,18 @@ public final class ModelInfoCapability {
     }
 
     public void deserializeNBT(CompoundTag tag) {
-        var storedHash = tag.getString("model_hash");
+        var storedHash = tag.getStringOr("model_hash", "");
         try {
             modelHash = storedHash.isEmpty() ? null : ModelHash.parse(storedHash);
         } catch (IllegalArgumentException ignored) {
             modelHash = null;
         }
-        selectTexture = tag.getString("select_texture");
+        selectTexture = tag.getStringOr("select_texture", "");
         if (selectTexture.length() > 4 && selectTexture.toLowerCase().endsWith(".png")) {
             selectTexture = selectTexture.substring(0, selectTexture.length() - 4);
         }
-        mandatory = tag.getBoolean("mandatory");
-        disabled = tag.getBoolean("disabled");
-        roamingVariables.deserialize(tag.getCompound("molang_storage"));
+        mandatory = tag.getBooleanOr("mandatory", false);
+        disabled = tag.getBooleanOr("disabled", false);
+        roamingVariables.deserialize(tag.getCompoundOrEmpty("molang_storage"));
     }
 }

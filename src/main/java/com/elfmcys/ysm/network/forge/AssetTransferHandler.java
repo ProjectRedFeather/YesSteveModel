@@ -5,8 +5,6 @@ import com.elfmcys.ysm.model.server.ServerModelService;
 import com.elfmcys.ysm.network.NetworkPayload;
 import com.elfmcys.ysm.network.protocol.ProtocolUuid;
 import com.elfmcys.ysm.proto.network.protocol.v0.AssetTransferV0;
-import net.minecraftforge.network.NetworkEvent;
-
 import java.util.function.Supplier;
 
 public final class AssetTransferHandler {
@@ -14,7 +12,7 @@ public final class AssetTransferHandler {
     }
 
     public static void handleFragmentPayload(NetworkPayload<AssetTransferV0.AssetFragment> payload,
-                                             Supplier<NetworkEvent.Context> contextSupplier) {
+                                             Supplier<ForgePayloadContext> contextSupplier) {
         var context = contextSupplier.get();
         if (context.getSender() == null) {
             try {
@@ -34,7 +32,7 @@ public final class AssetTransferHandler {
     }
 
     public static void handleBatchRequest(AssetTransferV0.ModelAssetBatchRequest request,
-                                          Supplier<NetworkEvent.Context> contextSupplier) {
+                                          Supplier<ForgePayloadContext> contextSupplier) {
         var context = contextSupplier.get();
         var sender = context.getSender();
         if (sender != null) {
@@ -45,7 +43,7 @@ public final class AssetTransferHandler {
     }
 
     public static void handleBatchFailure(AssetTransferV0.ModelAssetBatchFailure failure,
-                                          Supplier<NetworkEvent.Context> contextSupplier) {
+                                          Supplier<ForgePayloadContext> contextSupplier) {
         var context = contextSupplier.get();
         if (context.getSender() == null) {
             context.enqueueWork(() -> ClientModelService.current()
@@ -55,7 +53,7 @@ public final class AssetTransferHandler {
     }
 
     public static void handleCatalogResync(AssetTransferV0.CatalogResyncRequest request,
-                                           Supplier<NetworkEvent.Context> contextSupplier) {
+                                           Supplier<ForgePayloadContext> contextSupplier) {
         var context = contextSupplier.get();
         var sender = context.getSender();
         if (sender != null) {
@@ -66,7 +64,7 @@ public final class AssetTransferHandler {
     }
 
     public static void handleBatchCancel(AssetTransferV0.ModelAssetBatchCancel cancel,
-                                         Supplier<NetworkEvent.Context> contextSupplier) {
+                                         Supplier<ForgePayloadContext> contextSupplier) {
         var context = contextSupplier.get();
         var sender = context.getSender();
         if (sender != null) {
@@ -81,7 +79,7 @@ public final class AssetTransferHandler {
     }
 
     public static void handleTransferRelease(AssetTransferV0.AssetTransferRelease release,
-                                             Supplier<NetworkEvent.Context> contextSupplier) {
+                                             Supplier<ForgePayloadContext> contextSupplier) {
         var context = contextSupplier.get();
         var sender = context.getSender();
         if (sender != null) {

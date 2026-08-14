@@ -41,7 +41,7 @@ public class ArmorControllerDiscovery<T extends CustomEntity<?>> implements Cont
                 slots.add(Pair.of(controllerName, slot));
                 continue;
             }
-            if (slot.getType() == EquipmentSlot.Type.ARMOR && (condition.hasTest(slot) || animations.containsKey(slot.getName() + ":default"))) {
+            if (slot.isArmor() && (condition.hasTest(slot) || animations.containsKey(slot.getName() + ":default"))) {
                 slots.add(Pair.of(controllerName, slot));
                 continue;
             }

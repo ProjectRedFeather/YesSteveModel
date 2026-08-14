@@ -11,7 +11,7 @@ import com.elfmcys.ysm.geckolib3.core.builder.controller.AnimationControllerData
 import com.elfmcys.ysm.geckolib3.geo.render.built.GeoModel;
 import mixel.manifest.asset.RenderTargetOuterClass;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.projectile.Projectile;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -29,7 +29,7 @@ public class CustomProjectileEntity extends CustomEntity<Projectile> {
         return hash == null ? null : ClientModelService.instance()
                 .findRenderTarget(hash,
                         RenderTargetOuterClass.RenderTargetKind.RENDER_TARGET_KIND_PROJECTILE,
-                        entity.getType().builtInRegistryHolder().key().location()).orElse(null);
+                        entity.getType().builtInRegistryHolder().key().identifier()).orElse(null);
     }
 
     @Override
@@ -37,7 +37,7 @@ public class CustomProjectileEntity extends CustomEntity<Projectile> {
         return ClientModelService.instance()
                 .findDefaultRenderTarget(
                         RenderTargetOuterClass.RenderTargetKind.RENDER_TARGET_KIND_PROJECTILE,
-                        entity.getType().builtInRegistryHolder().key().location()).orElse(null);
+                        entity.getType().builtInRegistryHolder().key().identifier()).orElse(null);
     }
 
     @Override
@@ -83,7 +83,7 @@ public class CustomProjectileEntity extends CustomEntity<Projectile> {
 
     @Override
     @NotNull
-    public ResourceLocation getTextureLocation() {
+    public Identifier getTextureLocation() {
         return ((ProjectileResourceHolder) this.getResourceHolder()).textureHolder.id().orElseGet(MissingTextureAtlasSprite::getLocation);
     }
 

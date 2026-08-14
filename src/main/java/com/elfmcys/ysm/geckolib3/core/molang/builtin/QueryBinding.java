@@ -8,7 +8,6 @@ import com.elfmcys.ysm.geckolib3.core.molang.builtin.query.*;
 import com.elfmcys.ysm.geckolib3.core.molang.context.AnimationContext;
 import com.elfmcys.ysm.geckolib3.core.molang.context.ControllerContext;
 import com.elfmcys.ysm.geckolib3.core.molang.context.IContext;
-import com.elfmcys.ysm.geckolib3.core.util.MathUtil;
 import com.elfmcys.ysm.geckolib3.util.MolangUtils;
 import com.elfmcys.ysm.util.EquipmentUtil;
 import com.elfmcys.ysm.util.PersonView;
@@ -23,7 +22,8 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.level.MoonPhase;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Optional;
@@ -57,24 +57,25 @@ public class QueryBinding extends ContextBinding {
         var("life_time", ctx -> ctx.animatableEntity().getSeekTime() / 20.0);
         var("head_x_rotation", ctx -> ctx.data().netHeadYaw);
         var("head_y_rotation", ctx -> ctx.data().headPitch);
-        var("moon_phase", ctx -> ctx.level().getMoonPhase());
-        var("time_of_day", ctx -> MolangUtils.normalizeTime(ctx.level().getDayTime()));
-        var("time_stamp", ctx -> ctx.level().getDayTime());
+        var("moon_phase", ctx -> Math.floorMod(ctx.level().getOverworldClockTime() / MoonPhase.PHASE_LENGTH, MoonPhase.COUNT));
+        var("time_of_day", ctx -> MolangUtils.normalizeTime(ctx.level().getDefaultClockTime()));
+        var("time_stamp", ctx -> ctx.level().getDefaultClockTime());
         var("delta_time", ctx -> ctx.animatableEntity().getStateTracker().getRenderTickDelta() / 20);
 
         entityVar("yaw_speed", QueryBinding::getYawSpeed);
         entityVar("cardinal_facing_2d", ctx -> ctx.entity().getDirection().get3DDataValue());
-        entityVar("distance_from_camera", ctx -> ctx.mc().gameRenderer.getMainCamera().getPosition().distanceTo(ctx.entity().position()));
+        entityVar("distance_from_camera", ctx -> ctx.mc().gameRenderer.mainCamera().position().distanceTo(ctx.entity().position()));
         entityVar("eye_target_x_rotation", ctx -> ctx.entity().getViewXRot(ctx.animationEvent().getRequestedPartialTick()));
         entityVar("eye_target_y_rotation", ctx -> ctx.entity().getViewYRot(ctx.animationEvent().getRequestedPartialTick()));
         entityVar("ground_speed", ctx -> getGroundSpeed(ctx.entity()));
-        entityVar("modified_distance_moved", ctx -> ctx.entity().walkDist);
+        entityVar("modified_distance_moved", ctx -> ctx.entity() instanceof LivingEntity living
+                ? living.walkAnimation.position(ctx.animationEvent().getRequestedPartialTick()) : ctx.entity().moveDist);
         entityVar("vertical_speed", QueryBinding::getVerticalSpeed);
         entityVar("walk_distance", ctx -> ctx.entity().moveDist);
         entityVar("has_rider", ctx -> ctx.entity().isVehicle());
         entityVar("is_first_person", ctx -> PersonView.getPersonView(ctx) == CameraType.FIRST_PERSON.ordinal());
         entityVar("is_in_water", ctx -> ctx.entity().isInWater());
-        entityVar("is_in_water_or_rain", ctx -> ctx.entity().isInWaterRainOrBubble());
+        entityVar("is_in_water_or_rain", ctx -> ctx.entity().isInWaterOrRain());
         entityVar("is_on_fire", ctx -> ctx.entity().isOnFire());
         entityVar("is_on_ground", ctx -> ctx.entity().onGround());
         entityVar("is_riding", ctx -> ctx.entity().isPassenger());
@@ -88,7 +89,7 @@ public class QueryBinding extends ContextBinding {
         livingEntityVar("health", QueryBinding::getHealth);
         livingEntityVar("max_health", QueryBinding::getMaxHealth);
         livingEntityVar("hurt_time", ctx -> ctx.entity().hurtTime);
-        livingEntityVar("is_eating", ctx -> ctx.entity().getUseItem().getUseAnimation() == UseAnim.EAT);
+        livingEntityVar("is_eating", ctx -> ctx.entity().getUseItem().getUseAnimation() == ItemUseAnimation.EAT);
         livingEntityVar("is_playing_dead", ctx -> ctx.entity().isDeadOrDying());
         livingEntityVar("is_sleeping", ctx -> ctx.entity().isSleeping());
         livingEntityVar("is_using_item", ctx -> ctx.entity().isUsingItem());
@@ -145,7 +146,8 @@ public class QueryBinding extends ContextBinding {
     }
 
     private static boolean hasCape(AbstractClientPlayer player) {
-        return player.isCapeLoaded() && !player.isInvisible() && player.isModelPartShown(PlayerModelPart.CAPE) && player.getCloakTextureLocation() != null;
+        return !player.isInvisible() && player.isModelPartShown(PlayerModelPart.CAPE)
+                && player.getSkin().cape() != null;
     }
 
     private static int getEquipmentCount(LivingEntity entity) {
@@ -167,7 +169,7 @@ public class QueryBinding extends ContextBinding {
         if (useItem.isEmpty()) {
             return 0;
         } else {
-            return useItem.getUseDuration();
+            return useItem.getUseDuration(player);
         }
     }
 
@@ -191,29 +193,28 @@ public class QueryBinding extends ContextBinding {
     }
 
     private static float getCapeFlapAmount(IContext<Player> ctx) {
-        float pPartialTicks = ctx.animationEvent().getPartialTick();
-        var pLivingEntity = ctx.entity();
-
-        float d0 = (float) (Mth.lerp(pPartialTicks, pLivingEntity.xCloakO, pLivingEntity.xCloak) - Mth.lerp(pPartialTicks, pLivingEntity.xo, pLivingEntity.getX()));
-        float d1 = (float) (Mth.lerp(pPartialTicks, pLivingEntity.yCloakO, pLivingEntity.yCloak) - Mth.lerp(pPartialTicks, pLivingEntity.yo, pLivingEntity.getY()));
-        float d2 = (float) (Mth.lerp(pPartialTicks, pLivingEntity.zCloakO, pLivingEntity.zCloak) - Mth.lerp(pPartialTicks, pLivingEntity.zo, pLivingEntity.getZ()));
-        float f = pLivingEntity.yBodyRotO + (pLivingEntity.yBodyRot - pLivingEntity.yBodyRotO);
-        float d3 = Mth.sin(f * (MathUtil.PI / 180F));
-        float d4 = (-Mth.cos(f * (MathUtil.PI / 180F)));
-        float f1 = d1 * 10.0F;
-        f1 = Mth.clamp(f1, -6.0F, 32.0F);
-        float f2 = (d0 * d3 + d2 * d4) * 100.0F;
-        f2 = Mth.clamp(f2, 0.0F, 150.0F);
-        if (f2 < 0.0F) {
-            f2 = 0.0F;
+        if (!(ctx.entity() instanceof AbstractClientPlayer player)) {
+            return 0;
         }
-
-        float f4 = Mth.lerp(pPartialTicks, pLivingEntity.oBob, pLivingEntity.bob);
-        f1 = f1 + Mth.sin(Mth.lerp(pPartialTicks, pLivingEntity.walkDistO, pLivingEntity.walkDist) * 6.0F) * 32.0F * f4;
-        if (pLivingEntity.isCrouching()) {
-            f1 += 25.0F;
+        float partialTick = ctx.animationEvent().getPartialTick();
+        var state = player.avatarState();
+        double deltaX = state.getInterpolatedCloakX(partialTick)
+                - Mth.lerp(partialTick, player.xo, player.getX());
+        double deltaY = state.getInterpolatedCloakY(partialTick)
+                - Mth.lerp(partialTick, player.yo, player.getY());
+        double deltaZ = state.getInterpolatedCloakZ(partialTick)
+                - Mth.lerp(partialTick, player.zo, player.getZ());
+        float bodyRot = Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot);
+        float forwardX = Mth.sin(bodyRot * Mth.DEG_TO_RAD);
+        float forwardZ = -Mth.cos(bodyRot * Mth.DEG_TO_RAD);
+        float flap = Mth.clamp((float) deltaY * 10.0F, -6.0F, 32.0F);
+        float lean = Mth.clamp((float) (deltaX * forwardX + deltaZ * forwardZ) * 100.0F,
+                0.0F, 150.0F);
+        flap += Mth.sin(state.getInterpolatedWalkDistance(partialTick) * 6.0F)
+                * 32.0F * state.getInterpolatedBob(partialTick);
+        if (player.isCrouching()) {
+            flap += 25.0F;
         }
-
-        return Mth.clamp((6.0F + f2 / 2.0F + f1) / 108, 0, 1);
+        return Mth.clamp((6.0F + lean / 2.0F + flap) / 108.0F, 0.0F, 1.0F);
     }
 }

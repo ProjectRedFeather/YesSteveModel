@@ -8,18 +8,13 @@ import com.elfmcys.ysm.geckolib3.model.AnimatableEntity;
 import com.elfmcys.ysm.molang.parser.ParseException;
 import com.elfmcys.ysm.network.NetworkHandler;
 import com.elfmcys.ysm.network.forge.ClientProtocolGateway;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
-import net.minecraftforge.client.gui.widget.ForgeSlider;
+import net.neoforged.neoforge.client.gui.widget.ExtendedSlider;
 
 import java.text.DecimalFormat;
 
 @SuppressWarnings("removal")
-public class FlatSlider extends ForgeSlider implements IConfigFormsButton {
-    private static final ResourceLocation BUTTON_TEXTURE = new ResourceLocation(YesSteveModel.MOD_ID, "texture/roulette.png");
+public class FlatSlider extends ExtendedSlider implements IConfigFormsButton {
     private static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("#.##");
     private final AnimatableEntity<?> animatableEntity;
     private final String molang;
@@ -38,7 +33,6 @@ public class FlatSlider extends ForgeSlider implements IConfigFormsButton {
             IValue parsed = CustomMolangParser.parseSingleExpressionUnsafe(molangExpress);
             this.animatableEntity.executeMolangExp(parsed, true, false, null);
             if (!CustomMolangParser.hasOnlyRoamingAssignment(molangExpress) && NetworkHandler.isRemoteChannelPresent() && !ServerConfig.LOW_BANDWIDTH_USAGE.get()) {
-                // 同步到周围的玩家
                 ClientProtocolGateway.submitRouletteExpression(this.animatableEntity.getEntity(), molangExpress);
             }
         } catch (ParseException exception) {
@@ -49,13 +43,5 @@ public class FlatSlider extends ForgeSlider implements IConfigFormsButton {
     @Override
     public String getValueString() {
         return DECIMAL_FORMAT.format(this.getValue());
-    }
-
-    @Override
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        final Minecraft mc = Minecraft.getInstance();
-        guiGraphics.blitWithBorder(BUTTON_TEXTURE, this.getX(), this.getY(), 0, getTextureY() + 24, this.width, this.height, 200, 15, 2, 3, 2, 2);
-        guiGraphics.blitWithBorder(BUTTON_TEXTURE, this.getX() + (int) (this.value * (double) (this.width - 8)), this.getY(), 0, getHandleTextureY() + 24, 8, this.height, 200, 15, 2, 3, 2, 2);
-        renderScrollingString(guiGraphics, mc.font, 2, getFGColor() | Mth.ceil(this.alpha * 255.0F) << 24);
     }
 }

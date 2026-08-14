@@ -132,8 +132,7 @@ final class ClientRoamingSession {
                 || player.getVehicle().getFirstPassenger() != player) {
             return;
         }
-        player.getVehicle().getCapability(VehicleAnimatableCapabilityProvider.CAP)
-                .ifPresent(capability -> capability.updateRoamingVars(variables));
+        ClientAnimatableCache.getOrCreate(player.getVehicle()).updateRoamingVars(variables);
     }
 
     private static final class RemoteStorage {

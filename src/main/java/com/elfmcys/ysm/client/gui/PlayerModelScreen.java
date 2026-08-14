@@ -1,10 +1,10 @@
 package com.elfmcys.ysm.client.gui;
 
 import com.elfmcys.ysm.YesSteveModel;
-import com.elfmcys.ysm.capability.AuthModelsCapabilityProvider;
-import com.elfmcys.ysm.capability.PlayerAnimatableCapabilityProvider;
-import com.elfmcys.ysm.capability.StarModelsCapabilityProvider;
-import com.elfmcys.ysm.client.event.DownloadScreenInterModEvent;
+import com.elfmcys.ysm.capability.ClientAnimatableCache;
+import com.elfmcys.ysm.client.event.RegisterEntityRenderersEvent;
+import com.elfmcys.ysm.util.RenderUtil;
+import com.elfmcys.ysm.init.ModAttachments;
 import com.elfmcys.ysm.client.gui.button.CatalogModelButton;
 import com.elfmcys.ysm.client.gui.button.FlatColorButton;
 import com.elfmcys.ysm.client.gui.button.FlatIconButton;
@@ -24,14 +24,16 @@ import com.elfmcys.ysm.network.NetworkHandler;
 import com.elfmcys.ysm.network.forge.ClientProtocolGateway;
 import com.elfmcys.ysm.task.TaskScope;
 import com.elfmcys.ysm.util.ModelIdUtil;
-import com.mojang.blaze3d.platform.Window;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -39,7 +41,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraftforge.fml.ModList;
+import net.neoforged.fml.ModList;
 import org.apache.commons.lang3.StringUtils;
 import org.lwjgl.glfw.GLFW;
 
@@ -92,16 +94,15 @@ public class PlayerModelScreen extends Screen {
         if (player == null) {
             return;
         }
-        player.getCapability(PlayerAnimatableCapabilityProvider.CAP).ifPresent(capability -> {
-            if (NetworkHandler.isRemoteChannelPresent()) {
-                if (capability.hasRoamingStorage(hash.roamingHash())) {
-                    capability.updateModelAndTexture(hash, texture);
-                }
-                ClientProtocolGateway.selectModel(hash, texture);
-            } else {
+        var capability = ClientAnimatableCache.getOrCreate(player);
+        if (NetworkHandler.isRemoteChannelPresent()) {
+            if (capability.hasRoamingStorage(hash.roamingHash())) {
                 capability.updateModelAndTexture(hash, texture);
             }
-        });
+            ClientProtocolGateway.selectModel(hash, texture);
+        } else {
+            capability.updateModelAndTexture(hash, texture);
+        }
     }
 
     @Override
@@ -120,9 +121,9 @@ public class PlayerModelScreen extends Screen {
         var focused = textField != null && textField.isFocused();
         textField = new EditBox(font, x + 144, y + 6, 140, 16, Component.literal("YSM Search Box"));
         textField.setValue(previousSearch);
-        textField.setTextColor(0xF3EFE0);
+        textField.setTextColor(0xFFF3EFE0);
         textField.setFocused(focused);
-        textField.moveCursorToEnd();
+        textField.moveCursorToEnd(false);
         addWidget(textField);
 
         addHeaderButtons();
@@ -136,23 +137,21 @@ public class PlayerModelScreen extends Screen {
         addRenderableWidget(new FlatIconButton(x + 5, y + 5, 20, 20, 80, 16, ignored -> {
             var player = Minecraft.getInstance().player;
             if (player != null) {
-                player.getCapability(PlayerAnimatableCapabilityProvider.CAP).ifPresent(capability -> {
-                    var model = capability.getModelRenderTarget();
-                    if (model != null && model.info().metadata() != null) {
-                        Minecraft.getInstance().setScreen(getModelInfoScreen(this, model));
-                    }
-                });
+                var capability = ClientAnimatableCache.getOrCreate(player);
+                var model = capability.getModelRenderTarget();
+                if (model != null && model.info().metadata() != null) {
+                    Minecraft.getInstance().gui.setScreen(getModelInfoScreen(this, model));
+                }
             }
         })).setTooltips("gui.yes_steve_model.model.info");
         addRenderableWidget(new FlatIconButton(x + 28, y + 5, 79, 20, 32, 16, ignored -> {
             var player = Minecraft.getInstance().player;
             if (player != null) {
-                player.getCapability(PlayerAnimatableCapabilityProvider.CAP).ifPresent(capability -> {
-                    var model = capability.getModelRenderTarget();
-                    if (model != null && capability.getModelHash() != null) {
-                        Minecraft.getInstance().setScreen(getTextureScreen(this, capability.getModelHash(), model));
-                    }
-                });
+                var capability = ClientAnimatableCache.getOrCreate(player);
+                var model = capability.getModelRenderTarget();
+                if (model != null && capability.getModelHash() != null) {
+                    Minecraft.getInstance().gui.setScreen(getTextureScreen(this, capability.getModelHash(), model));
+                }
             }
         })).setTooltips("gui.yes_steve_model.model.texture");
         addRenderableWidget(new StarButton(x + 110, y + 5));
@@ -162,28 +161,27 @@ public class PlayerModelScreen extends Screen {
                     ignored -> backToParent()).setTooltips("gui.back"));
         }
 
-        addRenderableWidget(new Checkbox(x + 5, y - 22, 20, 20,
-                Component.translatable("gui.yes_steve_model.show_model_id_first"),
-                ClientConfig.SHOW_MODEL_ID_FIRST.get(), true) {
-            @Override
-            public void onPress() {
-                super.onPress();
-                ClientConfig.SHOW_MODEL_ID_FIRST.set(selected());
-                ClientConfig.SHOW_MODEL_ID_FIRST.save();
-            }
-        });
+        addRenderableWidget(Checkbox.builder(Component.translatable("gui.yes_steve_model.show_model_id_first"), font)
+                .pos(x + 5, y - 22)
+                .maxWidth(400)
+                .selected(ClientConfig.SHOW_MODEL_ID_FIRST.get())
+                .onValueChange((checkbox, selected) -> {
+                    ClientConfig.SHOW_MODEL_ID_FIRST.set(selected);
+                    ClientConfig.SHOW_MODEL_ID_FIRST.save();
+                })
+                .build());
 
         addCategoryButton(x + 328, 32, CatalogBrowserState.Category.ALL, "gui.yes_steve_model.all_models");
         addCategoryButton(x + 308, 48, CatalogBrowserState.Category.AUTH, "gui.yes_steve_model.auth_models");
         addCategoryButton(x + 288, 0, CatalogBrowserState.Category.STAR, "gui.yes_steve_model.star_models");
         addRenderableWidget(new FlatIconButton(x + 397, y + 5, 18, 18, 16, 16,
-                ignored -> getMinecraft().setScreen(new ConfigScreen(this)))
+                ignored -> getMinecraft().gui.setScreen(new ConfigScreen(this)))
                 .setTooltips("gui.yes_steve_model.config"));
         addRenderableWidget(new FlatIconButton(x + 377, y + 5, 18, 18, 0, 16,
-                ignored -> DownloadScreenInterModEvent.openDownloadScreen(this))
+                ignored -> getMinecraft().gui.setScreen(new DownloadScreen(this)))
                 .setTooltips("gui.yes_steve_model.download"));
         addRenderableWidget(new FlatIconButton(x + 357, y + 5, 18, 18, 80, 0,
-                ignored -> getMinecraft().setScreen(new OpenModelFolderScreen(this)))
+                ignored -> getMinecraft().gui.setScreen(new OpenModelFolderScreen(this)))
                 .setTooltips("gui.yes_steve_model.open_model_folder.open"));
     }
 
@@ -218,7 +216,7 @@ public class PlayerModelScreen extends Screen {
         if (player == null) {
             return;
         }
-        var auth = player.getCapability(AuthModelsCapabilityProvider.AUTH_MODELS_CAP).resolve().orElse(null);
+        var auth = player.getData(ModAttachments.AUTH_MODELS.get());
         for (var slot = 0; slot < 10; slot++) {
             var index = slot + browser.page() * 10;
             var xStart = x + 143 + 55 * (slot % 5);
@@ -243,7 +241,7 @@ public class PlayerModelScreen extends Screen {
                     && (auth == null || !auth.containModel(entry.modelHash()));
             var button = new CatalogModelButton(xStart, yStart, entry, needAuth,
                     pageScope, assets, MODEL_PREVIEW_ENTITY[slot], this::selectModel,
-                    (hash, path, renderTarget) -> Minecraft.getInstance().setScreen(
+                    (hash, path, renderTarget) -> Minecraft.getInstance().gui.setScreen(
                             getTextureScreen(this, hash, renderTarget)));
             modelButtons.add(button);
             addRenderableWidget(button);
@@ -252,10 +250,8 @@ public class PlayerModelScreen extends Screen {
 
     private void calculateModelList() {
         var player = minecraft == null ? null : minecraft.player;
-        var auth = player == null ? null
-                : player.getCapability(AuthModelsCapabilityProvider.AUTH_MODELS_CAP).resolve().orElse(null);
-        var stars = player == null ? null
-                : player.getCapability(StarModelsCapabilityProvider.STAR_MODELS_CAP).resolve().orElse(null);
+        var auth = player == null ? null : player.getData(ModAttachments.AUTH_MODELS.get());
+        var stars = player == null ? null : player.getData(ModAttachments.STAR_MODELS.get());
         browser.filter(textField == null ? "" : textField.getValue(), locale(), clientNotDisplayModels,
                 hash -> auth != null && auth.containModel(hash),
                 hash -> stars != null && stars.containModel(hash));
@@ -276,87 +272,98 @@ public class PlayerModelScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics);
-        graphics.fillGradient(x, y, x + 135, y + 235, 0xFF222222, 0xFF222222);
-        graphics.fillGradient(x + 138, y, x + 420, y + 235, 0xFF222222, 0xFF222222);
-        graphics.fillGradient(x + 351, y + 7, x + 352, y + 21, 0xFFF3EFE0, 0xFFF3EFE0);
-        textField.render(graphics, mouseX, mouseY, partialTick);
-        renderReferenceEntity(graphics, mouseX, mouseY, minecraft.getFrameTime());
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        try {
+            graphics.fillGradient(x, y, x + 135, y + 235, 0xFF222222, 0xFF222222);
+            graphics.fillGradient(x + 138, y, x + 420, y + 235, 0xFF222222, 0xFF222222);
+            graphics.fillGradient(x + 351, y + 7, x + 352, y + 21, 0xFFF3EFE0, 0xFFF3EFE0);
+            super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+            textField.extractRenderState(graphics, mouseX, mouseY, partialTick);
+            renderReferenceEntity(graphics, mouseX, mouseY, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
 
-        if (textField.getValue().isEmpty() && !textField.isFocused()) {
-            graphics.drawString(font, Component.translatable("gui.yes_steve_model.search")
-                    .withStyle(ChatFormatting.ITALIC), x + 148, y + 10, 0x777777);
-        }
-        var page = "%d/%d".formatted(browser.page() + 1, browser.maxPage() + 1);
-        graphics.drawString(font, page, x + 138 + (282 - font.width(page)) / 2,
-                y + 223 - font.lineHeight / 2, 0xF3EFE0);
-        var version = ModList.get().getModFileById(YesSteveModel.MOD_ID).versionString();
-        graphics.drawString(font, version, x + 2, y + 226, ChatFormatting.DARK_GRAY.getColor());
-        if (!browser.currentPack().isBlank()) {
-            graphics.drawString(font, Component.literal("\uD83D\uDCC2 " + browser.currentPack())
-                    .withStyle(ChatFormatting.GRAY), x + 142, y - 12, 0xF3EFE0);
-        }
-        if (service.loadingCount() > 0) {
-            var loading = Component.literal(Integer.toString(service.loadingCount()));
-            graphics.drawString(font, loading, x + 414 - font.width(loading), y + 218,
-                    ChatFormatting.DARK_GRAY.getColor());
-        }
+            if (textField.getValue().isEmpty() && !textField.isFocused()) {
+                graphics.text(font, Component.translatable("gui.yes_steve_model.search")
+                        .withStyle(ChatFormatting.ITALIC), x + 148, y + 10, 0xFF777777);
+            }
+            var page = "%d/%d".formatted(browser.page() + 1, browser.maxPage() + 1);
+            graphics.text(font, page, x + 138 + (282 - font.width(page)) / 2,
+                    y + 223 - font.lineHeight / 2, 0xFFF3EFE0);
+            var version = ModList.get().getModFileById(YesSteveModel.MOD_ID).versionString();
+            graphics.text(font, version, x + 2, y + 226, 0xFF555555);
+            if (!browser.currentPack().isBlank()) {
+                graphics.text(font, Component.literal("\uD83D\uDCC2 " + browser.currentPack())
+                        .withStyle(ChatFormatting.GRAY), x + 142, y - 12, 0xFFF3EFE0);
+            }
+            if (service.loadingCount() > 0) {
+                var loading = Component.literal(Integer.toString(service.loadingCount()));
+                graphics.text(font, loading, x + 414 - font.width(loading), y + 218,
+                        0xFF555555);
+            }
 
-        super.render(graphics, mouseX, mouseY, partialTick);
-        renderables.stream().filter(FlatIconButton.class::isInstance).map(FlatIconButton.class::cast)
-                .forEach(button -> button.renderToolTip(graphics, this, mouseX, mouseY));
-        modelButtons.forEach(button -> button.renderTooltip(graphics, this, mouseX, mouseY));
-        renderables.stream().filter(PackButton.class::isInstance).map(PackButton.class::cast)
-                .forEach(button -> button.renderComponentTooltip(graphics, this, mouseX, mouseY));
+            renderables.stream().filter(FlatIconButton.class::isInstance).map(FlatIconButton.class::cast)
+                    .forEach(button -> button.renderToolTip(graphics, this, mouseX, mouseY));
+            modelButtons.forEach(button -> button.renderTooltip(graphics, this, mouseX, mouseY));
+            renderables.stream().filter(PackButton.class::isInstance).map(PackButton.class::cast)
+                    .forEach(button -> button.renderComponentTooltip(graphics, this, mouseX, mouseY));
+        } catch (Throwable t) {
+            throw t;
+        }
     }
 
-    protected void renderReferenceEntity(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderReferenceEntity(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) {
             return;
         }
-        Window window = Minecraft.getInstance().getWindow();
-        double scale = window.getGuiScale();
-        RenderSystem.enableScissor((int) ((x + 5) * scale),
-                (int) (window.getHeight() - ((y + 200) * scale)),
-                (int) (125 * scale), (int) (171 * scale));
-        InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, x + 67, y + 190, 70,
-                x + 67 - mouseX, y + 85 - mouseY, player);
-        RenderSystem.disableScissor();
+        var capability = ClientAnimatableCache.getOrCreate(player);
+        // 使用原版跟随鼠标的实体预览（YSM 的 EntityRenderDispatcherMixin 会拦截
+        // submit 并改渲染自定义模型；bodyRot 由原版按鼠标位置计算，模型朝向跟随光标）
+        float centerX = (x + 5 + x + 130) / 2.0F;
+        float centerY = (y + 29 + y + 200) / 2.0F;
+        float xAngle = (float) Math.atan((centerX - mouseX) / 40.0F);
+        float yAngle = (float) Math.atan((centerY - mouseY) / 40.0F);
+        RenderUtil.setPreviewHeadLook(xAngle * 20.0F, yAngle * 20.0F);
+        graphics.enableScissor(x + 5, y + 29, x + 130, y + 200);
+        try {
+            InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, x + 5, y + 29, x + 130, y + 200,
+                    70, 0.0625F, mouseX, mouseY, player);
+        } finally {
+            RenderUtil.clearPreviewHeadLook();
+        }
+        graphics.disableScissor();
 
-        player.getCapability(PlayerAnimatableCapabilityProvider.CAP).ifPresent(capability -> {
-            var renderTarget = capability.getModelRenderTarget();
-            var fallback = capability.getModelHash() == null ? "default" : service.displayPath(capability.getModelHash());
-            var name = renderTarget == null ? ModelIdUtil.getFileNameFromPath(fallback)
-                    : renderTarget.getDisplayName(ModelIdUtil.getFileNameFromPath(fallback));
-            var lines = font.split(FormattedText.of(name), 125);
-            var lineY = y + 205;
-            for (FormattedCharSequence line : lines) {
-                graphics.drawString(font, line, x + (135 - font.width(line)) / 2, lineY, 0xF3EFE0);
-                lineY += 10;
-            }
-        });
+        var renderTarget = capability.getModelRenderTarget();
+        var fallback = capability.getModelHash() == null ? "default" : service.displayPath(capability.getModelHash());
+        var name = renderTarget == null ? ModelIdUtil.getFileNameFromPath(fallback)
+                : renderTarget.getDisplayName(ModelIdUtil.getFileNameFromPath(fallback));
+        var lines = font.split(FormattedText.of(name), 125);
+        var lineY = y + 205;
+        for (FormattedCharSequence line : lines) {
+            graphics.text(font, line, x + (135 - font.width(line)) / 2, lineY, 0xFFF3EFE0);
+            lineY += 10;
+        }
     }
 
     @Override
     public void tick() {
-        textField.tick();
         if (browser.catalog() != service.catalog()) {
             init();
         }
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (textField.mouseClicked(mouseX, mouseY, button)) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
+        if (textField.mouseClicked(event, doubleClick)) {
             setFocused(textField);
             return true;
         }
         if (textField.isFocused()) {
             textField.setFocused(false);
         }
-        var handled = super.mouseClicked(mouseX, mouseY, button);
+        var handled = super.mouseClicked(event, doubleClick);
         if (!handled && button == GLFW.GLFW_MOUSE_BUTTON_RIGHT && !browser.currentPack().isBlank()) {
             getMinecraft().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
             backToParent();
@@ -366,9 +373,9 @@ public class PlayerModelScreen extends Screen {
     }
 
     @Override
-    public boolean charTyped(char codePoint, int modifiers) {
+    public boolean charTyped(CharacterEvent event) {
         var previous = textField.getValue();
-        if (textField.charTyped(codePoint, modifiers)) {
+        if (textField.charTyped(event)) {
             if (!Objects.equals(previous, textField.getValue())) {
                 browser.resetPage();
                 init();
@@ -379,13 +386,14 @@ public class PlayerModelScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (PlayerModelScreenKey.PLAYER_MODEL_KEY.matches(keyCode, scanCode) && !textField.isFocused()) {
+    public boolean keyPressed(KeyEvent event) {
+        int keyCode = event.key();
+        if (PlayerModelScreenKey.PLAYER_MODEL_KEY.matches(event) && !textField.isFocused()) {
             onClose();
             return true;
         }
         var previous = textField.getValue();
-        if (textField.keyPressed(keyCode, scanCode, modifiers)) {
+        if (textField.keyPressed(event)) {
             if (!Objects.equals(previous, textField.getValue())) {
                 browser.resetPage();
                 init();
@@ -393,7 +401,7 @@ public class PlayerModelScreen extends Screen {
             return true;
         }
         return textField.isFocused() && textField.isVisible() && keyCode != 256
-                || super.keyPressed(keyCode, scanCode, modifiers);
+                || super.keyPressed(event);
     }
 
     @Override
@@ -406,7 +414,8 @@ public class PlayerModelScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        double delta = scrollY;
         if (delta != 0 && mouseX > x + 143 && mouseX < x + 430 && mouseY > y + 25 && mouseY < y + 235) {
             if (delta > 0 && browser.page() > 0) {
                 browser.page(browser.page() - 1);
@@ -417,13 +426,13 @@ public class PlayerModelScreen extends Screen {
             }
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, delta);
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override
-    public void resize(Minecraft minecraft, int width, int height) {
+    public void resize(int width, int height) {
         var search = textField == null ? "" : textField.getValue();
-        super.resize(minecraft, width, height);
+        super.resize(width, height);
         textField.setValue(search);
     }
 

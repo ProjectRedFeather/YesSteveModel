@@ -1,9 +1,6 @@
 package com.elfmcys.ysm.client.animation.predicate;
 
 import com.elfmcys.ysm.client.animation.condition.ConditionalHold;
-import com.elfmcys.ysm.client.compat.swarfare.SWarfareCompat;
-import com.elfmcys.ysm.client.compat.tacz.TACZCompat;
-import com.elfmcys.ysm.client.compat.touhoulittlemaid.client.TlmClientCompat;
 import com.elfmcys.ysm.client.entity.CustomHumanoidEntity;
 import com.elfmcys.ysm.client.entity.HumanoidStateTracker;
 import com.elfmcys.ysm.client.entity.IPreviewEntity;
@@ -36,20 +33,11 @@ public class MainhandPredicate implements IAnimationPredicate<CustomHumanoidEnti
         int formatVer = event.getAnimatableEntity().getModelRenderTarget().info().formatVer();
 
         ItemStack mainHandItem = entity.getItemInHand(InteractionHand.MAIN_HAND);
-        PlayState gunHoldAnimation = TACZCompat.playGunHoldAnimation(mainHandItem, event);
-        if (gunHoldAnimation != null) {
-            return gunHoldAnimation;
-        }
-        gunHoldAnimation = SWarfareCompat.playGunHoldAnimation(mainHandItem, event);
-        if (gunHoldAnimation != null) {
-            return gunHoldAnimation;
-        }
         if (mainHandItem.is(Items.CROSSBOW) && CrossbowItem.isCharged(mainHandItem)) {
             return playCompatAnimation(event, "hold_mainhand:charged_crossbow", LoopType.LOOP, formatVer);
         }
         boolean playerIsFishing = entity instanceof Player player && player.fishing != null;
-        boolean maidIsFishing = TlmClientCompat.isMaidFishing(entity);
-        if (playerIsFishing || maidIsFishing) {
+        if (playerIsFishing) {
             return playCompatAnimation(event, "hold_mainhand:fishing", LoopType.LOOP, formatVer);
         }
 

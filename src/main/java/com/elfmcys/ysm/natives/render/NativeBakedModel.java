@@ -4,7 +4,6 @@ import com.elfmcys.ysm.buffer.ArrayBuffer;
 import com.elfmcys.ysm.buffer.NativeBuffer;
 import com.elfmcys.ysm.buffer.UniBuffer;
 import com.elfmcys.ysm.buffer.annotation.Owned;
-import com.elfmcys.ysm.mixin.client.NativeImageAccessor;
 import com.elfmcys.ysm.natives.NativeObject;
 import com.elfmcys.ysm.natives.buffer.BufferArgument;
 import com.elfmcys.ysm.natives.buffer.NativeHeapBuffer;
@@ -49,8 +48,7 @@ public final class NativeBakedModel {
         if (texture.format() != NativeImage.Format.RGBA) {
             throw new IllegalArgumentException("Texture format not supported");
         }
-        var accessor = (NativeImageAccessor) (Object) texture;
-        return bake(modelData, boneCount, accessor.ysm$pixels(),
+        return bake(modelData, boneCount, texture.getPointer(),
                 texture.getWidth(), texture.getHeight(), originVersion,
                 forceCulling, forceTranslucent, hasPbr);
     }
@@ -104,8 +102,7 @@ public final class NativeBakedModel {
         if (texture.format() != NativeImage.Format.RGBA) {
             throw new IllegalArgumentException("Texture format not supported");
         }
-        var accessor = (NativeImageAccessor) (Object) texture;
-        return tryBake(modelData, accessor.ysm$pixels(), texture.getWidth(),
+        return tryBake(modelData, texture.getPointer(), texture.getWidth(),
                 texture.getHeight(), originVersion, forceCulling,
                 forceTranslucent, hasPbr);
     }

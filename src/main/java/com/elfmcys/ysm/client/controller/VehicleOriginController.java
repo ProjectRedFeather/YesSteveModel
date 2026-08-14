@@ -1,7 +1,5 @@
 package com.elfmcys.ysm.client.controller;
 
-import com.elfmcys.ysm.client.compat.ImmersiveAircraftCompat;
-import com.elfmcys.ysm.client.compat.SimplePlaneCompat;
 import com.elfmcys.ysm.client.entity.CustomVehicleEntity;
 import com.elfmcys.ysm.geckolib3.core.controller.IAnimationController;
 import com.elfmcys.ysm.geckolib3.core.controller.IBoneAnimationQueue;
@@ -55,10 +53,7 @@ public class VehicleOriginController implements IAnimationController<CustomVehic
 
     @Override
     public void process(AnimationEvent<CustomVehicleEntity> event, ExpressionEvaluator<MolangContext<?>> evaluator, boolean allowEmitting) {
-        ImmersiveAircraftCompat.getRotation(event).or(() -> SimplePlaneCompat.getRotation(event)).ifPresent(q -> {
-            rotation = new AnimationVec3(q);
-            rotation.setEndingTransitionPercentProgressIfLess(0);
-        });
+        // Vehicle rotation compat removed
     }
 
     @Override

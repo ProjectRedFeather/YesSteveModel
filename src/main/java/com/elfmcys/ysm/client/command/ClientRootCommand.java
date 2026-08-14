@@ -1,7 +1,7 @@
 package com.elfmcys.ysm.client.command;
 
 import com.elfmcys.ysm.YesSteveModel;
-import com.elfmcys.ysm.capability.PlayerAnimatableCapabilityProvider;
+import com.elfmcys.ysm.capability.ClientAnimatableCache;
 import com.elfmcys.ysm.client.animation.molang.CustomMolangParser;
 import com.elfmcys.ysm.client.command.sub.DebugCommand;
 import com.elfmcys.ysm.client.command.sub.MolangCommand;
@@ -25,9 +25,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.synchronization.SuggestionProviders;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.minecraft.resources.Identifier;
 
 import java.util.Optional;
 import java.util.Set;
@@ -46,8 +44,8 @@ public class ClientRootCommand {
         dispatcher.register(root);
     }
 
-    public static final SuggestionProvider<CommandSourceStack> ALL_VARS = SuggestionProviders.register(new ResourceLocation(YesSteveModel.MOD_ID, "vars"), (source, builder) -> {
-        if (source.getSource() instanceof SharedSuggestionProvider && FMLEnvironment.dist == Dist.CLIENT) {
+    public static final SuggestionProvider<CommandSourceStack> ALL_VARS = SuggestionProviders.register(Identifier.fromNamespaceAndPath(YesSteveModel.MOD_ID, "vars"), (source, builder) -> {
+        if (source.getSource() instanceof SharedSuggestionProvider) {
             return getTarget().map(cap -> {
                 // v 变量
                 Set<String> vars = Sets.newHashSet();
@@ -83,8 +81,8 @@ public class ClientRootCommand {
         return Suggestions.empty();
     });
 
-    public static final SuggestionProvider<CommandSourceStack> ALL_CONTROLLERS = SuggestionProviders.register(new ResourceLocation(YesSteveModel.MOD_ID, "controllers"), (source, builder) -> {
-        if (source.getSource() instanceof SharedSuggestionProvider && FMLEnvironment.dist == Dist.CLIENT) {
+    public static final SuggestionProvider<CommandSourceStack> ALL_CONTROLLERS = SuggestionProviders.register(Identifier.fromNamespaceAndPath(YesSteveModel.MOD_ID, "controllers"), (source, builder) -> {
+        if (source.getSource() instanceof SharedSuggestionProvider) {
             return getTarget().map(target -> {
                 Set<String> vars = target.getAnimationData()
                         .getAnimationControllers()
@@ -102,7 +100,7 @@ public class ClientRootCommand {
         if (target == null) {
             LocalPlayer player = Minecraft.getInstance().player;
             if (player != null) {
-                target = player.getCapability(PlayerAnimatableCapabilityProvider.CAP).orElse(null);
+                target = ClientAnimatableCache.getOrCreate(player);
             }
         }
         return Optional.ofNullable(target);

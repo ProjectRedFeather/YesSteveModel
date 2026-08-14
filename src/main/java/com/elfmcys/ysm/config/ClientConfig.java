@@ -1,34 +1,32 @@
 package com.elfmcys.ysm.config;
 
 import com.elfmcys.ysm.network.session.SessionMode;
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 public class ClientConfig {
-    public static ForgeConfigSpec.BooleanValue DISCLAIMER_SHOW;
-    public static ForgeConfigSpec.BooleanValue PRINT_ANIMATION_ROULETTE_MSG;
-    public static ForgeConfigSpec.BooleanValue DISABLE_SELF_MODEL;
-    public static ForgeConfigSpec.BooleanValue DISABLE_OTHER_MODEL;
-    public static ForgeConfigSpec.BooleanValue DISABLE_SELF_HANDS;
-    public static ForgeConfigSpec.BooleanValue DISABLE_PROJECTILE_MODEL;
-    public static ForgeConfigSpec.BooleanValue DISABLE_VEHICLE_MODEL;
-    public static ForgeConfigSpec.BooleanValue DISABLE_EXTERNAL_FIRST_PERSON_ANIM;
-    public static ForgeConfigSpec.BooleanValue USE_COMPATIBILITY_RENDERER;
-    public static ForgeConfigSpec.DoubleValue SOUND_VOLUME;
-    public static ForgeConfigSpec.BooleanValue SHOW_MODEL_ID_FIRST;
-    public static ForgeConfigSpec.BooleanValue ENABLE_SOPHISTICATED_BACKPACK_COMPAT;
-    public static ForgeConfigSpec.BooleanValue ENABLE_PARCOOL_COMPAT;
-    public static ForgeConfigSpec.BooleanValue PIN_ALL_SESSION_MODELS;
-    public static ForgeConfigSpec.EnumValue<SessionMode> NETWORK_SESSION_MODE;
+    public static ModConfigSpec.BooleanValue DISCLAIMER_SHOW;
+    public static ModConfigSpec.BooleanValue PRINT_ANIMATION_ROULETTE_MSG;
+    public static ModConfigSpec.BooleanValue DISABLE_SELF_MODEL;
+    public static ModConfigSpec.BooleanValue DISABLE_OTHER_MODEL;
+    public static ModConfigSpec.BooleanValue DISABLE_SELF_HANDS;
+    public static ModConfigSpec.BooleanValue DISABLE_PROJECTILE_MODEL;
+    public static ModConfigSpec.BooleanValue DISABLE_VEHICLE_MODEL;
+    public static ModConfigSpec.BooleanValue DISABLE_EXTERNAL_FIRST_PERSON_ANIM;
+    public static ModConfigSpec.BooleanValue USE_COMPATIBILITY_RENDERER;
+    public static ModConfigSpec.DoubleValue SOUND_VOLUME;
+    public static ModConfigSpec.BooleanValue SHOW_MODEL_ID_FIRST;
+    public static ModConfigSpec.BooleanValue PIN_ALL_SESSION_MODELS;
+    public static ModConfigSpec.EnumValue<SessionMode> NETWORK_SESSION_MODE;
 
-    public static ForgeConfigSpec init() {
-        ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
+    public static ModConfigSpec init() {
+        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         init(builder);
         ExtraPlayerScreenConfig.init(builder);
         LoadingStateScreenConfig.init(builder);
         return builder.build();
     }
 
-    public static void init(ForgeConfigSpec.Builder builder) {
+    public static void init(ModConfigSpec.Builder builder) {
         builder.push("general");
 
         builder.comment("Whether to display disclaimer GUI");
@@ -76,11 +74,6 @@ public class ClientConfig {
         builder.comment("BACKEND never joins the game-server YSM session. LOCAL_ONLY disables remote player-state synchronization.");
         builder.comment("Local and client-configured external model sources remain available in every mode.");
         NETWORK_SESSION_MODE = builder.defineEnum("SessionMode", SessionMode.AUTO);
-        builder.pop();
-
-        builder.push("Integration");
-        ENABLE_SOPHISTICATED_BACKPACK_COMPAT = builder.define("SophisticatedBackpack", true);
-        ENABLE_PARCOOL_COMPAT = builder.define("Parcool", true);
         builder.pop();
     }
 }

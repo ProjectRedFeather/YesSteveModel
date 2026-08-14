@@ -46,7 +46,7 @@ public final class ModelTransferSender implements AutoCloseable {
 
     public TransferHandle send(ServerPlayer player, UUID sessionId, int resourceIndex,
                                TransferKind kind, PreparedTransfer payload) {
-        var peerProfile = NetworkHandler.peerProfile(player.connection.connection)
+        var peerProfile = NetworkHandler.peerProfile(player.connection.getConnection())
                 .orElseThrow(() -> new IllegalStateException("Player protocol handshake is incomplete"));
         if (!ProtocolVersion.supportsRequiredFeatures(peerProfile)) {
             throw new IllegalStateException("Player does not support asset transfer release credits");

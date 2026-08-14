@@ -2,13 +2,15 @@ package com.elfmcys.ysm.util;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.loading.FMLEnvironment;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -21,14 +23,20 @@ public class CommandUtil {
 
     // 是否为单人模式，或联机模式下的房主
     public static boolean isLocalPlayer(Entity player) {
-        return player != null && FMLEnvironment.dist == Dist.CLIENT && player.getUUID().equals(Minecraft.getInstance().getUser().getGameProfile().getId());
+        return player != null && FMLEnvironment.getDist() == Dist.CLIENT && player.getUUID().equals(Minecraft.getInstance().getUser().getProfileId());
+    }
+
+    private static boolean hasPermissionLevel(Entity source, int level) {
+        return source instanceof net.minecraft.world.entity.player.Player player
+                && player.permissions() instanceof LevelBasedPermissionSet permissions
+                && permissions.level().isEqualOrHigherThan(PermissionLevel.byId(level));
     }
 
     public static boolean hasPermission(@Nullable Entity source, int level) {
         if (source == null) {
             return false;
         }
-        if (source.hasPermissions(level)) {
+        if (hasPermissionLevel(source, level)) {
             return true;
         }
         if (isLocalPlayer(source)) {
@@ -38,7 +46,8 @@ public class CommandUtil {
     }
 
     public static boolean hasPermission(CommandSourceStack source, int level) {
-        if (source.hasPermission(level)) {
+        if (source.permissions() instanceof LevelBasedPermissionSet permissions
+                && permissions.level().isEqualOrHigherThan(PermissionLevel.byId(level))) {
             return true;
         }
         if (source.getEntity() != null && isLocalPlayer(source.getEntity())) {

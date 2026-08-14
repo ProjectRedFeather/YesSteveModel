@@ -3,19 +3,22 @@ package com.elfmcys.ysm.client.gui.overlay;
 import com.elfmcys.ysm.client.model.ClientModelService;
 import com.elfmcys.ysm.config.LoadingStateScreenConfig;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.client.gui.overlay.IGuiOverlay;
+import net.neoforged.neoforge.client.gui.GuiLayer;
 
-public class LoadingStateScreen implements IGuiOverlay {
+public class LoadingStateScreen implements GuiLayer {
     @Override
-    public void render(ForgeGui gui, GuiGraphics guiGraphics, float partialTick, int screenWidth, int screenHeight) {
+    public void render(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
         if (LoadingStateScreenConfig.DISABLE_LOADING_STATE_SCREEN.get()) {
             return;
         }
 
+        int screenWidth = guiGraphics.guiWidth();
+        int screenHeight = guiGraphics.guiHeight();
         // 根据配置决定位置
         LoadingStateScreenConfig.Position position = LoadingStateScreenConfig.LOADING_STATE_POSITION.get();
         int x, y, barX, barY;
@@ -76,17 +79,18 @@ public class LoadingStateScreen implements IGuiOverlay {
             MutableComponent text = Component.translatable("gui.yes_steve_model.sync_hint.title")
                     .append(Component.translatable("gui.yes_steve_model.sync_hint.loading_models", loading,
                             service.catalog().models().size()).withStyle(ChatFormatting.YELLOW));
-            this.drawStringAtPosition(gui, guiGraphics, text, x, y, screenWidth);
+            this.drawStringAtPosition(guiGraphics, text, x, y, screenWidth);
         }
     }
 
-    private void drawStringAtPosition(ForgeGui gui, GuiGraphics guiGraphics, MutableComponent text, int x, int y, int screenWidth) {
-        int textWidth = gui.getFont().width(text);
+    private void drawStringAtPosition(GuiGraphicsExtractor guiGraphics, MutableComponent text, int x, int y, int screenWidth) {
+        var font = Minecraft.getInstance().font;
+        int textWidth = font.width(text);
         int drawX = switch (LoadingStateScreenConfig.LOADING_STATE_POSITION.get()) {
             case TOP_LEFT, BOTTOM_LEFT -> x;
             case TOP_CENTER, BOTTOM_CENTER -> (screenWidth - textWidth) / 2;
             case TOP_RIGHT, BOTTOM_RIGHT -> x - textWidth;
         };
-        guiGraphics.drawString(gui.getFont(), text, drawX, y, 0xFFFFFF);
+        guiGraphics.text(font, text, drawX, y, 0xFFFFFFFF);
     }
 }

@@ -1,7 +1,9 @@
 package com.elfmcys.ysm.network.forge;
 
-import com.elfmcys.ysm.capability.ClientLazyCapabilityProvider;
+import com.elfmcys.ysm.capability.ClientAnimatableCache;
+import com.elfmcys.ysm.capability.ProjectileAnimatableCapability;
 import com.elfmcys.ysm.capability.ProjectileModelInfoCapability;
+import com.elfmcys.ysm.capability.VehicleAnimatableCapability;
 import com.elfmcys.ysm.capability.VehicleModelInfoCapability;
 import com.elfmcys.ysm.client.event.EntityLoadEvent;
 import com.elfmcys.ysm.geckolib3.core.molang.util.StringPool;
@@ -12,10 +14,7 @@ import com.elfmcys.ysm.network.protocol.ModelReferenceCodec;
 import it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.network.NetworkEvent;
-
+import net.minecraft.world.entity.projectile.Projectile;
 import java.util.function.Supplier;
 
 public final class MinecraftStateHandler {
@@ -41,7 +40,7 @@ public final class MinecraftStateHandler {
     }
 
     public static void handleProjectile(MinecraftStateV0.ProjectileModelState message,
-                                        Supplier<NetworkEvent.Context> contextSupplier) {
+                                        Supplier<ForgePayloadContext> contextSupplier) {
         var context = contextSupplier.get();
         if (!message.hasEntity() || !message.hasModel()
                 || !ModelReferenceCodec.valid(message.getModel())) {
@@ -56,7 +55,7 @@ public final class MinecraftStateHandler {
     }
 
     public static void handleVehicle(MinecraftStateV0.VehicleModelState message,
-                                     Supplier<NetworkEvent.Context> contextSupplier) {
+                                     Supplier<ForgePayloadContext> contextSupplier) {
         var context = contextSupplier.get();
         if (!message.hasEntity() || !message.hasModel()
                 || !ModelReferenceCodec.valid(message.getModel())) {
@@ -90,22 +89,18 @@ public final class MinecraftStateHandler {
         return result;
     }
 
-    @OnlyIn(Dist.CLIENT)
     @SuppressWarnings("DataFlowIssue")
     private static void applyProjectile(Entity entity, ModelHash modelHash, Int2FloatOpenHashMap variables) {
-        entity.getCapability(ClientLazyCapabilityProvider.CAP).ifPresent(capability -> {
-            var animatable = capability.getProjectileAnimatableCapabilityProvider().initialize();
-            animatable.init(modelHash);
-            animatable.initRoamingVars(variables);
-        });
+        if (entity instanceof Projectile projectile) {
+            ProjectileAnimatableCapability cap = ClientAnimatableCache.getOrCreate(projectile);
+            cap.init(modelHash);
+            cap.initRoamingVars(variables);
+        }
     }
 
-    @OnlyIn(Dist.CLIENT)
     private static void applyVehicle(Entity entity, ModelHash modelHash, Int2FloatOpenHashMap variables) {
-        entity.getCapability(ClientLazyCapabilityProvider.CAP).ifPresent(capability -> {
-            var animatable = capability.getVehicleAnimatableCapabilityProvider().initialize();
-            animatable.init(modelHash);
-            animatable.initRoamingVars(variables);
-        });
+        VehicleAnimatableCapability cap = ClientAnimatableCache.getOrCreate(entity);
+        cap.init(modelHash);
+        cap.initRoamingVars(variables);
     }
 }

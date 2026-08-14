@@ -11,10 +11,8 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 
 public class DumpEquippedItem extends LivingEntityFunction {
@@ -34,32 +32,26 @@ public class DumpEquippedItem extends LivingEntityFunction {
             return null;
         }
 
-        ResourceLocation id = ForgeRegistries.ITEMS.getKey(itemStack.getItem());
+        Identifier id = BuiltInRegistries.ITEM.getKey(itemStack.getItem());
         if (id == null) {
             return null;
         }
         context.entity().debugPrint(Component.literal("Display ").append(ComponentUtils.copyOnClickText(itemStack.getItem().getName(itemStack).getString(99))));
         context.entity().debugPrint(Component.literal("Name ").append(ComponentUtils.copyOnClickText(id.toString())));
 
-        itemStack.getTags().forEach(key -> {
+        itemStack.getItem().builtInRegistryHolder().tags().forEach(key -> {
             context.entity().debugPrint(Component.literal("Tag ").append(ComponentUtils.copyOnClickText(key.location().toString())));
         });
 
-        for (Tag nbt : itemStack.getEnchantmentTags()) {
-            if (nbt instanceof CompoundTag) {
-                CompoundTag compoundnbt = (CompoundTag) nbt;
-                ResourceLocation enchantmentId = ResourceLocation.tryParse(compoundnbt.getString("id"));
-                if (enchantmentId == null) {
-                    continue;
-                }
-                Enchantment enchantment = ForgeRegistries.ENCHANTMENTS.getValue(enchantmentId);
-                if (enchantment == null) {
-                    continue;
-                }
-                int level = compoundnbt.getInt("lvl");
-                context.entity().debugPrint(Component.literal("Enchantment: display ").append(ComponentUtils.copyOnClickText(enchantment.getFullname(level).getString(99)))
-                                .append(Component.literal("  name ").append(ComponentUtils.copyOnClickText(enchantmentId.toString()))));
+        for (var entry : itemStack.getEnchantments().entrySet()) {
+            var enchantment = entry.getKey();
+            Identifier enchantmentId = enchantment.unwrapKey().map(resourceKey -> resourceKey.identifier()).orElse(null);
+            if (enchantmentId == null) {
+                continue;
             }
+            int level = entry.getIntValue();
+            context.entity().debugPrint(Component.literal("Enchantment: display ").append(ComponentUtils.copyOnClickText(Enchantment.getFullname(enchantment, level).getString(99)))
+                            .append(Component.literal("  name ").append(ComponentUtils.copyOnClickText(enchantmentId.toString()))));
         }
 
         return null;

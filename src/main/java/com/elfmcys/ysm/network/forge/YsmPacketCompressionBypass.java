@@ -7,8 +7,8 @@ import io.netty.channel.ChannelOutboundHandlerAdapter;
 import io.netty.channel.ChannelPromise;
 import net.minecraft.network.CompressionEncoder;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.network.ICustomPacket;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 
 public final class YsmPacketCompressionBypass {
     public static final String MARKER_HANDLER = "ysm_compression_marker";
@@ -18,21 +18,13 @@ public final class YsmPacketCompressionBypass {
     }
 
     public static final class Marker extends ChannelOutboundHandlerAdapter {
-        private final ResourceLocation channelName;
-
-        public Marker() {
-            this(NetworkHandler.CHANNEL_NAME);
-        }
-
-        Marker(ResourceLocation channelName) {
-            this.channelName = channelName;
-        }
-
         @Override
         public void write(ChannelHandlerContext context, Object message,
                           ChannelPromise promise) throws Exception {
-            var bypass = message instanceof ICustomPacket<?> packet
-                    && channelName.equals(packet.getName());
+            var bypass = message instanceof ClientboundCustomPayloadPacket clientbound
+                    && NetworkHandler.isPayloadChannel(clientbound.payload().type().id())
+                    || message instanceof ServerboundCustomPayloadPacket serverbound
+                    && NetworkHandler.isPayloadChannel(serverbound.payload().type().id());
             var previous = BYPASS_COMPRESSION.get();
             BYPASS_COMPRESSION.set(bypass);
             try {

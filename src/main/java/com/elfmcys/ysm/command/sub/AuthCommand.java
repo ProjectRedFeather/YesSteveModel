@@ -1,9 +1,8 @@
 package com.elfmcys.ysm.command.sub;
 
-import com.elfmcys.ysm.capability.AuthModelsCapabilityProvider;
-import com.elfmcys.ysm.capability.ModelInfoCapabilityProvider;
 import com.elfmcys.ysm.capability.ModelSelectionService;
 import com.elfmcys.ysm.event.CommandRegistry;
+import com.elfmcys.ysm.init.ModAttachments;
 import com.elfmcys.ysm.model.source.AccessPolicy;
 import com.elfmcys.ysm.model.server.ServerModelService;
 import com.elfmcys.ysm.network.NetworkHandler;
@@ -52,19 +51,17 @@ public final class AuthCommand {
         }
         var hash = model.get().descriptor().modelHash();
         for (var player : EntityArgument.getPlayers(context, TARGETS)) {
-            player.getCapability(AuthModelsCapabilityProvider.AUTH_MODELS_CAP).ifPresent(capability -> {
-                if (add) {
-                    capability.addModel(hash);
-                } else {
-                    capability.removeModel(hash);
-                    player.getCapability(ModelInfoCapabilityProvider.MODEL_INFO_CAP).ifPresent(selection -> {
-                        if (hash.equals(selection.getModelHash())) {
-                            ModelSelectionService.selectDefault(selection, snapshot);
-                        }
-                    });
+            var capability = player.getData(ModAttachments.AUTH_MODELS.get());
+            if (add) {
+                capability.addModel(hash);
+            } else {
+                capability.removeModel(hash);
+                var selection = player.getData(ModAttachments.MODEL_INFO.get());
+                if (hash.equals(selection.getModelHash())) {
+                    ModelSelectionService.selectDefault(selection, snapshot);
                 }
-                NetworkHandler.sendToClientPlayer(ControlHandler.authorizedModels(capability.getAuthModels(), 1), player);
-            });
+            }
+            NetworkHandler.sendToClientPlayer(ControlHandler.authorizedModels(capability.getAuthModels(), 1), player);
         }
         return Command.SINGLE_SUCCESS;
     }
@@ -72,10 +69,9 @@ public final class AuthCommand {
     private static int all(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         var hashes = ServerModelService.instance().snapshot().orElseThrow().models().keySet();
         for (var player : EntityArgument.getPlayers(context, TARGETS)) {
-            player.getCapability(AuthModelsCapabilityProvider.AUTH_MODELS_CAP).ifPresent(capability -> {
-                hashes.forEach(capability::addModel);
-                NetworkHandler.sendToClientPlayer(ControlHandler.authorizedModels(capability.getAuthModels(), 1), player);
-            });
+            var capability = player.getData(ModAttachments.AUTH_MODELS.get());
+            hashes.forEach(capability::addModel);
+            NetworkHandler.sendToClientPlayer(ControlHandler.authorizedModels(capability.getAuthModels(), 1), player);
         }
         return Command.SINGLE_SUCCESS;
     }
@@ -83,19 +79,17 @@ public final class AuthCommand {
     private static int clear(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         var snapshot = ServerModelService.instance().snapshot().orElseThrow();
         for (var player : EntityArgument.getPlayers(context, TARGETS)) {
-            player.getCapability(AuthModelsCapabilityProvider.AUTH_MODELS_CAP).ifPresent(capability -> {
-                capability.clear();
-                player.getCapability(ModelInfoCapabilityProvider.MODEL_INFO_CAP).ifPresent(selection -> {
-                    var selected = selection.getModelHash();
-                    if (selected != null && snapshot.find(selected)
-                            .map(handle -> handle.location().rootKind().accessPolicy()
-                                    == AccessPolicy.SESSION_AUTHORIZED)
-                            .orElse(false)) {
-                        ModelSelectionService.selectDefault(selection, snapshot);
-                    }
-                });
-                NetworkHandler.sendToClientPlayer(ControlHandler.authorizedModels(capability.getAuthModels(), 1), player);
-            });
+            var capability = player.getData(ModAttachments.AUTH_MODELS.get());
+            capability.clear();
+            var selection = player.getData(ModAttachments.MODEL_INFO.get());
+            var selected = selection.getModelHash();
+            if (selected != null && snapshot.find(selected)
+                    .map(handle -> handle.location().rootKind().accessPolicy()
+                            == AccessPolicy.SESSION_AUTHORIZED)
+                    .orElse(false)) {
+                ModelSelectionService.selectDefault(selection, snapshot);
+            }
+            NetworkHandler.sendToClientPlayer(ControlHandler.authorizedModels(capability.getAuthModels(), 1), player);
         }
         return Command.SINGLE_SUCCESS;
     }

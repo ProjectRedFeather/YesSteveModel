@@ -2,12 +2,12 @@ package com.elfmcys.ysm.geckolib3.geo;
 
 import com.elfmcys.ysm.geckolib3.geo.animated.GeoModelState;
 import com.elfmcys.ysm.geckolib3.model.provider.data.EntityModelData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class GeoRenderData {
     public final GeoModelState modelState = new GeoModelState();
 
-    public ResourceLocation texture;
+    public Identifier texture;
     public float widthScale;
     public float heightScale;
     public boolean renderLayersFirst;

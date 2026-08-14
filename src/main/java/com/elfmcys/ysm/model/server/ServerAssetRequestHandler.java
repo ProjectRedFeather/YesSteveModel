@@ -1,7 +1,7 @@
 package com.elfmcys.ysm.model.server;
 
 import com.elfmcys.ysm.YesSteveModel;
-import com.elfmcys.ysm.capability.AuthModelsCapabilityProvider;
+import com.elfmcys.ysm.init.ModAttachments;
 import com.elfmcys.ysm.model.cache.IdleValueCache;
 import com.elfmcys.ysm.model.catalog.ModelCatalogSources;
 import com.elfmcys.ysm.model.catalog.CatalogBackingKey;
@@ -455,8 +455,7 @@ final class ServerAssetRequestHandler implements AutoCloseable {
         if (accessPolicy != AccessPolicy.SESSION_AUTHORIZED) {
             return true;
         }
-        return player.getCapability(AuthModelsCapabilityProvider.AUTH_MODELS_CAP)
-                .map(capability -> capability.containModel(hash)).orElse(false);
+        return player.getData(ModAttachments.AUTH_MODELS.get()).containModel(hash);
     }
 
     void protocolAnomaly(ServerPlayer player, ProtocolAnomaly anomaly,

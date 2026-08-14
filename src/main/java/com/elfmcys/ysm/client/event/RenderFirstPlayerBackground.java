@@ -1,29 +1,28 @@
 package com.elfmcys.ysm.client.event;
 
 import com.elfmcys.ysm.YesSteveModel;
-import com.elfmcys.ysm.capability.PlayerAnimatableCapabilityProvider;
+import com.elfmcys.ysm.capability.ClientAnimatableCache;
+import com.elfmcys.ysm.client.animation.AnimationParallelTicker;
 import com.elfmcys.ysm.client.entity.CustomPlayerEntity;
 import com.elfmcys.ysm.client.model.ModelRenderTarget;
 import com.elfmcys.ysm.client.renderer.CustomPlayerRenderer;
 import com.elfmcys.ysm.config.ClientConfig;
 import com.elfmcys.ysm.event.api.SpecialPlayerRenderEvent;
-import com.elfmcys.ysm.geckolib3.geo.CustomTranslucentRenderType;
+import com.elfmcys.ysm.util.RenderUtil;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderHandEvent;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
-@Mod.EventBusSubscriber(value = Dist.CLIENT)
+@EventBusSubscriber(value = Dist.CLIENT)
 public class RenderFirstPlayerBackground {
     /**
      * 因为 RenderHandEvent 可有几率会渲染多次，所以为了避免多次渲染，这样设计
@@ -31,13 +30,22 @@ public class RenderFirstPlayerBackground {
     private static boolean ALREADY_RENDERED = false;
 
     @SubscribeEvent
-    public static void onRenderLevelLase(RenderLevelStageEvent event) {
+    public static void onRenderLevelLase(RenderLevelStageEvent.AfterOpaqueBlocks event) {
         if (!YesSteveModel.isAvailable()) {
             return;
         }
-        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS) {
-            ALREADY_RENDERED = false;
+        RenderUtil.setRenderingLevel(true);
+        AnimationParallelTicker.scheduleAll(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
+        ALREADY_RENDERED = false;
+    }
+
+    @SubscribeEvent
+    public static void afterRenderLevel(RenderLevelStageEvent.AfterLevel event) {
+        if (!YesSteveModel.isAvailable()) {
+            return;
         }
+        AnimationParallelTicker.waitAll();
+        RenderUtil.setRenderingLevel(false);
     }
 
     @SubscribeEvent
@@ -56,52 +64,52 @@ public class RenderFirstPlayerBackground {
             return;
         }
         ALREADY_RENDERED = true;
-        player.getCapability(PlayerAnimatableCapabilityProvider.CAP).ifPresent(cap -> {
-            if (!cap.isInitializedAndEnabled()) {
-                return;
+        var cap = ClientAnimatableCache.getOrCreate(player);
+        if (!cap.isInitializedAndEnabled()) {
+            return;
+        }
+        String modelId = cap.getModelId();
+        ModelRenderTarget model = cap.getModelRenderTarget();
+        var variant = cap.getModelVariant();
+        if (model == null || variant == null) {
+            return;
+        }
+        // TODO
+        /*
+        if (!variant.armModel().hasFirstPersonBackground) {
+            return;
+        }
+         */
+        CustomPlayerRenderer renderer = RegisterEntityRenderersEvent.getPlayerRenderer();
+        final PoseStack poseStack = event.getPoseStack();
+        CustomPlayerEntity customPlayer = cap;
+        if (NeoForge.EVENT_BUS.post(new SpecialPlayerRenderEvent(player, customPlayer, modelId)).isCanceled()) {
+            return;
+        }
+
+        if (renderer != null) {
+            poseStack.pushPose();
+            if (Minecraft.getInstance().options.bobView().get()) {
+                bobView(poseStack, event.getPartialTick(), player);
             }
-            String modelId = cap.getModelId();
-            ModelRenderTarget model = cap.getModelRenderTarget();
-            var variant = cap.getModelVariant();
-            if (model == null || variant == null) {
-                return;
-            }
+            poseStack.translate(0, -1.5, 0);
             // TODO
-            /*
-            if (!variant.armModel().hasFirstPersonBackground) {
-                return;
-            }
-             */
-            CustomPlayerRenderer renderer = RegisterEntityRenderersEvent.getPlayerRenderer();
-            final PoseStack poseStack = event.getPoseStack();
-            MultiBufferSource multiBufferSource = event.getMultiBufferSource();
-            CustomPlayerEntity customPlayer = cap;
-            if (MinecraftForge.EVENT_BUS.post(new SpecialPlayerRenderEvent(player, customPlayer, modelId))) {
-                return;
-            }
-
-            ResourceLocation textureLocation = cap.getTextureLocation();
-            var vertexConsumer = multiBufferSource.getBuffer(CustomTranslucentRenderType.create(textureLocation));
-
-            if (renderer != null) {
-                poseStack.pushPose();
-                if (Minecraft.getInstance().options.bobView().get()) {
-                    bobView(poseStack, event.getPartialTick(), player);
-                }
-                poseStack.translate(0, -1.5, 0);
-                // TODO
-                // NativeRenderer.renderModel(vertexConsumer, poseStack.last(), variant.armModel(), variant.armModel().getInitialState(), null, NativeRenderer.RENDER_MODE_BACKGROUND, event.getPackedLight(), OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
-                poseStack.popPose();
-            }
-        });
+            // NativeRenderer.renderModel(vertexConsumer, poseStack.last(), variant.armModel(), variant.armModel().getInitialState(), null, NativeRenderer.RENDER_MODE_BACKGROUND, event.getPackedLight(), OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+            poseStack.popPose();
+        }
     }
 
-    private static void bobView(PoseStack pMatrixStack, float pPartialTicks, Player player) {
-        float walk = player.walkDist - player.walkDistO;
-        float walk2 = -(player.walkDist + walk * pPartialTicks);
-        float lerp = Mth.lerp(pPartialTicks, player.oBob, player.bob);
-        pMatrixStack.translate(-Mth.sin(walk2 * (float) Math.PI) * lerp * 0.5F, Math.abs(Mth.cos(walk2 * (float) Math.PI) * lerp), 0.0D);
-        pMatrixStack.mulPose(Axis.ZN.rotationDegrees(Mth.sin(walk2 * (float) Math.PI) * lerp * 3.0F));
-        pMatrixStack.mulPose(Axis.XN.rotationDegrees(Math.abs(Mth.cos(walk2 * (float) Math.PI - 0.2F) * lerp) * 5.0F));
+    private static void bobView(PoseStack poseStack, float partialTick, Player player) {
+        if (!(player instanceof net.minecraft.client.entity.ClientAvatarEntity avatar)) {
+            return;
+        }
+        var state = avatar.avatarState();
+        float walk = state.getBackwardsInterpolatedWalkDistance(partialTick);
+        float bob = state.getInterpolatedBob(partialTick);
+        poseStack.translate(Mth.sin(walk * (float) Math.PI) * bob * 0.5F,
+                -Math.abs(Mth.cos(walk * (float) Math.PI) * bob), 0.0F);
+        poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.sin(walk * (float) Math.PI) * bob * 3.0F));
+        poseStack.mulPose(Axis.XP.rotationDegrees(
+                Math.abs(Mth.cos(walk * (float) Math.PI - 0.2F) * bob) * 5.0F));
     }
 }

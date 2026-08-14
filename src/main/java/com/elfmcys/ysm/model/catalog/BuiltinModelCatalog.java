@@ -9,9 +9,9 @@ import com.elfmcys.ysm.model.domain.ModelPath;
 import com.elfmcys.ysm.model.storage.ModelFileHandle;
 import com.elfmcys.ysm.model.storage.ModelStorageInfrastructure;
 import com.elfmcys.ysm.model.storage.SharedCachePaths;
-import net.minecraftforge.fml.loading.FMLPaths;
-import net.minecraftforge.fml.loading.FMLEnvironment;
-import net.minecraftforge.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.api.distmarker.Dist;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -81,7 +81,7 @@ public final class BuiltinModelCatalog implements AutoCloseable {
     public static BuiltinModelCatalog open(ModelStorageInfrastructure storage,
                                            BuiltinModelIndex contract) {
         var catalog = new BuiltinModelCatalog(storage, contract);
-        if (FMLEnvironment.dist != Dist.DEDICATED_SERVER) {
+        if (FMLEnvironment.getDist() != Dist.DEDICATED_SERVER) {
             return catalog;
         }
         try {

@@ -4,12 +4,11 @@ import com.elfmcys.ysm.geckolib3.core.molang.context.IContext;
 import com.elfmcys.ysm.geckolib3.core.molang.function.entity.EntityFunction;
 import com.elfmcys.ysm.geckolib3.util.MolangUtils;
 import com.elfmcys.ysm.molang.runtime.ExecutionContext;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.resources.ResourceLocation;
-
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.resources.Identifier;
 
 public class RelativeBlockHasAllTags extends EntityFunction {
     @Override
@@ -19,12 +18,12 @@ public class RelativeBlockHasAllTags extends EntityFunction {
             return null;
         }
         for (int i = 3; i < arguments.size(); i++) {
-            ResourceLocation tagId = arguments.getAsResourceLocation(ctx, i);
+            Identifier tagId = arguments.getAsIdentifier(ctx, i);
             if (tagId == null) {
                 return null;
             }
 
-            TagKey<Block> tag = ForgeRegistries.BLOCKS.tags().createTagKey(tagId);
+            TagKey<Block> tag = TagKey.create(Registries.BLOCK, tagId);
             if (!block.is(tag)) {
                 return false;
             }

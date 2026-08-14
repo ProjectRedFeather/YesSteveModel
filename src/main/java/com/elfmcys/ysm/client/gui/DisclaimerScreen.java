@@ -2,7 +2,7 @@ package com.elfmcys.ysm.client.gui;
 
 import com.elfmcys.ysm.config.ClientConfig;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.screens.Screen;
@@ -33,22 +33,25 @@ public class DisclaimerScreen extends Screen {
 
         MutableComponent readCheckboxText = Component.translatable("gui.yes_steve_model.disclaimer.read");
         int readTextWidth = font.width(readCheckboxText);
-        readCheckbox = new Checkbox((width - readTextWidth) / 2, y + totalHeight - 50, readTextWidth, 20, readCheckboxText, !ClientConfig.DISCLAIMER_SHOW.get());
+        readCheckbox = Checkbox.builder(readCheckboxText, font)
+                .pos((width - readTextWidth) / 2, y + totalHeight - 50)
+                .maxWidth(readTextWidth)
+                .selected(!ClientConfig.DISCLAIMER_SHOW.get())
+                .build();
         addRenderableWidget(readCheckbox);
         addRenderableWidget(new Button.Builder(Component.translatable("gui.yes_steve_model.disclaimer.close"), b -> {
             if (readCheckbox.selected()) {
                 ClientConfig.DISCLAIMER_SHOW.set(false);
-                Minecraft.getInstance().setScreen(new PlayerModelScreen());
+                Minecraft.getInstance().gui.setScreen(new PlayerModelScreen());
             } else {
-                Minecraft.getInstance().setScreen(null);
+                Minecraft.getInstance().gui.setScreen(null);
             }
         }).size(300, 20).pos((width - 300) / 2, y + totalHeight - 20).build());
     }
 
     @Override
-    public void render(GuiGraphics graphics, int pMouseX, int pMouseY, float pPartialTick) {
-        renderBackground(graphics);
-        graphics.drawWordWrap(font, Component.translatable("gui.yes_steve_model.disclaimer.text"), x, y, 400, 0xffffffff);
-        super.render(graphics, pMouseX, pMouseY, pPartialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
+        super.extractRenderState(graphics, pMouseX, pMouseY, pPartialTick);
+        graphics.textWithWordWrap(font, Component.translatable("gui.yes_steve_model.disclaimer.text"), x, y, 400, 0xffffffff);
     }
 }

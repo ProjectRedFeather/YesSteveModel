@@ -9,14 +9,14 @@ import com.elfmcys.ysm.client.texture.CustomTexture;
 import com.elfmcys.ysm.client.texture.CustomTextureManager;
 import com.elfmcys.ysm.client.texture.TextureHolder;
 import com.elfmcys.ysm.model.source.PackOffer;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
@@ -29,7 +29,7 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutionException;
 
 public class PackButton extends Button implements AutoCloseable {
-    private final static ResourceLocation ICON = new ResourceLocation(YesSteveModel.MOD_ID, "texture/default_pack_icon.png");
+    private final static Identifier ICON = Identifier.fromNamespaceAndPath(YesSteveModel.MOD_ID, "texture/default_pack_icon.png");
 
     private final ModelPackInfo pack;
     private @Nullable CustomTexture texture;
@@ -65,7 +65,7 @@ public class PackButton extends Button implements AutoCloseable {
     }
 
     @Override
-    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float frameDeltaTime) {
+    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float frameDeltaTime) {
         if (icon == null && pack.icon() != null) {
             icon = CustomTextureManager.register(pack.icon(), true, 10 * 20);
         }
@@ -75,25 +75,22 @@ public class PackButton extends Button implements AutoCloseable {
         int backgroundColor = 0xFF_9B51E0;
         graphics.fillGradient(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, backgroundColor, backgroundColor);
 
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        var iconId = icon == null ? Optional.<ResourceLocation>empty() : icon.id();
+        var iconId = icon == null ? Optional.<Identifier>empty() : icon.id();
         if (iconId.isEmpty()) {
-            graphics.blit(ICON, this.getX(), this.getY(), 0, 0, this.width,
+            graphics.blit(RenderPipelines.GUI_TEXTURED, ICON, this.getX(), this.getY(), 0, 0, this.width,
                     this.height, this.width, this.height);
         } else {
-            graphics.blit(iconId.get(), this.getX(), this.getY(), 0, 0, this.width,
+            graphics.blit(RenderPipelines.GUI_TEXTURED, iconId.get(), this.getX(), this.getY(), 0, 0, this.width,
                     this.height, this.width, this.height);
         }
-        RenderSystem.disableBlend();
 
         Component message = this.getMessage();
         List<FormattedCharSequence> split = font.split(message, 45);
         if (split.size() > 1) {
-            drawCenteredString(graphics, font, split.get(0), this.getX() + this.width / 2, this.getY() + this.height - 19, 0x555555);
-            drawCenteredString(graphics, font, split.get(1), this.getX() + this.width / 2, this.getY() + this.height - 10, 0x555555);
+            drawCenteredString(graphics, font, split.get(0), this.getX() + this.width / 2, this.getY() + this.height - 19, 0xFF555555);
+            drawCenteredString(graphics, font, split.get(1), this.getX() + this.width / 2, this.getY() + this.height - 10, 0xFF555555);
         } else {
-            drawCenteredString(graphics, font, this.getMessage(), this.getX() + this.width / 2, this.getY() + this.height - 15, 0x555555);
+            drawCenteredString(graphics, font, this.getMessage(), this.getX() + this.width / 2, this.getY() + this.height - 15, 0xFF555555);
         }
 
         if (this.isHoveredOrFocused()) {
@@ -105,26 +102,23 @@ public class PackButton extends Button implements AutoCloseable {
         }
     }
 
-    public void renderComponentTooltip(GuiGraphics graphics, Screen screen, int pMouseX, int pMouseY) {
+    public void renderComponentTooltip(GuiGraphicsExtractor graphics, Screen screen, int pMouseX, int pMouseY) {
         String desc = LanguageManager.getI18n(pack, "description", pack.desc());
         if (StringUtils.isBlank(desc)) {
             return;
         }
         List<Component> mutableComponents = Collections.singletonList(Component.literal(desc));
         if (this.isHovered()) {
-            graphics.pose().pushPose();
-            graphics.pose().translate(0f, 0f, 4000);
-            graphics.renderComponentTooltip(screen.getMinecraft().font, mutableComponents, pMouseX, pMouseY);
-            graphics.pose().popPose();
+            graphics.setComponentTooltipForNextFrame(screen.getMinecraft().font, mutableComponents, pMouseX, pMouseY);
         }
     }
 
-    private static void drawCenteredString(GuiGraphics graphics, Font font, Component text, int x, int y, int color) {
-        graphics.drawString(font, text, x - font.width(text) / 2, y, color, false);
+    private static void drawCenteredString(GuiGraphicsExtractor graphics, Font font, Component text, int x, int y, int color) {
+        graphics.text(font, text, x - font.width(text) / 2, y, color, false);
     }
 
-    private static void drawCenteredString(GuiGraphics graphics, Font font, FormattedCharSequence text, int x, int y, int color) {
-        graphics.drawString(font, text, x - font.width(text) / 2, y, color, false);
+    private static void drawCenteredString(GuiGraphicsExtractor graphics, Font font, FormattedCharSequence text, int x, int y, int color) {
+        graphics.text(font, text, x - font.width(text) / 2, y, color, false);
     }
 
     @Override

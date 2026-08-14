@@ -268,7 +268,7 @@ final class LocalPlayerStateReporter {
     private static Map<String, Integer> effects(LocalPlayer player) {
         var result = new HashMap<String, Integer>();
         for (var effect : player.getActiveEffects()) {
-            var key = BuiltInRegistries.MOB_EFFECT.getKey(effect.getEffect());
+            var key = effect.getEffect().unwrapKey().map(resourceKey -> resourceKey.identifier()).orElse(null);
             if (key != null) result.put(key.toString(), effect.getAmplifier() + 1);
         }
         return Map.copyOf(result);

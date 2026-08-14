@@ -5,14 +5,13 @@ import com.elfmcys.ysm.geckolib3.core.molang.function.entity.LivingEntityFunctio
 import com.elfmcys.ysm.geckolib3.util.MolangUtils;
 import com.elfmcys.ysm.molang.runtime.ExecutionContext;
 import com.elfmcys.ysm.util.EquipmentUtil;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.resources.ResourceLocation;
-
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.resources.Identifier;
 
 public class EquippedItemAllTags extends LivingEntityFunction {
     @Override
@@ -28,11 +27,11 @@ public class EquippedItemAllTags extends LivingEntityFunction {
         }
 
         for (int i = 1; i < arguments.size(); i++) {
-            ResourceLocation id = arguments.getAsResourceLocation(context, i);
+            Identifier id = arguments.getAsIdentifier(context, i);
             if (id == null) {
                 return null;
             }
-            TagKey<Item> tag = ForgeRegistries.ITEMS.tags().createTagKey(id);
+            TagKey<Item> tag = TagKey.create(Registries.ITEM, id);
             if (!itemStack.is(tag)) {
                 return false;
             }

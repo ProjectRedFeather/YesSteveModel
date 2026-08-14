@@ -12,21 +12,21 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.synchronization.SuggestionProviders;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.minecraft.resources.Identifier;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.loading.FMLEnvironment;
 
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-@Mod.EventBusSubscriber
+@EventBusSubscriber
 @SuppressWarnings("removal")
 public final class CommandRegistry {
-    public static final SuggestionProvider<CommandSourceStack> ALL_MODELS = SuggestionProviders.register(new ResourceLocation(YesSteveModel.MOD_ID, "models"), (source, builder) -> {
+    public static final SuggestionProvider<CommandSourceStack> ALL_MODELS = SuggestionProviders.register(Identifier.fromNamespaceAndPath(YesSteveModel.MOD_ID, "models"), (source, builder) -> {
         if (source.getSource() instanceof SharedSuggestionProvider) {
             var paths = ServerModelService.current().flatMap(ServerModelService::snapshot)
                     .map(snapshot -> snapshot.models().values().stream()
@@ -38,9 +38,9 @@ public final class CommandRegistry {
         }
     });
 
-    public static final SuggestionProvider<CommandSourceStack> ALL_ANIMATIONS = SuggestionProviders.register(new ResourceLocation(YesSteveModel.MOD_ID, "animations"), (source, builder) -> {
+    public static final SuggestionProvider<CommandSourceStack> ALL_ANIMATIONS = SuggestionProviders.register(Identifier.fromNamespaceAndPath(YesSteveModel.MOD_ID, "animations"), (source, builder) -> {
         if (source.getSource() instanceof SharedSuggestionProvider) {
-            if (FMLEnvironment.dist == Dist.DEDICATED_SERVER) {
+            if (FMLEnvironment.getDist() == Dist.DEDICATED_SERVER) {
                 // Fixme: 应该为服务器后台也添加提示功能
                 return Suggestions.empty();
             } else {
@@ -55,7 +55,7 @@ public final class CommandRegistry {
         }
     });
 
-    public static final SuggestionProvider<CommandSourceStack> ALL_TEXTURES = SuggestionProviders.register(new ResourceLocation(YesSteveModel.MOD_ID, "textures"), (source, builder) -> {
+    public static final SuggestionProvider<CommandSourceStack> ALL_TEXTURES = SuggestionProviders.register(Identifier.fromNamespaceAndPath(YesSteveModel.MOD_ID, "textures"), (source, builder) -> {
         if (source.getSource() instanceof SharedSuggestionProvider) {
             String modelPath = source.getArgument("model_path", String.class);
             var model = ServerModelService.current().flatMap(ServerModelService::snapshot)
@@ -79,7 +79,7 @@ public final class CommandRegistry {
         }
 
         RootCommand.register(event.getDispatcher());
-        if (FMLEnvironment.dist == Dist.CLIENT) {
+        if (FMLEnvironment.getDist() == Dist.CLIENT) {
             ClientRootCommand.register(event.getDispatcher());
         }
     }

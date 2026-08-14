@@ -1,6 +1,6 @@
 package com.elfmcys.ysm.command.sub;
 
-import com.elfmcys.ysm.capability.ModelInfoCapabilityProvider;
+import com.elfmcys.ysm.init.ModAttachments;
 import com.elfmcys.ysm.event.CommandRegistry;
 import com.elfmcys.ysm.util.CommandUtil;
 import com.mojang.brigadier.Command;
@@ -34,13 +34,14 @@ public class PlayAnimationCommand {
     private static int playAnimation(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         Collection<ServerPlayer> targets = EntityArgument.getPlayers(context, TARGETS_NAME);
         String animation = StringArgumentType.getString(context, ANIMATION_NAME);
-        targets.forEach(player -> player.getCapability(ModelInfoCapabilityProvider.MODEL_INFO_CAP).ifPresent(cap -> {
+        targets.forEach(player -> {
+            var cap = player.getData(ModAttachments.MODEL_INFO.get());
             if (STOP.equals(animation)) {
                 cap.stopAnimation(player);
             } else {
                 cap.playAnimation(player, animation);
             }
-        }));
+        });
         return Command.SINGLE_SUCCESS;
     }
 }

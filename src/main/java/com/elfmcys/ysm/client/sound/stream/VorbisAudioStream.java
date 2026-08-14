@@ -1,8 +1,8 @@
 package com.elfmcys.ysm.client.sound.stream;
 
 import com.elfmcys.ysm.client.sound.data.BuildingPcmCache;
-import com.mojang.blaze3d.audio.OggAudioStream;
 import io.netty.buffer.ByteBufInputStream;
+import net.minecraft.client.sounds.JOrbisAudioStream;
 import io.netty.buffer.Unpooled;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -17,7 +17,7 @@ import java.nio.ByteOrder;
 public class VorbisAudioStream implements CustomAudioStream {
     private final static ByteBuffer EMPTY_BUFFER = BufferUtils.createByteBuffer(0);
 
-    private final OggAudioStream oggAudioStream;
+    private final JOrbisAudioStream oggAudioStream;
     private final AudioFormat audioFormat;
     @Nullable
     private final BuildingPcmCache pcmCache;
@@ -25,7 +25,7 @@ public class VorbisAudioStream implements CustomAudioStream {
     private boolean eof;
 
     public VorbisAudioStream(ByteBuffer byteBuffer, @Nullable BuildingPcmCache pcmCache) throws IOException, UnsupportedAudioFileException {
-        this.oggAudioStream = new OggAudioStream(new ByteBufInputStream(Unpooled.wrappedBuffer(byteBuffer)));
+        this.oggAudioStream = new JOrbisAudioStream(new ByteBufInputStream(Unpooled.wrappedBuffer(byteBuffer)));
         if (oggAudioStream.getFormat().getChannels() != 1 && oggAudioStream.getFormat().getChannels() != 2) {
             throw new UnsupportedAudioFileException();
         }

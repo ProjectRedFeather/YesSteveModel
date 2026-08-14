@@ -4,8 +4,8 @@ import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.network.forge.AssetTransferHandler;
 import com.elfmcys.ysm.network.forge.ClientboundEnvelope;
 import com.elfmcys.ysm.network.forge.ControlHandler;
-import com.elfmcys.ysm.network.forge.ForgeEnvelope;
 import com.elfmcys.ysm.network.forge.ForgeMessageBinding;
+import com.elfmcys.ysm.network.forge.ForgePayloadContext;
 import com.elfmcys.ysm.network.forge.ForgeProtoCodec;
 import com.elfmcys.ysm.network.forge.ForgeProtocolRegistry;
 import com.elfmcys.ysm.network.forge.HandshakeHandler;
@@ -26,14 +26,18 @@ import io.netty.util.AttributeKey;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.Connection;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.ConnectionProtocol;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkRegistry;
-import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.network.simple.SimpleChannel;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.HandlerThread;
+import net.neoforged.neoforge.network.registration.NetworkRegistry;
 import org.jetbrains.annotations.Nullable;
 import us.hebi.quickbuf.ProtoMessage;
 
@@ -41,17 +45,21 @@ import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 
-@SuppressWarnings("removal")
 public final class NetworkHandler {
     public static final String VERSION = ProtocolVersion.TRANSPORT_VERSION;
-    public static final ResourceLocation CHANNEL_NAME =
-            new ResourceLocation(YesSteveModel.MOD_ID, ProtocolVersion.CHANNEL_PATH);
-    public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(CHANNEL_NAME, () -> VERSION,
-            NetworkHandler::acceptsTransportVersion, NetworkHandler::acceptsTransportVersion);
+    public static final Identifier CHANNEL_NAME =
+            Identifier.fromNamespaceAndPath(YesSteveModel.MOD_ID, ProtocolVersion.CHANNEL_PATH);
     private static final AttributeKey<String> ATTRIBUTE_CHANNEL_VERSION =
             AttributeKey.valueOf(YesSteveModel.MOD_ID + "_channel_version");
     private static final AttributeKey<PeerProtocolProfile> ATTRIBUTE_PEER_PROFILE =
             AttributeKey.valueOf(YesSteveModel.MOD_ID + "_peer_protocol_profile");
+    private static final StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, ServerboundEnvelope>
+            SERVERBOUND_CODEC = CustomPacketPayload.codec(ForgeProtoCodec::encode,
+            buffer -> (ServerboundEnvelope) ForgeProtoCodec.decode(buffer, MessageDirection.CLIENT_TO_SERVER));
+    private static final StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, ClientboundEnvelope>
+            CLIENTBOUND_CODEC = CustomPacketPayload.codec(ForgeProtoCodec::encode,
+            buffer -> (ClientboundEnvelope) ForgeProtoCodec.decode(buffer, MessageDirection.SERVER_TO_CLIENT));
+    private static boolean initialized;
 
     private NetworkHandler() {
     }
@@ -71,21 +79,30 @@ public final class NetworkHandler {
 
     @SuppressWarnings("ConstantValue")
     public static boolean isPlayerChannelPresent(ServerPlayer player) {
-        return player.connection != null && isChannelPresent(player.connection.connection);
+        return player.connection != null && NetworkRegistry.hasChannel(
+                player.connection, ClientboundEnvelope.TYPE.id());
     }
 
     public static boolean isRemoteChannelPresent() {
-        ClientPacketListener connection = Minecraft.getInstance().getConnection();
-        return connection != null && isChannelPresent(connection.getConnection());
+        ClientPacketListener listener = Minecraft.getInstance().getConnection();
+        return listener != null && NetworkRegistry.hasChannel(listener, ServerboundEnvelope.TYPE.id());
     }
 
-    @SuppressWarnings("ConstantValue")
     public static boolean isChannelPresent(@Nullable Connection connection) {
         return connection != null && connection.channel() != null
-                && VERSION.equals(connection.channel().attr(ATTRIBUTE_CHANNEL_VERSION).get());
+                && (NetworkRegistry.hasChannel(connection, ConnectionProtocol.PLAY, ServerboundEnvelope.TYPE.id())
+                || NetworkRegistry.hasChannel(connection, ConnectionProtocol.PLAY, ClientboundEnvelope.TYPE.id()));
     }
 
-    public static void init() {
+    public static boolean isPayloadChannel(Identifier id) {
+        return ServerboundEnvelope.TYPE.id().equals(id) || ClientboundEnvelope.TYPE.id().equals(id);
+    }
+
+    public static synchronized void init() {
+        if (initialized) {
+            return;
+        }
+        initialized = true;
         registerProto(HandshakeV0.ClientHello.class, HandshakeV0.ClientHello::parseFrom,
                 HandshakeHandler::handleClientHello);
         registerProto(HandshakeV0.ServerHello.class, HandshakeV0.ServerHello::parseFrom,
@@ -130,20 +147,18 @@ public final class NetworkHandler {
                 AssetTransferHandler::handleBatchCancel);
         registerProto(AssetTransferV0.AssetTransferRelease.class, AssetTransferV0.AssetTransferRelease::parseFrom,
                 AssetTransferHandler::handleTransferRelease);
+    }
 
-        CHANNEL.registerMessage(0, ServerboundEnvelope.class, ForgeProtoCodec::encode,
-                buffer -> (ServerboundEnvelope) ForgeProtoCodec.decode(
-                        buffer, MessageDirection.CLIENT_TO_SERVER),
-                ForgeEnvelope::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
-        CHANNEL.registerMessage(1, ClientboundEnvelope.class, ForgeProtoCodec::encode,
-                buffer -> (ClientboundEnvelope) ForgeProtoCodec.decode(
-                        buffer, MessageDirection.SERVER_TO_CLIENT),
-                ForgeEnvelope::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    public static void registerPayloads(RegisterPayloadHandlersEvent event) {
+        init();
+        var registrar = event.registrar(VERSION).optional().executesOn(HandlerThread.NETWORK);
+        registrar.playToServer(ServerboundEnvelope.TYPE, SERVERBOUND_CODEC, ServerboundEnvelope::handle);
+        registrar.playToClient(ClientboundEnvelope.TYPE, CLIENTBOUND_CODEC, ClientboundEnvelope::handle);
     }
 
     private static <T extends ProtoMessage<T>> void registerProto(
             Class<T> type, ForgeProtoCodec.Parser<T> parser,
-            BiConsumer<T, Supplier<net.minecraftforge.network.NetworkEvent.Context>> handler) {
+            BiConsumer<T, Supplier<ForgePayloadContext>> handler) {
         register(type, parser, (payload, context) -> {
             try (payload) {
                 if (payload.raw().isPresent()) {
@@ -156,13 +171,9 @@ public final class NetworkHandler {
 
     private static <T extends ProtoMessage<T>> void register(
             Class<T> type, ForgeProtoCodec.Parser<T> parser,
-            BiConsumer<NetworkPayload<T>, Supplier<net.minecraftforge.network.NetworkEvent.Context>> handler) {
+            BiConsumer<NetworkPayload<T>, Supplier<ForgePayloadContext>> handler) {
         ProtocolMessageSpec<T> spec = ProtocolMessages.REGISTRY.find(type).orElseThrow();
         ForgeProtocolRegistry.add(new ForgeMessageBinding<>(spec, parser, handler));
-    }
-
-    private static boolean acceptsTransportVersion(String version) {
-        return VERSION.equals(version) || NetworkRegistry.ABSENT.equals(version);
     }
 
     public static void sendToServer(ProtoMessage<?> message) {
@@ -176,7 +187,7 @@ public final class NetworkHandler {
         }
         var envelope = serverbound(payload);
         try {
-            CHANNEL.sendToServer(envelope);
+            ClientPacketDistributor.sendToServer(envelope);
         } catch (Throwable error) {
             envelope.close();
             throw error;
@@ -190,7 +201,7 @@ public final class NetworkHandler {
     public static void sendToClientPlayer(NetworkPayload<?> payload, Player player) {
         var envelope = clientbound(payload);
         try {
-            CHANNEL.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer) player), envelope);
+            PacketDistributor.sendToPlayer((ServerPlayer) player, envelope);
         } catch (Throwable error) {
             envelope.close();
             throw error;
@@ -198,15 +209,15 @@ public final class NetworkHandler {
     }
 
     public static void broadcastToAllPlayers(ProtoMessage<?> message) {
-        CHANNEL.send(PacketDistributor.ALL.noArg(), clientbound(payload(message)));
+        PacketDistributor.sendToAllPlayers(clientbound(payload(message)));
     }
 
     public static void broadcastToVisiblePlayers(ProtoMessage<?> message, Entity centerEntity) {
-        CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> centerEntity), clientbound(payload(message)));
+        PacketDistributor.sendToPlayersTrackingEntity(centerEntity, clientbound(payload(message)));
     }
 
     public static void broadcastToVisiblePlayersAndSelf(ProtoMessage<?> message, Player self) {
-        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> self), clientbound(payload(message)));
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(self, clientbound(payload(message)));
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})

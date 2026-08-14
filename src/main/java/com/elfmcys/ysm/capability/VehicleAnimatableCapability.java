@@ -6,12 +6,9 @@ import com.elfmcys.ysm.model.domain.ModelHash;
 import it.unimi.dsi.fastutil.ints.Int2FloatMap;
 import it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-@OnlyIn(Dist.CLIENT)
 public class VehicleAnimatableCapability extends CustomVehicleEntity {
     private @Nullable RemoteRoamingStruct roamingStruct;
 

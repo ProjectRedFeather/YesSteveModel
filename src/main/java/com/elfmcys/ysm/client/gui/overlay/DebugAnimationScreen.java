@@ -1,25 +1,21 @@
 package com.elfmcys.ysm.client.gui.overlay;
 
-import com.elfmcys.ysm.capability.PlayerAnimatableCapabilityProvider;
-import com.elfmcys.ysm.capability.ProjectileAnimatableCapabilityProvider;
-import com.elfmcys.ysm.capability.VehicleAnimatableCapabilityProvider;
-import com.elfmcys.ysm.client.compat.touhoulittlemaid.capability.YsmMaidCapabilityProvider;
-import com.elfmcys.ysm.client.compat.touhoulittlemaid.client.TlmClientCompat;
+import com.elfmcys.ysm.capability.ClientAnimatableCache;
 import com.elfmcys.ysm.client.entity.CustomEntity;
 import com.elfmcys.ysm.geckolib3.core.controller.IAnimationController;
 import com.elfmcys.ysm.geckolib3.core.processor.DebugInfo;
 import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.EntityHitResult;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.client.gui.overlay.IGuiOverlay;
-import net.minecraftforge.common.util.LazyOptional;
+import net.neoforged.neoforge.client.gui.GuiLayer;
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.ref.WeakReference;
@@ -30,9 +26,9 @@ public class DebugAnimationScreen {
     private static final ReferenceArrayList<String> DEBUG_CONTROLLERS = new ReferenceArrayList<>();
     private static WeakReference<CustomEntity<?>> TARGET = null;
 
-    public static IGuiOverlay getGuiOverlay() {
-        return (ForgeGui gui, GuiGraphics graphics, float partialTick, int screenWidth, int screenHeight) -> {
-            renderCustom(gui, graphics, screenWidth, screenHeight);
+    public static GuiLayer getGuiOverlay() {
+        return (GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) -> {
+            renderCustom(graphics, graphics.guiWidth(), graphics.guiHeight());
         };
     }
 
@@ -54,7 +50,7 @@ public class DebugAnimationScreen {
     public static boolean enableForLocalPlayer() {
         var player = Minecraft.getInstance().player;
         if (player != null) {
-            player.getCapability(PlayerAnimatableCapabilityProvider.CAP).ifPresent(DebugAnimationScreen::enable);
+            DebugAnimationScreen.enable(ClientAnimatableCache.getOrCreate(player));
             return true;
         }
         disable();
@@ -62,23 +58,16 @@ public class DebugAnimationScreen {
     }
 
     public static boolean enable(Entity entity) {
-        LazyOptional<? extends CustomEntity<?>> opt;
-        if (entity instanceof Player) {
-            opt = entity.getCapability(PlayerAnimatableCapabilityProvider.CAP);
-        } else if (TlmClientCompat.isMaid(entity)) {
-            opt = entity.getCapability(YsmMaidCapabilityProvider.CAP);
-        } else if (entity instanceof Projectile) {
-            opt = entity.getCapability(ProjectileAnimatableCapabilityProvider.CAP);
+        CustomEntity<?> cap;
+        if (entity instanceof AbstractClientPlayer clientPlayer) {
+            cap = ClientAnimatableCache.getOrCreate(clientPlayer);
+        } else if (entity instanceof Projectile projectile) {
+            cap = ClientAnimatableCache.getOrCreate(projectile);
         } else {
-            opt = entity.getCapability(VehicleAnimatableCapabilityProvider.CAP);
+            cap = ClientAnimatableCache.getOrCreate(entity);
         }
-        return opt.map(cap -> {
-            DebugAnimationScreen.enable(cap);
-            return true;
-        }).orElseGet(() -> {
-            disable();
-            return false;
-        });
+        DebugAnimationScreen.enable(cap);
+        return true;
     }
 
     public static void enable(CustomEntity<?> customEntity) {
@@ -129,7 +118,7 @@ public class DebugAnimationScreen {
     }
 
     @SuppressWarnings("all")
-    private static void renderCustom(ForgeGui gui, GuiGraphics graphics, int screenWidth, int screenHeight) {
+    private static void renderCustom(GuiGraphicsExtractor graphics, int screenWidth, int screenHeight) {
         CustomEntity<?> target = getTarget();
         if (target == null) {
             return;
@@ -139,25 +128,25 @@ public class DebugAnimationScreen {
 
         DebugInfo debugInfo = DEBUG_INFO;
         debugInfo.enumerate((name, result) -> {
-            renderCustomText(gui, graphics, y, name, result, screenWidth, screenHeight);
+            renderCustomText(graphics, y, name, result, screenWidth, screenHeight);
         });
 
         // 渲染状态机信息
         DEBUG_CONTROLLERS.forEach(name -> {
             IAnimationController controller = target.getAnimationData().getAnimationController(name);
-            renderCustomText(gui, graphics, y, name, controller != null ? controller.getStateName() : "(N/A)", screenWidth, screenHeight);
+            renderCustomText(graphics, y, name, controller != null ? controller.getStateName() : "(N/A)", screenWidth, screenHeight);
         });
     }
 
-    private static void renderCustomText(ForgeGui gui, GuiGraphics graphics, int[] y, String name, String result, int screenWidth, int screenHeight) {
-        Font font = gui.getFont();
+    private static void renderCustomText(GuiGraphicsExtractor graphics, int[] y, String name, String result, int screenWidth, int screenHeight) {
+        Font font = Minecraft.getInstance().font;
         if ((y[0] - 5) % 20 == 0) {
             graphics.fill(2, y[0] - 1, screenWidth, y[0] + 9, 0xc0505050);
         } else {
             graphics.fill(2, y[0] - 1, screenWidth, y[0] + 9, 0xc0506050);
         }
-        graphics.drawString(font, name, 5, y[0], 0xffffff);
-        graphics.drawString(font, result, screenWidth / 2, y[0], 0xffffff);
+        graphics.text(font, name, 5, y[0], 0xFFffffff);
+        graphics.text(font, result, screenWidth / 2, y[0], 0xFFffffff);
         y[0] = y[0] + 10;
     }
 }

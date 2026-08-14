@@ -1,10 +1,12 @@
 package com.elfmcys.ysm.network.forge;
 
+import com.elfmcys.ysm.capability.ClientAnimatableCache;
 import com.elfmcys.ysm.capability.ModelInfoCapability;
-import com.elfmcys.ysm.capability.ModelInfoCapabilityProvider;
 import com.elfmcys.ysm.capability.ModelInfoSyncAssembler;
 import com.elfmcys.ysm.capability.ModelSelectionService;
-import com.elfmcys.ysm.capability.PlayerAnimatableCapabilityProvider;
+import com.elfmcys.ysm.capability.PlayerAnimatableCapability;
+import com.elfmcys.ysm.init.ModAttachments;
+import net.minecraft.client.player.AbstractClientPlayer;
 import com.elfmcys.ysm.config.ServerConfig;
 import com.elfmcys.ysm.geckolib3.core.molang.util.StringPool;
 import com.elfmcys.ysm.model.domain.ModelHash;
@@ -21,8 +23,6 @@ import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.network.NetworkEvent;
-
 import java.util.HashSet;
 import java.util.function.Supplier;
 
@@ -47,8 +47,7 @@ public final class PlayerStateHandler {
         var update = PlayerStateV0.PlayerStateUpdate.newInstance()
                 .setSubject(serverEntityRef(player.getId()))
                 .setMode(CommonV0.StateWriteMode.STATE_WRITE_MODE_DELTA);
-        player.getCapability(ModelInfoCapabilityProvider.MODEL_INFO_CAP)
-                .ifPresent(capability -> update.setRevision(capability.nextStateRevision()));
+        update.setRevision(player.getData(ModAttachments.MODEL_INFO.get()).nextStateRevision());
         return update;
     }
 
@@ -67,7 +66,7 @@ public final class PlayerStateHandler {
     }
 
     public static void handleReport(PlayerStateV0.PlayerStateReport report,
-                                    Supplier<NetworkEvent.Context> contextSupplier) {
+                                    Supplier<ForgePayloadContext> contextSupplier) {
         var context = contextSupplier.get();
         var sender = context.getSender();
         if (sender == null) {
@@ -90,13 +89,12 @@ public final class PlayerStateHandler {
             context.setPacketHandled(true);
             return;
         }
-        context.enqueueWork(() -> sender.getCapability(ModelInfoCapabilityProvider.MODEL_INFO_CAP)
-                .ifPresent(capability -> applyReport(sender, capability, stateSession, report)));
+        context.enqueueWork(() -> applyReport(sender, sender.getData(ModAttachments.MODEL_INFO.get()), stateSession, report));
         context.setPacketHandled(true);
     }
 
     public static void handleUpdate(PlayerStateV0.PlayerStateUpdate update,
-                                    Supplier<NetworkEvent.Context> contextSupplier) {
+                                    Supplier<ForgePayloadContext> contextSupplier) {
         var context = contextSupplier.get();
         if (!PlayerStateValidator.validUpdate(update)) {
             context.setPacketHandled(true);
@@ -115,11 +113,7 @@ public final class PlayerStateHandler {
     }
 
     public static boolean sendAuthoritativeFull(ServerPlayer player, boolean broadcast) {
-        var capability = player.getCapability(ModelInfoCapabilityProvider.MODEL_INFO_CAP)
-                .resolve().orElse(null);
-        if (capability == null) {
-            return false;
-        }
+        var capability = player.getData(ModAttachments.MODEL_INFO.get());
         if (broadcast) {
             capability.getPropertiesTracker().tick(player, false,
                     ServerConfig.LOW_BANDWIDTH_USAGE.get());
@@ -298,8 +292,8 @@ public final class PlayerStateHandler {
                 && Long.compareUnsigned(update.getRevision(), CLIENT_REVISIONS.get(entityId)) <= 0) {
             return;
         }
-        player.getCapability(PlayerAnimatableCapabilityProvider.CAP).ifPresent(capability -> {
-            var full = update.getMode() == CommonV0.StateWriteMode.STATE_WRITE_MODE_FULL;
+        PlayerAnimatableCapability capability = ClientAnimatableCache.getOrCreate((AbstractClientPlayer) player);
+        var full = update.getMode() == CommonV0.StateWriteMode.STATE_WRITE_MODE_FULL;
             if (full) {
                 capability.getStateTracker().reset();
             }
@@ -339,7 +333,6 @@ public final class PlayerStateHandler {
                 ClientProtocolGateway.acceptAuthoritativeFull(modelHash,
                         update.hasRoaming() ? update.getRoaming().getModelKey() : null);
             }
-        });
     }
 
     private static java.util.Optional<PlayerStateV0.PlayerStateUpdate> buildAuthoritativeFull(

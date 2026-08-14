@@ -7,8 +7,8 @@ import com.elfmcys.ysm.molang.runtime.ExecutionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class DumpRelativeBlock extends EntityFunction {
     @Override
@@ -21,13 +21,13 @@ public class DumpRelativeBlock extends EntityFunction {
         if (block == null) {
             return null;
         }
-        ResourceLocation blockId = ForgeRegistries.BLOCKS.getKey(block.getBlock());
+        Identifier blockId = BuiltInRegistries.BLOCK.getKey(block.getBlock());
         if (blockId == null) {
             return null;
         }
         ctx.entity().debugPrint(Component.literal("Display ").append(ComponentUtils.copyOnClickText(block.getBlock().getName().getString(99))));
         ctx.entity().debugPrint(Component.literal("Name ").append(ComponentUtils.copyOnClickText(blockId.toString())));
-        block.getTags().forEach(key -> {
+        block.typeHolder().tags().forEach(key -> {
             ctx.entity().debugPrint(Component.literal("Tag ").append(ComponentUtils.copyOnClickText(key.location().toString())));
         });
 

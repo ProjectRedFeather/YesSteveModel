@@ -2,26 +2,27 @@ package com.elfmcys.ysm.event;
 
 import com.elfmcys.ysm.YesSteveModel;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.event.entity.living.ShieldBlockEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
-@Mod.EventBusSubscriber(modid = YesSteveModel.MOD_ID)
+@EventBusSubscriber(modid = YesSteveModel.MOD_ID)
 public class LivingShieldBlockEvent {
     public static final String COOLDOWN = "ysm$shield_block_cooldown";
 
     @SubscribeEvent
-    public static void onShieldBlockEvent(ShieldBlockEvent event) {
+    public static void onShieldBlockEvent(net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent event) {
         LivingEntity entity = event.getEntity();
         entity.getPersistentData().putInt(COOLDOWN, 5);
     }
 
     @SubscribeEvent
-    public static void onLivingTick(LivingEvent.LivingTickEvent event) {
-        LivingEntity entity = event.getEntity();
+    public static void onLivingTick(EntityTickEvent.Post event) {
+        if (!(event.getEntity() instanceof LivingEntity entity)) {
+            return;
+        }
         if (entity.getPersistentData().contains(COOLDOWN)) {
-            int cooldown = entity.getPersistentData().getInt(COOLDOWN);
+            int cooldown = entity.getPersistentData().getInt(COOLDOWN).orElse(0);
             if (cooldown > 0) {
                 entity.getPersistentData().putInt(COOLDOWN, cooldown - 1);
             } else {

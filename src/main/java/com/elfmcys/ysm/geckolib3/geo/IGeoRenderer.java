@@ -7,17 +7,19 @@ import com.elfmcys.ysm.geckolib3.util.IRenderCycle;
 import com.elfmcys.ysm.natives.render.NativeRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import com.mojang.logging.LogUtils;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.Objects;
+import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 
 public interface IGeoRenderer<T extends AnimatableEntity<?>> {
     default void preRender(GeoRenderData data, T animatable, float partialTick, PoseStack poseStack,
-                           @Nullable MultiBufferSource bufferSource, @Nullable VertexConsumer buffer,
+                           @Nullable SubmitNodeCollector bufferSource, @Nullable VertexConsumer buffer,
                            int packedLight, int packedOverlay, Color color) {
         renderEarly(data, animatable, poseStack);
         renderLate(data, animatable, partialTick, poseStack, bufferSource, buffer,
@@ -25,15 +27,21 @@ public interface IGeoRenderer<T extends AnimatableEntity<?>> {
     }
 
     default void render(GeoRenderData data, T animatable,
-                        RenderType type, PoseStack poseStack, @Nullable MultiBufferSource bufferSource,
-                        @Nullable VertexConsumer buffer, int packedLight, int packedOverlay, Color color) {
-        if (buffer == null) {
-            buffer = Objects.requireNonNull(bufferSource, "bufferSource").getBuffer(type);
-        }
+                        RenderType type, PoseStack poseStack, @Nullable SubmitNodeCollector bufferSource,
+                        @Nullable VertexConsumer buffer, int packedLight, int packedOverlay, Color color,
+                        Matrix4fc projection) {
         var modelState = data.modelState;
-        NativeRenderer.render(
-                buffer, poseStack.last(), modelState.getNativeState(), modelState.getVertexCount(),
-                packedLight, packedOverlay, color.getColor(), data.ctx.nativeType());
+        var projectionSnapshot = new Matrix4f(projection);
+        if (buffer == null) {
+            bufferSource.submitCustomGeometry(poseStack, type, (pose, vertexConsumer) -> NativeRenderer.render(
+                    vertexConsumer, pose, projectionSnapshot, modelState.getNativeState(),
+                    modelState.getVertexCount(), packedLight, packedOverlay, color.getColor(),
+                    data.ctx.nativeType()));
+        } else {
+            NativeRenderer.render(buffer, poseStack.last(), projectionSnapshot,
+                    modelState.getNativeState(), modelState.getVertexCount(), packedLight,
+                    packedOverlay, color.getColor(), data.ctx.nativeType());
+        }
         animatable.countRender();
         setCurrentModelRenderCycle(EModelRenderCycle.REPEATED);
     }
@@ -45,16 +53,16 @@ public interface IGeoRenderer<T extends AnimatableEntity<?>> {
     }
 
     default void renderLate(GeoRenderData data, T animatable, float partialTick, PoseStack poseStack,
-                            @Nullable MultiBufferSource bufferSource, @Nullable VertexConsumer buffer,
+                            @Nullable SubmitNodeCollector bufferSource, @Nullable VertexConsumer buffer,
                             int packedLight, int packedOverlay, Color color) {
     }
 
     @Nullable
-    default RenderType getRenderType(ResourceLocation texture, boolean visible, boolean glowing, boolean translucent) {
+    default RenderType getRenderType(Identifier texture, boolean visible, boolean glowing, boolean translucent) {
         if (visible) {
-            return translucent ? CustomTranslucentRenderType.create(texture) : RenderType.entityCutoutNoCull(texture);
+            return translucent ? CustomTranslucentRenderType.create(texture) : RenderTypes.entityCutout(texture);
         }
-        return glowing ? RenderType.outline(texture) : null;
+        return glowing ? RenderTypes.outline(texture) : null;
     }
 
     @NotNull

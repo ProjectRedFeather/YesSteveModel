@@ -1,6 +1,6 @@
 package com.elfmcys.ysm.client.command.sub;
 
-import com.elfmcys.ysm.capability.PlayerAnimatableCapabilityProvider;
+import com.elfmcys.ysm.capability.ClientAnimatableCache;
 import com.elfmcys.ysm.client.animation.molang.CustomMolangParser;
 import com.elfmcys.ysm.client.gui.overlay.DebugAnimationScreen;
 import com.elfmcys.ysm.geckolib3.core.molang.value.IValue;
@@ -66,13 +66,14 @@ public class SimpleWatchCommand {
             ctx.getSource().sendFailure(Component.translatable("message.yes_steve_model.model.debug_animation.parser_error", e.getMessage()));
             return Command.SINGLE_SUCCESS;
         }
-        mc.execute(() -> mc.player.getCapability(PlayerAnimatableCapabilityProvider.CAP).ifPresent(cap -> {
+        mc.execute(() -> {
+            ClientAnimatableCache.getOrCreate(mc.player);
             DebugAnimationScreen.getDebugInfo().add(DebugInfo.Phase.POST_ANIMATION, exp, value);
             // 强制打开调试界面
             if (!DebugAnimationScreen.isEnabled()) {
                 DebugAnimationScreen.enableForLocalPlayer();
             }
-        }));
+        });
 
         return Command.SINGLE_SUCCESS;
     }
@@ -83,8 +84,10 @@ public class SimpleWatchCommand {
             return Command.SINGLE_SUCCESS;
         }
         Minecraft mc = Minecraft.getInstance();
-        mc.execute(() -> mc.player.getCapability(PlayerAnimatableCapabilityProvider.CAP)
-                .ifPresent(cap -> DebugAnimationScreen.getDebugInfo().clear()));
+        mc.execute(() -> {
+            ClientAnimatableCache.getOrCreate(mc.player);
+            DebugAnimationScreen.getDebugInfo().clear();
+        });
         DebugAnimationScreen.clearDebugController();
         return Command.SINGLE_SUCCESS;
     }

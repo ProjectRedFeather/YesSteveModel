@@ -5,12 +5,11 @@ import com.elfmcys.ysm.geckolib3.core.molang.function.entity.LivingEntityFunctio
 import com.elfmcys.ysm.geckolib3.util.MolangUtils;
 import com.elfmcys.ysm.molang.runtime.ExecutionContext;
 import com.elfmcys.ysm.util.EquipmentUtil;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.Registries;
 
 public class EquippedEnchantmentLevel extends LivingEntityFunction {
     @Override
@@ -19,16 +18,17 @@ public class EquippedEnchantmentLevel extends LivingEntityFunction {
         if (slotType == null) {
             return null;
         }
-        ItemStack itemStack = EquipmentUtil.getEquippedItem(context.entity().entity(), slotType);
+        var entity = context.entity().entity();
+        ItemStack itemStack = EquipmentUtil.getEquippedItem(entity, slotType);
         if (itemStack.isEmpty()) {
             return 0;
         }
 
         int sum = 0;
         for (var i = 1; i < arguments.size(); ++i) {
-            ResourceLocation id = arguments.getAsResourceLocation(context, 1);
+            Identifier id = arguments.getAsIdentifier(context, i);
             if (id != null) {
-                Enchantment enchantment = ForgeRegistries.ENCHANTMENTS.getValue(id);
+                var enchantment = entity.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(id).orElse(null);
                 if (enchantment != null) {
                     sum += itemStack.getEnchantmentLevel(enchantment);
                 }

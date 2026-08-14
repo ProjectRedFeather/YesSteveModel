@@ -1,9 +1,12 @@
 package com.elfmcys.ysm.api;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 
 public interface ILivingRenderer {
-    void ysm$renderNameTag(LivingEntity pEntity, float pEntityYaw, float pPartialTicks, PoseStack pMatrixStack, MultiBufferSource pBuffer, int pPackedLight);
+    void ysm$submitEntityFeatures(EntityRenderState state, PoseStack poseStack,
+                                  SubmitNodeCollector submitNodeCollector,
+                                  CameraRenderState cameraState);
 }

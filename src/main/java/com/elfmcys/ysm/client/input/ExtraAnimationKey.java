@@ -1,7 +1,7 @@
 package com.elfmcys.ysm.client.input;
 
 import com.elfmcys.ysm.YesSteveModel;
-import com.elfmcys.ysm.capability.PlayerAnimatableCapabilityProvider;
+import com.elfmcys.ysm.capability.ClientAnimatableCache;
 import com.elfmcys.ysm.client.event.PlayerMoveEvent;
 import com.elfmcys.ysm.client.gui.AnimationRouletteScreen;
 import com.elfmcys.ysm.info.ModelProperties;
@@ -12,20 +12,19 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.InputEvent;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
-import net.minecraftforge.client.settings.KeyConflictContext;
-import net.minecraftforge.client.settings.KeyModifier;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.settings.KeyModifier;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 
 import static com.elfmcys.ysm.client.gui.AnimationRouletteScreen.addRootClassify;
 
-@Mod.EventBusSubscriber(value = Dist.CLIENT)
+@EventBusSubscriber(value = Dist.CLIENT)
 public class ExtraAnimationKey {
     public static final List<KeyMapping> EXTRA_ANIMATION_KEYS = Lists.newArrayList();
 
@@ -37,11 +36,10 @@ public class ExtraAnimationKey {
         for (int i = 0; i <= 7; i++) {
             String name = String.format("key.yes_steve_model.extra_animation.%d.desc", i);
             KeyMapping keyMapping = new KeyMapping(name,
-                    KeyConflictContext.IN_GAME,
-                    KeyModifier.NONE,
                     InputConstants.Type.KEYSYM,
                     GLFW.GLFW_KEY_UNKNOWN,
-                    "key.category.yes_steve_model");
+                    YesSteveModel.KEY_CATEGORY);
+            InputCheckUtil.configure(keyMapping, KeyModifier.NONE);
             event.register(keyMapping);
             EXTRA_ANIMATION_KEYS.add(keyMapping);
         }
@@ -59,29 +57,28 @@ public class ExtraAnimationKey {
         for (KeyMapping key : EXTRA_ANIMATION_KEYS) {
             if (event.getAction() == GLFW.GLFW_PRESS && InputCheckUtil.keyIsMatch(event, key)
                 && player != null && !PlayerMoveEvent.isMoveKey(player)) {
-                player.getCapability(PlayerAnimatableCapabilityProvider.CAP).ifPresent(cap -> {
-                    var model = cap.getModelRenderTarget();
-                    int index = EXTRA_ANIMATION_KEYS.indexOf(key);
-                    ModelProperties properties = model.info().properties();
-                    var animationMap = properties.extraAnimationOrderMap();
-                    if (animationMap.size() > index) {
-                        String keyName = animationMap.getKeyAt(index);
-                        if ("#return".equals(keyName)) {
-                            // #return 为停止播放轮盘动画
-                            ClientProtocolGateway.stopSelfAnimation();
-                        } else if (keyName.startsWith("#") && properties.extraAnimationClassifyMap().containsKey(keyName.substring(1))) {
-                            addRootClassify(keyName.substring(1));
-                            AnimationRouletteScreen screen = new AnimationRouletteScreen(
-                                    properties.extraAnimationButtonsMap(),
-                                    properties.extraAnimationClassifyMap(),
-                                    model, cap
-                            );
-                            Minecraft.getInstance().setScreen(screen);
-                        } else {
-                            ClientProtocolGateway.playSelfAnimation(keyName);
-                        }
+                var cap = ClientAnimatableCache.getOrCreate(player);
+                var model = cap.getModelRenderTarget();
+                int index = EXTRA_ANIMATION_KEYS.indexOf(key);
+                ModelProperties properties = model.info().properties();
+                var animationMap = properties.extraAnimationOrderMap();
+                if (animationMap.size() > index) {
+                    String keyName = animationMap.getKeyAt(index);
+                    if ("#return".equals(keyName)) {
+                        // #return 为停止播放轮盘动画
+                        ClientProtocolGateway.stopSelfAnimation();
+                    } else if (keyName.startsWith("#") && properties.extraAnimationClassifyMap().containsKey(keyName.substring(1))) {
+                        addRootClassify(keyName.substring(1));
+                        AnimationRouletteScreen screen = new AnimationRouletteScreen(
+                                properties.extraAnimationButtonsMap(),
+                                properties.extraAnimationClassifyMap(),
+                                model, cap
+                        );
+                        Minecraft.getInstance().gui.setScreen(screen);
+                    } else {
+                        ClientProtocolGateway.playSelfAnimation(keyName);
                     }
-                });
+                }
                 return;
             }
         }

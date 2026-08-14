@@ -53,28 +53,26 @@ public final class ForgeProtoCodec {
     }
 
     public static void encode(ForgeEnvelope envelope, FriendlyByteBuf target) {
-        try (envelope) {
-            var protobuf = envelope.encoded();
-            var raw = envelope.payload().raw().orElse(null);
-            var full = protobuf.encoding() == ProtobufEncoding.ZSTD || raw != null;
-            target.writeVarInt((envelope.binding().spec().id() << 1) | (full ? 1 : 0));
-            if (!full) {
-                ForgeUniBufferIO.write(target, protobuf.wire());
-                return;
-            }
-            var flags = protobuf.encoding() == ProtobufEncoding.ZSTD ? FLAG_PROTOBUF_ZSTD : 0;
-            if (raw != null) {
-                flags |= FLAG_RAW_TAIL;
-            }
-            target.writeVarInt(flags);
-            target.writeVarInt(protobuf.wire().size());
-            if (protobuf.encoding() == ProtobufEncoding.ZSTD) {
-                target.writeVarInt(protobuf.decodedSize());
-            }
+        var protobuf = envelope.encoded();
+        var raw = envelope.payload().raw().orElse(null);
+        var full = protobuf.encoding() == ProtobufEncoding.ZSTD || raw != null;
+        target.writeVarInt((envelope.binding().spec().id() << 1) | (full ? 1 : 0));
+        if (!full) {
             ForgeUniBufferIO.write(target, protobuf.wire());
-            if (raw != null) {
-                ForgeUniBufferIO.write(target, raw);
-            }
+            return;
+        }
+        var flags = protobuf.encoding() == ProtobufEncoding.ZSTD ? FLAG_PROTOBUF_ZSTD : 0;
+        if (raw != null) {
+            flags |= FLAG_RAW_TAIL;
+        }
+        target.writeVarInt(flags);
+        target.writeVarInt(protobuf.wire().size());
+        if (protobuf.encoding() == ProtobufEncoding.ZSTD) {
+            target.writeVarInt(protobuf.decodedSize());
+        }
+        ForgeUniBufferIO.write(target, protobuf.wire());
+        if (raw != null) {
+            ForgeUniBufferIO.write(target, raw);
         }
     }
 

@@ -1,6 +1,6 @@
 package com.elfmcys.ysm.client.gui;
 
-import com.elfmcys.ysm.capability.PlayerAnimatableCapabilityProvider;
+import com.elfmcys.ysm.capability.ClientAnimatableCache;
 import com.elfmcys.ysm.client.animation.AnimationRegister;
 import com.elfmcys.ysm.client.event.RegisterEntityRenderersEvent;
 import com.elfmcys.ysm.client.gui.button.CatalogTextureButton;
@@ -14,13 +14,12 @@ import com.elfmcys.ysm.network.forge.ClientProtocolGateway;
 import com.elfmcys.ysm.task.TaskScope;
 import com.elfmcys.ysm.util.RenderUtil;
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.platform.Window;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.locale.Language;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -102,7 +101,7 @@ public class PlayerTextureScreen extends Screen {
 
         addRenderableWidget(new FlatColorButton(x + 5, y, 80, 18,
                 Component.translatable("gui.yes_steve_model.model.return"),
-                ignored -> getMinecraft().setScreen(parent)));
+                ignored -> getMinecraft().gui.setScreen(parent)));
         addRenderableWidget(new FlatIconButton(x + 281, y + 2, 16, 16, 64, 16,
                 ignored -> animation = AnimationRegister.IDLE)
                 .setTooltips("gui.yes_steve_model.model.stop"));
@@ -154,10 +153,10 @@ public class PlayerTextureScreen extends Screen {
             var name = animations.get(index);
             var key = "gui.yes_steve_model.texture.button.%s".formatted(name.replace(':', '.'));
             var keyDesc = key + ".desc";
-            var label = I18n.exists(key) ? Component.translatable(key) : Component.literal(name);
+            var label = Language.getInstance().has(key) ? Component.translatable(key) : Component.literal(name);
             var button = new FlatColorButton(x + 5, y + 27 + 17 * slot, 80, 16, label,
                     ignored -> animation = name);
-            if (I18n.exists(keyDesc)) {
+            if (Language.getInstance().has(keyDesc)) {
                 button.setTooltips(Lists.newArrayList(
                         Component.translatable(keyDesc).withStyle(ChatFormatting.GOLD),
                         Component.translatable("gui.yes_steve_model.texture.button.animation_name", name)
@@ -186,53 +185,49 @@ public class PlayerTextureScreen extends Screen {
         previewEntity.updateModelAndTexture(hash, texture);
         var player = Minecraft.getInstance().player;
         if (player != null) {
-            player.getCapability(PlayerAnimatableCapabilityProvider.CAP).ifPresent(capability -> {
-                capability.updateModelAndTexture(hash, texture);
-                if (NetworkHandler.isRemoteChannelPresent()) {
-                    ClientProtocolGateway.selectModel(hash, texture);
-                }
-            });
+            var capability = ClientAnimatableCache.getOrCreate(player);
+            capability.updateModelAndTexture(hash, texture);
+            if (NetworkHandler.isRemoteChannelPresent()) {
+                ClientProtocolGateway.selectModel(hash, texture);
+            }
         }
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         graphics.fillGradient(x, y + 22, x + 90, y + 235, 0xFF222222, 0xFF222222);
         graphics.fillGradient(x + 93, y, x + 299, y + 235, 0xFF222222, 0xFF222222);
         graphics.fillGradient(x + 302, y, x + 420, y + 235, 0xFF222222, 0xFF222222);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
-        Window window = Minecraft.getInstance().getWindow();
-        double guiScale = window.getGuiScale();
         if (!previewEntity.getPreviewInfo().hasPreview(animation)) {
             previewEntity.getPreviewInfo().setPreview(animation);
         }
-        renderReferenceEntity(graphics, (int) ((x + 93) * guiScale),
-                (int) (window.getHeight() - ((y + 235) * guiScale)),
-                (int) (206 * guiScale), (int) (235 * guiScale), minecraft.getFrameTime());
+        renderReferenceEntity(graphics, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
 
         var texturePageInfo = "%d/%d".formatted(texturePage + 1, maxTexturePage + 1);
-        graphics.drawString(font, texturePageInfo, x + 302 + (118 - font.width(texturePageInfo)) / 2,
-                y + 223 - font.lineHeight / 2, 0xF3EFE0);
+        graphics.text(font, texturePageInfo, x + 302 + (118 - font.width(texturePageInfo)) / 2,
+                y + 223 - font.lineHeight / 2, 0xFFF3EFE0);
         var animationPageInfo = "%d/%d".formatted(animationPage + 1, maxAnimationPage + 1);
-        graphics.drawString(font, animationPageInfo, x + 5 + (80 - font.width(animationPageInfo)) / 2,
-                y + 218, 0xF3EFE0);
-        super.render(graphics, mouseX, mouseY, partialTick);
+        graphics.text(font, animationPageInfo, x + 5 + (80 - font.width(animationPageInfo)) / 2,
+                y + 218, 0xFFF3EFE0);
         renderables.stream().filter(FlatColorButton.class::isInstance).map(FlatColorButton.class::cast)
                 .forEach(button -> button.renderToolTip(graphics, this, mouseX, mouseY));
     }
 
-    protected void renderReferenceEntity(GuiGraphics graphics, int scissorX, int scissorY,
-                                         int scissorW, int scissorH, float partialTick) {
-        RenderSystem.enableScissor(scissorX, scissorY, scissorW, scissorH);
-        RenderUtil.renderTextureScreenEntity(x + 299 / 2.0F + 40 + posX,
+    protected void renderReferenceEntity(GuiGraphicsExtractor graphics, float partialTick) {
+        graphics.enableScissor(x + 93, y, x + 299, y + 235);
+        RenderUtil.renderTextureScreenEntity(graphics, x + 299 / 2.0F + 40 + posX,
                 y + 235 / 2.0F + 80 + posY, scale, pitch, yaw, partialTick,
                 previewEntity, RegisterEntityRenderersEvent.getPlayerRenderer(), showGround);
-        RenderSystem.disableScissor();
+        graphics.disableScissor();
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         if (!inViewRange(mouseX, mouseY)) {
             return false;
         }
@@ -247,9 +242,10 @@ public class PlayerTextureScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        double delta = scrollY;
         if (delta == 0) {
-            return super.mouseScrolled(mouseX, mouseY, delta);
+            return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
         }
         if (inViewRange(mouseX, mouseY)) {
             scale = Mth.clamp(scale + (float) delta * 0.07f * scale, SCALE_MIN, SCALE_MAX);
@@ -271,7 +267,7 @@ public class PlayerTextureScreen extends Screen {
             }
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, delta);
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override

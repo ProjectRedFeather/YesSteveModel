@@ -1,0 +1,1331 @@
+﻿.\gradlew.bat : WARNING: A restricted method in java.lang.System has been called
+At line:15 char:5536
++ ... \ripgrep\bin'; .\gradlew.bat compileJava --console=plain *>&1 | Tee-O ...
++                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: A rest...has been called:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+WARNING: java.lang.System::load has been called by net.rubygrapefruit.platform.internal.NativeLibraryLoader in an unnam
+ed module (file:/C:/Users/mrhua/.gradle/wrapper/dists/gradle-9.1.0-bin/9agqghryom9wkf8r80qlhnts3/gradle-9.1.0/lib/nativ
+e-platform-0.22-milestone-28.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.1.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :buildSrc:compileJava UP-TO-DATE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:processResources NO-SOURCE
+> Task :buildSrc:classes UP-TO-DATE
+> Task :buildSrc:jar UP-TO-DATE
+
+> Configure project :
+Parsed unknown MC version 26.2 from NeoForge version 26.2.0.48-beta. Using capabilities of latest known Minecraft version 26.1-snapshot-2 with an updated Minecraft version.
+Creating Minecraft artifacts without recompilation.
+
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :extractIncludeProto UP-TO-DATE
+> Task :extractProto UP-TO-DATE
+> Task :generateProto UP-TO-DATE
+> Task :generateSchemaSources UP-TO-DATE
+> Task :compileJava
+注: SpongePowered MIXIN Annotation Processor Version=0.8.7
+注: Supported obfuscation types: ObfuscationServiceMCP supports [searge,notch]
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\AbstractArrowEntityMixin.java:27: 警告: Unable to locat
+e obfuscation mapping for @Shadow field
+    @Shadow
+    ^
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\AbstractArrowEntityMixin.java:30: 警告: Unable to locat
+e obfuscation mapping for @Shadow field
+    @Shadow
+    ^
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\client\BufferBuilderMixin.java:18: 警告: Unable to loca
+te obfuscation mapping for @Shadow field
+    @Shadow
+    ^
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\client\BufferBuilderMixin.java:20: 警告: Cannot find ta
+rget for @Shadow field in com.mojang.blaze3d.vertex.BufferBuilder
+    @Shadow
+    ^
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\client\BufferBuilderMixin.java:20: 警告: Unable to loca
+te obfuscation mapping for @Shadow field
+    @Shadow
+    ^
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\client\BufferBuilderMixin.java:22: 警告: Unable to loca
+te obfuscation mapping for @Shadow field
+    @Shadow
+    ^
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\client\BufferBuilderMixin.java:24: 警告: Unable to loca
+te obfuscation mapping for @Shadow field
+    @Shadow
+    ^
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\ConnectionMixin.java:15: 警告: Unable to locate obfusca
+tion mapping for @Shadow field
+    @Shadow
+    ^
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\client\FishingHookAccessor.java:10: 警告: Unable to loc
+ate obfuscation mapping for @Accessor target biting
+    @Accessor("biting")
+    ^
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\client\FishingHookAccessor.java:13: 警告: Unable to loc
+ate obfuscation mapping for @Accessor target hookedIn
+    @Accessor("hookedIn")
+    ^
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\client\NativeImageAccessor.java:9: 警告: Unable to loca
+te obfuscation mapping for @Accessor target pixels
+    @Accessor("pixels")
+    ^
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\client\NativeImageAccessor.java:11: 警告: Unable to loc
+ate obfuscation mapping for @Accessor target size
+    @Accessor("size")
+    ^
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\client\ArrowEntityAccessor.java:10: 警告: Unable to loc
+ate obfuscation mapping for @Accessor target getPotionContents
+    @Invoker("getPotionContents")
+    ^
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\client\LivingEntityAccessor.java:9: 警告: Unable to loc
+ate obfuscation mapping for @Accessor target setLivingEntityFlag
+    @Invoker("setLivingEntityFlag")
+    ^
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\client\ThrowableItemProjectileAccessor.java:10: 警告: U
+nable to locate obfuscation mapping for @Accessor target getDefaultItem
+    @Invoker("getDefaultItem")
+    ^
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\animation\molang\YSMBinding.java:164: 错误: 找不到符号
+        playerVar("nametag_distance", ctx -> ctx.entity().getAttributeValue(NeoForgeMod.NAMETAG_DISTANCE));
+                                                                                       ^
+  符号:   变量 NAMETAG_DISTANCE
+  位置: 类 NeoForgeMod
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\animation\molang\YSMBinding.java:167: 错误: 找不到符号
+        clientPlayerVar("elytra_rot_x", ctx -> Math.toDegrees(ctx.entity().elytraRotX));
+                                                                          ^
+  符号:   变量 elytraRotX
+  位置: 类 AbstractClientPlayer
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\animation\molang\YSMBinding.java:168: 错误: 找不到符号
+        clientPlayerVar("elytra_rot_y", ctx -> Math.toDegrees(ctx.entity().elytraRotY));
+                                                                          ^
+  符号:   变量 elytraRotY
+  位置: 类 AbstractClientPlayer
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\animation\molang\YSMBinding.java:169: 错误: 找不到符号
+        clientPlayerVar("elytra_rot_z", ctx -> Math.toDegrees(ctx.entity().elytraRotZ));
+                                                                          ^
+  符号:   变量 elytraRotZ
+  位置: 类 AbstractClientPlayer
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\renderer\CustomPlayerRenderer.java:19: 错误: CustomPla
+yerRenderer不是抽象的, 并且未覆盖LivingEntityRenderer中的抽象方法getTextureLocation(AvatarRenderState)
+public class CustomPlayerRenderer extends GeoReplacedEntityRenderer<Player, CustomPlayerEntity> {
+       ^
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\event\RenderFirstPlayerBackground.java:103: 错误: 找不到符
+号
+        float walk = player.walkDist - player.walkDistO;
+                           ^
+  符号:   变量 walkDist
+  位置: 类型为Player的变量 player
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\event\RenderFirstPlayerBackground.java:103: 错误: 找不到符
+号
+        float walk = player.walkDist - player.walkDistO;
+                                             ^
+  符号:   变量 walkDistO
+  位置: 类型为Player的变量 player
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\event\RenderFirstPlayerBackground.java:104: 错误: 找不到符
+号
+        float walk2 = -(player.walkDist + walk * pPartialTicks);
+                              ^
+  符号:   变量 walkDist
+  位置: 类型为Player的变量 player
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\event\RenderFirstPlayerBackground.java:105: 错误: 找不到符
+号
+        float lerp = Mth.lerp(pPartialTicks, player.oBob, player.bob);
+                                                   ^
+  符号:   变量 oBob
+  位置: 类型为Player的变量 player
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\event\RenderFirstPlayerBackground.java:105: 错误: 找不到符
+号
+        float lerp = Mth.lerp(pPartialTicks, player.oBob, player.bob);
+                                                                ^
+  符号:   变量 bob
+  位置: 类型为Player的变量 player
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\event\VanillaPlayerRenderEvent.java:34: 错误: 找不到符号
+            Map<MinecraftProfileTexture.Type, MinecraftProfileTexture> map = minecraft.getSkinManager().getInsecureSkin
+Information(clientPlayer.getGameProfile());
+                                                                                                       ^
+  符号:   方法 getInsecureSkinInformation(GameProfile)
+  位置: 类 SkinManager
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\event\VanillaPlayerRenderEvent.java:36: 错误: 找不到符号
+                location = minecraft.getSkinManager().registerTexture(map.get(MinecraftProfileTexture.Type.SKIN), Minec
+raftProfileTexture.Type.SKIN);
+                                                     ^
+  符号:   方法 registerTexture(MinecraftProfileTexture,Type)
+  位置: 类 SkinManager
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\AnimationRouletteScreen.java:428: 错误: 找不到符号
+        graphics.pose().push();
+                       ^
+  符号:   方法 push()
+  位置: 类 Matrix3x2fStack
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\AnimationRouletteScreen.java:435: 错误: 找不到符号
+        graphics.pose().pop();
+                       ^
+  符号:   方法 pop()
+  位置: 类 Matrix3x2fStack
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\button\AuthorButton.java:75: 错误: 找不到符号
+        graphics.scrollingText(font, Component.literal(authorName), this.getX() + 2, this.getY() + 72, this.getX() + wi
+dth - 2, this.getY() + 82, 0xFFAA00);
+                ^
+  符号:   方法 scrollingText(Font,MutableComponent,int,int,int,int,int)
+  位置: 类型为GuiGraphicsExtractor的变量 graphics
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\button\CatalogModelButton.java:197: 错误: 找不到符号
+        long handle = Minecraft.getInstance().getWindow().getWindow();
+                                                         ^
+  符号:   方法 getWindow()
+  位置: 类 Window
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\texture\CustomTexture.java:36: 错误: 方法不会覆盖或实现超类型的方法
+    @Override
+    ^
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\texture\CustomTexture.java:88: 错误: 找不到符号
+            RenderSystem.recordRenderCall(() -> upload(generation, pixels));
+                        ^
+  符号:   方法 recordRenderCall(()->upload[...]xels))
+  位置: 类 RenderSystem
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\texture\CustomTexture.java:110: 错误: 找不到符号
+        TextureUtil.prepareImage(this.getId(), 0, img.getWidth(), img.getHeight());
+                                     ^
+  符号: 方法 getId()
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\texture\CustomTexture.java:111: 错误: 找不到符号
+        img.upload(0, 0, 0, 0, 0,
+           ^
+  符号:   方法 upload(int,int,int,int,int,int,int,boolean,boolean,boolean,boolean)
+  位置: 类型为NativeImage的变量 img
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\button\PositionButton.java:20: 错误: 无法直接访问Abstrac
+tButton中的抽象方法 extractContents(GuiGraphicsExtractor,int,int,float)
+        super.extractContents(guiGraphics, mouseX, mouseY, partialTick);
+             ^
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\PlayerModelScreen.java:126: 错误: 无法将类 EditBox中的方法
+ moveCursorToEnd应用到给定类型;
+        textField.moveCursorToEnd();
+                 ^
+  需要: boolean
+  找到:    没有参数
+  原因: 实际参数列表和形式参数列表长度不同
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\PlayerModelScreen.java:291: 错误: 找不到符号
+        graphics.text(font, version, x + 2, y + 226, ChatFormatting.DARK_GRAY.getColor());
+                                                                             ^
+  符号:   方法 getColor()
+  位置: 类型为ChatFormatting的变量 DARK_GRAY
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\PlayerModelScreen.java:299: 错误: 找不到符号
+                    ChatFormatting.DARK_GRAY.getColor());
+                                            ^
+  符号:   方法 getColor()
+  位置: 类型为ChatFormatting的变量 DARK_GRAY
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\PlayerModelScreen.java:317: 错误: 找不到符号
+        RenderSystem.enableScissor((int) ((x + 5) * scale),
+                    ^
+  符号:   方法 enableScissor(int,int,int,int)
+  位置: 类 RenderSystem
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\PlayerModelScreen.java:320: 错误: 找不到符号
+        InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, x + 67, y + 190, 70,
+                       ^
+  符号:   方法 renderEntityInInventoryFollowsMouse(GuiGraphicsExtractor,int,int,int,int,int,LocalPlayer)
+  位置: 类 InventoryScreen
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\PlayerModelScreen.java:322: 错误: 找不到符号
+        RenderSystem.disableScissor();
+                    ^
+  符号:   方法 disableScissor()
+  位置: 类 RenderSystem
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\PlayerModelScreen.java:339: 错误: 找不到符号
+        textField.tick();
+                 ^
+  符号:   方法 tick()
+  位置: 类型为EditBox的变量 textField
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\PlayerModelScreen.java:423: 错误: 方法不会覆盖或实现超类型的方法
+    @Override
+    ^
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\PlayerModelScreen.java:426: 错误: 无法将类 Screen中的方法 
+resize应用到给定类型;
+        super.resize(minecraft, width, height);
+             ^
+  需要: int,int
+  找到:    Minecraft,int,int
+  原因: 实际参数列表和形式参数列表长度不同
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\PlayerTextureScreen.java:158: 错误: 找不到符号
+            var label = I18n.exists(key) ? Component.translatable(key) : Component.literal(name);
+                            ^
+  符号:   方法 exists(String)
+  位置: 类 I18n
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\PlayerTextureScreen.java:161: 错误: 找不到符号
+            if (I18n.exists(keyDesc)) {
+                    ^
+  符号:   方法 exists(String)
+  位置: 类 I18n
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\PlayerTextureScreen.java:227: 错误: 找不到符号
+        RenderSystem.enableScissor(scissorX, scissorY, scissorW, scissorH);
+                    ^
+  符号:   方法 enableScissor(int,int,int,int)
+  位置: 类 RenderSystem
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\PlayerTextureScreen.java:231: 错误: 找不到符号
+        RenderSystem.disableScissor();
+                    ^
+  符号:   方法 disableScissor()
+  位置: 类 RenderSystem
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\DisclaimerScreen.java:36: 错误: 无法将类 Checkbox中的构造器
+ Checkbox应用到给定类型;
+        readCheckbox = new Checkbox((width - readTextWidth) / 2, y + totalHeight - 50, readTextWidth, 20, readCheckboxT
+ext, !ClientConfig.DISCLAIMER_SHOW.get());
+                       ^
+  需要: int,int,int,Component,Font,boolean,OnValueChange
+  找到:    int,int,int,int,MutableComponent,boolean
+  原因: 实际参数列表和形式参数列表长度不同
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\DisclaimerScreen.java:51: 错误: 找不到符号
+        graphics.drawWordWrap(font, Component.translatable("gui.yes_steve_model.disclaimer.text"), x, y, 400, 0xfffffff
+f);
+                ^
+  符号:   方法 drawWordWrap(Font,MutableComponent,int,int,int,int)
+  位置: 类型为GuiGraphicsExtractor的变量 graphics
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\DownloadScreen.java:30: 错误: 找不到符号
+        graphics.centeredText(font, "Coming Soooooooooooooooooooooooooon™", width / 2, height / 2 - 5, ChatFormatting.D
+ARK_RED.getColor());
+                                                                                                                       
+       ^
+  符号:   方法 getColor()
+  位置: 类型为ChatFormatting的变量 DARK_RED
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\ExtraPlayerConfigScreen.java:72: 错误: 找不到符号
+        graphics.pose().pushPose();
+                       ^
+  符号:   方法 pushPose()
+  位置: 类 Matrix3x2fStack
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\ExtraPlayerConfigScreen.java:101: 错误: 找不到符号
+        graphics.pose().popPose();
+                       ^
+  符号:   方法 popPose()
+  位置: 类 Matrix3x2fStack
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\ExtraPlayerConfigScreen.java:163: 错误: 找不到符号
+        if (Character.toLowerCase((char) event.codepoint()) == RESET_KEY && hasAltDown()) {
+                                                                            ^
+  符号:   方法 hasAltDown()
+  位置: 类 ExtraPlayerConfigScreen
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\OpenModelFolderScreen.java:34: 错误: 找不到符号
+        graphics.drawWordWrap(font, Component.translatable("gui.yes_steve_model.open_model_folder.tips"),
+                ^
+  符号:   方法 drawWordWrap(Font,MutableComponent,int,int,int,int)
+  位置: 类型为GuiGraphicsExtractor的变量 graphics
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\overlay\DebugAnimationScreen.java:61: 错误: 找不到符号
+        if (entity instanceof AbstractClientPlayer clientPlayer) {
+                              ^
+  符号:   类 AbstractClientPlayer
+  位置: 类 DebugAnimationScreen
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\particle\ParticleSpawner.java:83: 错误: 找不到符号
+                ParticleArgument.readParticle(new StringReader(id), BuiltInRegistries.PARTICLE_TYPE.asLookup()));
+                                                                                                   ^
+  符号:   方法 asLookup()
+  位置: 类型为Registry<ParticleType<?>>的变量 PARTICLE_TYPE
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\renderer\replace\EntityRendererReplace.java:44: 错误: 
+找不到符号
+        Vec3 basePos = minecart.getPos(interpX, interpY, interpZ);
+                               ^
+  符号:   方法 getPos(double,double,double)
+  位置: 类型为AbstractMinecart的变量 minecart
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\renderer\replace\EntityRendererReplace.java:46: 错误: 
+找不到符号
+            Vec3 posFront = minecart.getPosOffs(interpX, interpY, interpZ, 0.3F);
+                                    ^
+  符号:   方法 getPosOffs(double,double,double,float)
+  位置: 类型为AbstractMinecart的变量 minecart
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\renderer\replace\EntityRendererReplace.java:47: 错误: 
+找不到符号
+            Vec3 posBack = minecart.getPosOffs(interpX, interpY, interpZ, -0.3F);
+                                   ^
+  符号:   方法 getPosOffs(double,double,double,float)
+  位置: 类型为AbstractMinecart的变量 minecart
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\event\CommandRegistry.java:43: 错误: 找不到符号
+            if (FMLEnvironment.dist == Dist.DEDICATED_SERVER) {
+                              ^
+  符号:   变量 dist
+  位置: 类 FMLEnvironment
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\event\CommandRegistry.java:82: 错误: 找不到符号
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+                          ^
+  符号:   变量 dist
+  位置: 类 FMLEnvironment
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\event\LivingShieldBlockEvent.java:25: 错误: 不兼容的类型: Optional<
+Integer>无法转换为int
+            int cooldown = entity.getPersistentData().getInt(COOLDOWN);
+                                                            ^
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\query\BiomeHasAllTags.java:25
+: 错误: 找不到符号
+            TagKey<Biome> tag = NeoForgeRegistries.BIOMES.tags().createTagKey(id);
+                                                  ^
+  符号:   变量 BIOMES
+  位置: 类 NeoForgeRegistries
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\query\BiomeHasAnyTag.java:25:
+ 错误: 找不到符号
+            TagKey<Biome> tag = NeoForgeRegistries.BIOMES.tags().createTagKey(id);
+                                                  ^
+  符号:   变量 BIOMES
+  位置: 类 NeoForgeRegistries
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\query\EquippedItemAllTags.jav
+a:35: 错误: 找不到符号
+            TagKey<Item> tag = NeoForgeRegistries.ITEMS.tags().createTagKey(id);
+                                                 ^
+  符号:   变量 ITEMS
+  位置: 类 NeoForgeRegistries
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\query\EquippedItemAnyTags.jav
+a:35: 错误: 找不到符号
+            TagKey<Item> tag = NeoForgeRegistries.ITEMS.tags().createTagKey(id);
+                                                 ^
+  符号:   变量 ITEMS
+  位置: 类 NeoForgeRegistries
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\query\ItemNameAny.java:27: 错误
+: 找不到符号
+        Identifier actualId = NeoForgeRegistries.ITEMS.getKey(itemStack.getItem());
+                                                ^
+  符号:   变量 ITEMS
+  位置: 类 NeoForgeRegistries
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\query\RelativeBlockHasAllTags
+.java:27: 错误: 找不到符号
+            TagKey<Block> tag = NeoForgeRegistries.BLOCKS.tags().createTagKey(tagId);
+                                                  ^
+  符号:   变量 BLOCKS
+  位置: 类 NeoForgeRegistries
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\query\RelativeBlockHasAnyTag.
+java:27: 错误: 找不到符号
+            TagKey<Block> tag = NeoForgeRegistries.BLOCKS.tags().createTagKey(tagId);
+                                                  ^
+  符号:   变量 BLOCKS
+  位置: 类 NeoForgeRegistries
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:60: 错误: 找不到
+符号
+        var("moon_phase", ctx -> ctx.level().getMoonPhase());
+                                            ^
+  符号:   方法 getMoonPhase()
+  位置: 类 ClientLevel
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:61: 错误: 找不到
+符号
+        var("time_of_day", ctx -> MolangUtils.normalizeTime(ctx.level().getDayTime()));
+                                                                       ^
+  符号:   方法 getDayTime()
+  位置: 类 ClientLevel
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:62: 错误: 找不到
+符号
+        var("time_stamp", ctx -> ctx.level().getDayTime());
+                                            ^
+  符号:   方法 getDayTime()
+  位置: 类 ClientLevel
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:71: 错误: 找不到
+符号
+        entityVar("modified_distance_moved", ctx -> ctx.entity().walkDist);
+                                                                ^
+  符号:   变量 walkDist
+  位置: 类 Entity
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:77: 错误: 找不到
+符号
+        entityVar("is_in_water_or_rain", ctx -> ctx.entity().isInWaterRainOrBubble());
+                                                            ^
+  符号:   方法 isInWaterRainOrBubble()
+  位置: 类 Entity
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:91: 错误: 找不到
+符号
+        livingEntityVar("is_eating", ctx -> ctx.entity().getUseItem().getItemUseAnimationation() == ItemUseAnimation.EA
+T);
+                                                                     ^
+  符号:   方法 getItemUseAnimationation()
+  位置: 类 ItemStack
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:148: 错误: 找不
+到符号
+        return player.isCapeLoaded() && !player.isInvisible() && player.isModelPartShown(PlayerModelPart.CAPE) && playe
+r.getCloakTextureLocation() != null;
+                     ^
+  符号:   方法 isCapeLoaded()
+  位置: 类型为AbstractClientPlayer的变量 player
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:148: 错误: 找不
+到符号
+        return player.isCapeLoaded() && !player.isInvisible() && player.isModelPartShown(PlayerModelPart.CAPE) && playe
+r.getCloakTextureLocation() != null;
+                                                                                                                       
+ ^
+  符号:   方法 getCloakTextureLocation()
+  位置: 类型为AbstractClientPlayer的变量 player
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:170: 错误: 无法
+将类 ItemStack中的方法 getUseDuration应用到给定类型;
+            return useItem.getUseDuration();
+                          ^
+  需要: LivingEntity
+  找到:    没有参数
+  原因: 实际参数列表和形式参数列表长度不同
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:197: 错误: 找不
+到符号
+        float d0 = (float) (Mth.lerp(pPartialTicks, pLivingEntity.xCloakO, pLivingEntity.xCloak) - Mth.lerp(pPartialTic
+ks, pLivingEntity.xo, pLivingEntity.getX()));
+                                                                 ^
+  符号:   变量 xCloakO
+  位置: 类型为Player的变量 pLivingEntity
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:197: 错误: 找不
+到符号
+        float d0 = (float) (Mth.lerp(pPartialTicks, pLivingEntity.xCloakO, pLivingEntity.xCloak) - Mth.lerp(pPartialTic
+ks, pLivingEntity.xo, pLivingEntity.getX()));
+                                                                                        ^
+  符号:   变量 xCloak
+  位置: 类型为Player的变量 pLivingEntity
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:198: 错误: 找不
+到符号
+        float d1 = (float) (Mth.lerp(pPartialTicks, pLivingEntity.yCloakO, pLivingEntity.yCloak) - Mth.lerp(pPartialTic
+ks, pLivingEntity.yo, pLivingEntity.getY()));
+                                                                 ^
+  符号:   变量 yCloakO
+  位置: 类型为Player的变量 pLivingEntity
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:198: 错误: 找不
+到符号
+        float d1 = (float) (Mth.lerp(pPartialTicks, pLivingEntity.yCloakO, pLivingEntity.yCloak) - Mth.lerp(pPartialTic
+ks, pLivingEntity.yo, pLivingEntity.getY()));
+                                                                                        ^
+  符号:   变量 yCloak
+  位置: 类型为Player的变量 pLivingEntity
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:199: 错误: 找不
+到符号
+        float d2 = (float) (Mth.lerp(pPartialTicks, pLivingEntity.zCloakO, pLivingEntity.zCloak) - Mth.lerp(pPartialTic
+ks, pLivingEntity.zo, pLivingEntity.getZ()));
+                                                                 ^
+  符号:   变量 zCloakO
+  位置: 类型为Player的变量 pLivingEntity
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:199: 错误: 找不
+到符号
+        float d2 = (float) (Mth.lerp(pPartialTicks, pLivingEntity.zCloakO, pLivingEntity.zCloak) - Mth.lerp(pPartialTic
+ks, pLivingEntity.zo, pLivingEntity.getZ()));
+                                                                                        ^
+  符号:   变量 zCloak
+  位置: 类型为Player的变量 pLivingEntity
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:211: 错误: 找不
+到符号
+        float f4 = Mth.lerp(pPartialTicks, pLivingEntity.oBob, pLivingEntity.bob);
+                                                        ^
+  符号:   变量 oBob
+  位置: 类型为Player的变量 pLivingEntity
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:211: 错误: 找不
+到符号
+        float f4 = Mth.lerp(pPartialTicks, pLivingEntity.oBob, pLivingEntity.bob);
+                                                                            ^
+  符号:   变量 bob
+  位置: 类型为Player的变量 pLivingEntity
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:212: 错误: 找不
+到符号
+        f1 = f1 + Mth.sin(Mth.lerp(pPartialTicks, pLivingEntity.walkDistO, pLivingEntity.walkDist) * 6.0F) * 32.0F * f4
+;
+                                                               ^
+  符号:   变量 walkDistO
+  位置: 类型为Player的变量 pLivingEntity
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:212: 错误: 找不
+到符号
+        f1 = f1 + Mth.sin(Mth.lerp(pPartialTicks, pLivingEntity.walkDistO, pLivingEntity.walkDist) * 6.0F) * 32.0F * f4
+;
+                                                                                        ^
+  符号:   变量 walkDist
+  位置: 类型为Player的变量 pLivingEntity
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\geo\CustomTranslucentRenderType.java:19: 错误: 找不到符
+号
+        this(RenderType.entityTranslucent(textureLocation));
+                       ^
+  符号:   方法 entityTranslucent(Identifier)
+  位置: 类 RenderType
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\geo\CustomTranslucentRenderType.java:23: 错误: 方法引用
+无效
+        super("entity_translucent_ysm", inner.format(), inner.mode(), inner.bufferSize(), inner.affectsCrumbling(), fal
+se, inner::setupRenderState, inner::clearRenderState);
+                                                                                                                       
+                             ^
+  找不到符号
+    符号:   方法 clearRenderState()
+    位置: 类 RenderType
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\geo\CustomTranslucentRenderType.java:23: 错误: 方法引用
+无效
+        super("entity_translucent_ysm", inner.format(), inner.mode(), inner.bufferSize(), inner.affectsCrumbling(), fal
+se, inner::setupRenderState, inner::clearRenderState);
+                                                                                                                       
+    ^
+  找不到符号
+    符号:   方法 setupRenderState()
+    位置: 类 RenderType
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\geo\CustomTranslucentRenderType.java:23: 错误: 找不到符
+号
+        super("entity_translucent_ysm", inner.format(), inner.mode(), inner.bufferSize(), inner.affectsCrumbling(), fal
+se, inner::setupRenderState, inner::clearRenderState);
+                                                                           ^
+  符号:   方法 bufferSize()
+  位置: 类型为RenderType的变量 inner
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\geo\CustomTranslucentRenderType.java:23: 错误: 找不到符
+号
+        super("entity_translucent_ysm", inner.format(), inner.mode(), inner.bufferSize(), inner.affectsCrumbling(), fal
+se, inner::setupRenderState, inner::clearRenderState);
+                                                             ^
+  符号:   方法 mode()
+  位置: 类型为RenderType的变量 inner
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\geo\CustomTranslucentRenderType.java:19: 错误: 递归构造
+器调用
+        this(RenderType.entityTranslucent(textureLocation));
+        ^
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\init\ModSounds.java:10: 错误: 找不到符号
+    public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(NeoForgeRegistries.SOUND_EVENTS, 
+YesSteveModel.MOD_ID);
+                                                                                                        ^
+  符号:   变量 SOUND_EVENTS
+  位置: 类 NeoForgeRegistries
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\AbstractArrowEntityMixin.java:63: 错误: 找不到符号
+            Identifier key = NeoForgeRegistries.ITEMS.getKey(livingEntity.getMainHandItem().getItem());
+                                               ^
+  符号:   变量 ITEMS
+  位置: 类 NeoForgeRegistries
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\client\BufferBuilderMixin.java:42: 错误: 找不到符号
+        return NativeBuffer.borrow(this.buffer.slice(this.nextElementByte, vertexCount * this.format.getVertexSize()));
+                                              ^
+  符号:   方法 slice(int,int)
+  位置: 类型为ByteBufferBuilder的变量 buffer
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\client\LivingRendererMixin.java:25: 错误: 找不到符号
+        super.render(new EntityRenderState(), pMatrixStack, pBuffer, pPackedLight);
+             ^
+  符号: 方法 render(EntityRenderState,PoseStack,SubmitNodeCollector,int)
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\model\catalog\BuiltinModelCatalog.java:84: 错误: 找不到符号
+
+> Task :compileJava FAILED
+        if (FMLEnvironment.dist != Dist.DEDICATED_SERVER) {
+                          ^
+
+[Incubating] Problems report is available at: file:///E:/Projects/neo/YesSteveModel/build/reports/problems/problems-report.html
+  符号:   变量 dist
+  位置: 类 FMLEnvironment
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\model\catalog\ModelCatalogSources.java:21: 错误: 找不到符号
+                .findResource("assets", YesSteveModel.MOD_ID, "builtin");
+                ^
+  符号:   方法 findResource(String,String,String)
+  位置: 接口 IModFile
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\model\catalog\ModelCatalogSources.java:27: 错误: 找不到符号
+                .findResource("assets", YesSteveModel.MOD_ID, "builtin-index.json");
+                ^
+  符号:   方法 findResource(String,String,String)
+  位置: 接口 IModFile
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\network\message\model\ModelTransferSender.java:49: 错误: conn
+ection 在 ServerCommonPacketListenerImpl 中是 protected 访问控制
+        var peerProfile = NetworkHandler.peerProfile(player.connection.connection)
+                                                                      ^
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\natives\render\FallbackVertexWriter.java:43: 错误: 找不到符号
+            vertexBuffer.vertex(
+                        ^
+  符号:   方法 vertex(float,float,float,float,float,float,float,float,float,int,int,int,int,int)
+  位置: 类型为VertexConsumer的变量 vertexBuffer
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\natives\render\NativeRenderer.java:70: 错误: 找不到符号
+        var proj = RenderSystem.getProjectionMatrix();
+                               ^
+  符号:   方法 getProjectionMatrix()
+  位置: 类 RenderSystem
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\network\forge\ControlHandler.java:139: 错误: 找不到符号
+                var entity = sender.serverLevel().getEntity(message.getTarget().getEntityId());
+                                   ^
+  符号:   方法 serverLevel()
+  位置: 类型为ServerPlayer的变量 sender
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\network\forge\ControlHandler.java:263: 错误: 无法将接口 IItemStack
+Extension中的方法 onEntitySwing应用到给定类型;
+        if (stack.isEmpty() || !stack.onEntitySwing(player)) {
+                                     ^
+  需要: LivingEntity,InteractionHand
+  找到:    ServerPlayer
+  原因: 实际参数列表和形式参数列表长度不同
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\network\forge\ControlHandler.java:271: 错误: 找不到符号
+                    chunks.broadcast(player, packet);
+                          ^
+  符号:   方法 broadcast(ServerPlayer,ClientboundAnimatePacket)
+  位置: 类型为ServerChunkCache的变量 chunks
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\network\forge\ControlHandler.java:279: 错误: 找不到符号
+        return entity.hasEffect(MobEffects.DIG_SLOWDOWN)
+                                          ^
+  符号:   变量 DIG_SLOWDOWN
+  位置: 类 MobEffects
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\network\forge\ControlHandler.java:280: 错误: 找不到符号
+                ? 6 + (1 + entity.getEffect(MobEffects.DIG_SLOWDOWN).getAmplifier()) * 2 : 6;
+                                                      ^
+  符号:   变量 DIG_SLOWDOWN
+  位置: 类 MobEffects
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\network\forge\HandshakeHandler.java:54: 错误: connection 在 Se
+rverCommonPacketListenerImpl 中是 protected 访问控制
+        GameServerPlayerStateSession.offer(player.connection.connection,
+                                                            ^
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\network\forge\HandshakeHandler.java:260: 错误: 找不到符号
+                    player.displayClientMessage(Component.literal(
+                          ^
+  符号:   方法 displayClientMessage(MutableComponent,boolean)
+  位置: 类型为LocalPlayer的变量 player
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\util\CommandUtil.java:24: 错误: 找不到符号
+        return player != null && FMLEnvironment.dist == Dist.CLIENT && player.getUUID().equals(Minecraft.getInstance().
+getUser().getGameProfile().getId());
+                                               ^
+  符号:   变量 dist
+  位置: 类 FMLEnvironment
+E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\util\CommandUtil.java:24: 错误: 找不到符号
+        return player != null && FMLEnvironment.dist == Dist.CLIENT && player.getUUID().equals(Minecraft.getInstance().
+getUser().getGameProfile().getId());
+                                                                                                                       
+         ^
+  符号:   方法 getGameProfile()
+  位置: 类 User
+注: 某些输入文件使用或覆盖了已过时的 API。
+注: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+注: 某些输入文件使用或覆盖了标记为待删除的已过时 API。
+注: 有关详细信息, 请使用 -Xlint:removal 重新编译。
+注: 某些输入文件使用了未经检查或不安全的操作。
+注: 有关详细信息, 请使用 -Xlint:unchecked 重新编译。
+100 个错误
+15 个警告
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler output below.
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\PlayerModelScreen.java:126: 错误: 无法将类 EditBox中的
+方法 moveCursorToEnd应用到给定类型;
+          textField.moveCursorToEnd();
+                   ^
+    需要: boolean
+    找到:    没有参数
+    原因: 实际参数列表和形式参数列表长度不同
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\PlayerModelScreen.java:426: 错误: 无法将类 Screen中的方
+法 resize应用到给定类型;
+          super.resize(minecraft, width, height);
+               ^
+    需要: int,int
+    找到:    Minecraft,int,int
+    原因: 实际参数列表和形式参数列表长度不同
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\DisclaimerScreen.java:36: 错误: 无法将类 Checkbox中的构
+造器 Checkbox应用到给定类型;
+          readCheckbox = new Checkbox((width - readTextWidth) / 2, y + totalHeight - 50, readTextWidth, 20, readCheckbo
+xText, !ClientConfig.DISCLAIMER_SHOW.get());
+                         ^
+    需要: int,int,int,Component,Font,boolean,OnValueChange
+    找到:    int,int,int,int,MutableComponent,boolean
+    原因: 实际参数列表和形式参数列表长度不同
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:170: 错误: 
+无法将类 ItemStack中的方法 getUseDuration应用到给定类型;
+              return useItem.getUseDuration();
+                            ^
+    需要: LivingEntity
+    找到:    没有参数
+    原因: 实际参数列表和形式参数列表长度不同
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\network\forge\ControlHandler.java:263: 错误: 无法将接口 IItemSta
+ckExtension中的方法 onEntitySwing应用到给定类型;
+          if (stack.isEmpty() || !stack.onEntitySwing(player)) {
+                                       ^
+    需要: LivingEntity,InteractionHand
+    找到:    ServerPlayer
+    原因: 实际参数列表和形式参数列表长度不同
+  注: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\geo\CustomTranslucentRenderType.java:23: 错误: 方法
+引用无效
+          super("entity_translucent_ysm", inner.format(), inner.mode(), inner.bufferSize(), inner.affectsCrumbling(), f
+alse, inner::setupRenderState, inner::clearRenderState);
+                                                                                                                       
+                               ^
+    找不到符号
+      符号:   方法 clearRenderState()
+      位置: 类 RenderType
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\geo\CustomTranslucentRenderType.java:23: 错误: 方法
+引用无效
+          super("entity_translucent_ysm", inner.format(), inner.mode(), inner.bufferSize(), inner.affectsCrumbling(), f
+alse, inner::setupRenderState, inner::clearRenderState);
+                                                                                                                       
+      ^
+    找不到符号
+      符号:   方法 setupRenderState()
+      位置: 类 RenderType
+  注: 某些输入文件使用或覆盖了标记为待删除的已过时 API。
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\animation\molang\YSMBinding.java:164: 错误: 找不到符号
+          playerVar("nametag_distance", ctx -> ctx.entity().getAttributeValue(NeoForgeMod.NAMETAG_DISTANCE));
+                                                                                         ^
+    符号:   变量 NAMETAG_DISTANCE
+    位置: 类 NeoForgeMod
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\animation\molang\YSMBinding.java:167: 错误: 找不到符号
+          clientPlayerVar("elytra_rot_x", ctx -> Math.toDegrees(ctx.entity().elytraRotX));
+                                                                            ^
+    符号:   变量 elytraRotX
+    位置: 类 AbstractClientPlayer
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\animation\molang\YSMBinding.java:168: 错误: 找不到符号
+          clientPlayerVar("elytra_rot_y", ctx -> Math.toDegrees(ctx.entity().elytraRotY));
+                                                                            ^
+    符号:   变量 elytraRotY
+    位置: 类 AbstractClientPlayer
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\animation\molang\YSMBinding.java:169: 错误: 找不到符号
+          clientPlayerVar("elytra_rot_z", ctx -> Math.toDegrees(ctx.entity().elytraRotZ));
+                                                                            ^
+    符号:   变量 elytraRotZ
+    位置: 类 AbstractClientPlayer
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\event\RenderFirstPlayerBackground.java:103: 错误: 找不
+到符号
+          float walk = player.walkDist - player.walkDistO;
+                             ^
+    符号:   变量 walkDist
+    位置: 类型为Player的变量 player
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\event\RenderFirstPlayerBackground.java:103: 错误: 找不
+到符号
+          float walk = player.walkDist - player.walkDistO;
+                                               ^
+    符号:   变量 walkDistO
+    位置: 类型为Player的变量 player
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\event\RenderFirstPlayerBackground.java:104: 错误: 找不
+到符号
+          float walk2 = -(player.walkDist + walk * pPartialTicks);
+                                ^
+    符号:   变量 walkDist
+    位置: 类型为Player的变量 player
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\event\RenderFirstPlayerBackground.java:105: 错误: 找不
+到符号
+          float lerp = Mth.lerp(pPartialTicks, player.oBob, player.bob);
+                                                     ^
+    符号:   变量 oBob
+    位置: 类型为Player的变量 player
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\event\RenderFirstPlayerBackground.java:105: 错误: 找不
+到符号
+          float lerp = Mth.lerp(pPartialTicks, player.oBob, player.bob);
+                                                                  ^
+    符号:   变量 bob
+    位置: 类型为Player的变量 player
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\overlay\DebugAnimationScreen.java:61: 错误: 找不到符
+号
+          if (entity instanceof AbstractClientPlayer clientPlayer) {
+                                ^
+    符号:   类 AbstractClientPlayer
+    位置: 类 DebugAnimationScreen
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\event\CommandRegistry.java:43: 错误: 找不到符号
+              if (FMLEnvironment.dist == Dist.DEDICATED_SERVER) {
+                                ^
+    符号:   变量 dist
+    位置: 类 FMLEnvironment
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\event\CommandRegistry.java:82: 错误: 找不到符号
+          if (FMLEnvironment.dist == Dist.CLIENT) {
+                            ^
+    符号:   变量 dist
+    位置: 类 FMLEnvironment
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\query\BiomeHasAllTags.java:
+25: 错误: 找不到符号
+              TagKey<Biome> tag = NeoForgeRegistries.BIOMES.tags().createTagKey(id);
+                                                    ^
+    符号:   变量 BIOMES
+    位置: 类 NeoForgeRegistries
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\query\BiomeHasAnyTag.java:2
+5: 错误: 找不到符号
+              TagKey<Biome> tag = NeoForgeRegistries.BIOMES.tags().createTagKey(id);
+                                                    ^
+    符号:   变量 BIOMES
+    位置: 类 NeoForgeRegistries
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\query\EquippedItemAllTags.j
+ava:35: 错误: 找不到符号
+              TagKey<Item> tag = NeoForgeRegistries.ITEMS.tags().createTagKey(id);
+                                                   ^
+    符号:   变量 ITEMS
+    位置: 类 NeoForgeRegistries
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\query\EquippedItemAnyTags.j
+ava:35: 错误: 找不到符号
+              TagKey<Item> tag = NeoForgeRegistries.ITEMS.tags().createTagKey(id);
+                                                   ^
+    符号:   变量 ITEMS
+    位置: 类 NeoForgeRegistries
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\query\ItemNameAny.java:27: 
+错误: 找不到符号
+          Identifier actualId = NeoForgeRegistries.ITEMS.getKey(itemStack.getItem());
+                                                  ^
+    符号:   变量 ITEMS
+    位置: 类 NeoForgeRegistries
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\query\RelativeBlockHasAllTa
+gs.java:27: 错误: 找不到符号
+              TagKey<Block> tag = NeoForgeRegistries.BLOCKS.tags().createTagKey(tagId);
+                                                    ^
+    符号:   变量 BLOCKS
+    位置: 类 NeoForgeRegistries
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\query\RelativeBlockHasAnyTa
+g.java:27: 错误: 找不到符号
+              TagKey<Block> tag = NeoForgeRegistries.BLOCKS.tags().createTagKey(tagId);
+                                                    ^
+    符号:   变量 BLOCKS
+    位置: 类 NeoForgeRegistries
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:71: 错误: 找
+不到符号
+          entityVar("modified_distance_moved", ctx -> ctx.entity().walkDist);
+                                                                  ^
+    符号:   变量 walkDist
+    位置: 类 Entity
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:197: 错误: 
+找不到符号
+          float d0 = (float) (Mth.lerp(pPartialTicks, pLivingEntity.xCloakO, pLivingEntity.xCloak) - Mth.lerp(pPartialT
+icks, pLivingEntity.xo, pLivingEntity.getX()));
+                                                                   ^
+    符号:   变量 xCloakO
+    位置: 类型为Player的变量 pLivingEntity
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:197: 错误: 
+找不到符号
+          float d0 = (float) (Mth.lerp(pPartialTicks, pLivingEntity.xCloakO, pLivingEntity.xCloak) - Mth.lerp(pPartialT
+icks, pLivingEntity.xo, pLivingEntity.getX()));
+                                                                                          ^
+    符号:   变量 xCloak
+    位置: 类型为Player的变量 pLivingEntity
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:198: 错误: 
+找不到符号
+          float d1 = (float) (Mth.lerp(pPartialTicks, pLivingEntity.yCloakO, pLivingEntity.yCloak) - Mth.lerp(pPartialT
+icks, pLivingEntity.yo, pLivingEntity.getY()));
+                                                                   ^
+    符号:   变量 yCloakO
+    位置: 类型为Player的变量 pLivingEntity
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:198: 错误: 
+找不到符号
+          float d1 = (float) (Mth.lerp(pPartialTicks, pLivingEntity.yCloakO, pLivingEntity.yCloak) - Mth.lerp(pPartialT
+icks, pLivingEntity.yo, pLivingEntity.getY()));
+                                                                                          ^
+    符号:   变量 yCloak
+    位置: 类型为Player的变量 pLivingEntity
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:199: 错误: 
+找不到符号
+          float d2 = (float) (Mth.lerp(pPartialTicks, pLivingEntity.zCloakO, pLivingEntity.zCloak) - Mth.lerp(pPartialT
+icks, pLivingEntity.zo, pLivingEntity.getZ()));
+                                                                   ^
+    符号:   变量 zCloakO
+    位置: 类型为Player的变量 pLivingEntity
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:199: 错误: 
+找不到符号
+          float d2 = (float) (Mth.lerp(pPartialTicks, pLivingEntity.zCloakO, pLivingEntity.zCloak) - Mth.lerp(pPartialT
+icks, pLivingEntity.zo, pLivingEntity.getZ()));
+                                                                                          ^
+    符号:   变量 zCloak
+    位置: 类型为Player的变量 pLivingEntity
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:211: 错误: 
+找不到符号
+          float f4 = Mth.lerp(pPartialTicks, pLivingEntity.oBob, pLivingEntity.bob);
+                                                          ^
+    符号:   变量 oBob
+    位置: 类型为Player的变量 pLivingEntity
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:211: 错误: 
+找不到符号
+          float f4 = Mth.lerp(pPartialTicks, pLivingEntity.oBob, pLivingEntity.bob);
+                                                                              ^
+    符号:   变量 bob
+    位置: 类型为Player的变量 pLivingEntity
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:212: 错误: 
+找不到符号
+          f1 = f1 + Mth.sin(Mth.lerp(pPartialTicks, pLivingEntity.walkDistO, pLivingEntity.walkDist) * 6.0F) * 32.0F * 
+f4;
+                                                                 ^
+    符号:   变量 walkDistO
+    位置: 类型为Player的变量 pLivingEntity
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:212: 错误: 
+找不到符号
+          f1 = f1 + Mth.sin(Mth.lerp(pPartialTicks, pLivingEntity.walkDistO, pLivingEntity.walkDist) * 6.0F) * 32.0F * 
+f4;
+                                                                                          ^
+    符号:   变量 walkDist
+    位置: 类型为Player的变量 pLivingEntity
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\init\ModSounds.java:10: 错误: 找不到符号
+      public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(NeoForgeRegistries.SOUND_EVENTS
+, YesSteveModel.MOD_ID);
+                                                                                                          ^
+    符号:   变量 SOUND_EVENTS
+    位置: 类 NeoForgeRegistries
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\AbstractArrowEntityMixin.java:63: 错误: 找不到符号
+              Identifier key = NeoForgeRegistries.ITEMS.getKey(livingEntity.getMainHandItem().getItem());
+                                                 ^
+    符号:   变量 ITEMS
+    位置: 类 NeoForgeRegistries
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\model\catalog\BuiltinModelCatalog.java:84: 错误: 找不到符号
+          if (FMLEnvironment.dist != Dist.DEDICATED_SERVER) {
+                            ^
+    符号:   变量 dist
+    位置: 类 FMLEnvironment
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\network\forge\ControlHandler.java:279: 错误: 找不到符号
+          return entity.hasEffect(MobEffects.DIG_SLOWDOWN)
+                                            ^
+    符号:   变量 DIG_SLOWDOWN
+    位置: 类 MobEffects
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\network\forge\ControlHandler.java:280: 错误: 找不到符号
+                  ? 6 + (1 + entity.getEffect(MobEffects.DIG_SLOWDOWN).getAmplifier()) * 2 : 6;
+                                                        ^
+    符号:   变量 DIG_SLOWDOWN
+    位置: 类 MobEffects
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\util\CommandUtil.java:24: 错误: 找不到符号
+          return player != null && FMLEnvironment.dist == Dist.CLIENT && player.getUUID().equals(Minecraft.getInstance(
+).getUser().getGameProfile().getId());
+                                                 ^
+    符号:   变量 dist
+    位置: 类 FMLEnvironment
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\network\message\model\ModelTransferSender.java:49: 错误: co
+nnection 在 ServerCommonPacketListenerImpl 中是 protected 访问控制
+          var peerProfile = NetworkHandler.peerProfile(player.connection.connection)
+                                                                        ^
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\network\forge\HandshakeHandler.java:54: 错误: connection 在 
+ServerCommonPacketListenerImpl 中是 protected 访问控制
+          GameServerPlayerStateSession.offer(player.connection.connection,
+                                                              ^
+  注: 有关详细信息, 请使用 -Xlint:unchecked 重新编译。
+  注: 某些输入文件使用或覆盖了已过时的 API。
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\button\PositionButton.java:20: 错误: 无法直接访问Abstr
+actButton中的抽象方法 extractContents(GuiGraphicsExtractor,int,int,float)
+          super.extractContents(guiGraphics, mouseX, mouseY, partialTick);
+               ^
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\texture\CustomTexture.java:36: 错误: 方法不会覆盖或实现超类型的方法
+      @Override
+      ^
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\PlayerModelScreen.java:423: 错误: 方法不会覆盖或实现超类型的方
+法
+      @Override
+      ^
+  注: 某些输入文件使用了未经检查或不安全的操作。
+  注: 有关详细信息, 请使用 -Xlint:removal 重新编译。
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\event\VanillaPlayerRenderEvent.java:34: 错误: 找不到符号
+              Map<MinecraftProfileTexture.Type, MinecraftProfileTexture> map = minecraft.getSkinManager().getInsecureSk
+inInformation(clientPlayer.getGameProfile());
+                                                                                                         ^
+    符号:   方法 getInsecureSkinInformation(GameProfile)
+    位置: 类 SkinManager
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\event\VanillaPlayerRenderEvent.java:36: 错误: 找不到符号
+                  location = minecraft.getSkinManager().registerTexture(map.get(MinecraftProfileTexture.Type.SKIN), Min
+ecraftProfileTexture.Type.SKIN);
+                                                       ^
+    符号:   方法 registerTexture(MinecraftProfileTexture,Type)
+    位置: 类 SkinManager
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\AnimationRouletteScreen.java:428: 错误: 找不到符号
+          graphics.pose().push();
+                         ^
+    符号:   方法 push()
+    位置: 类 Matrix3x2fStack
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\AnimationRouletteScreen.java:435: 错误: 找不到符号
+          graphics.pose().pop();
+                         ^
+    符号:   方法 pop()
+    位置: 类 Matrix3x2fStack
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\button\AuthorButton.java:75: 错误: 找不到符号
+          graphics.scrollingText(font, Component.literal(authorName), this.getX() + 2, this.getY() + 72, this.getX() + 
+width - 2, this.getY() + 82, 0xFFAA00);
+                  ^
+    符号:   方法 scrollingText(Font,MutableComponent,int,int,int,int,int)
+    位置: 类型为GuiGraphicsExtractor的变量 graphics
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\button\CatalogModelButton.java:197: 错误: 找不到符号
+          long handle = Minecraft.getInstance().getWindow().getWindow();
+                                                           ^
+    符号:   方法 getWindow()
+    位置: 类 Window
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\texture\CustomTexture.java:88: 错误: 找不到符号
+              RenderSystem.recordRenderCall(() -> upload(generation, pixels));
+                          ^
+    符号:   方法 recordRenderCall(()->upload[...]xels))
+    位置: 类 RenderSystem
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\texture\CustomTexture.java:111: 错误: 找不到符号
+          img.upload(0, 0, 0, 0, 0,
+             ^
+    符号:   方法 upload(int,int,int,int,int,int,int,boolean,boolean,boolean,boolean)
+    位置: 类型为NativeImage的变量 img
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\PlayerModelScreen.java:291: 错误: 找不到符号
+          graphics.text(font, version, x + 2, y + 226, ChatFormatting.DARK_GRAY.getColor());
+                                                                               ^
+    符号:   方法 getColor()
+    位置: 类型为ChatFormatting的变量 DARK_GRAY
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\PlayerModelScreen.java:299: 错误: 找不到符号
+                      ChatFormatting.DARK_GRAY.getColor());
+                                              ^
+    符号:   方法 getColor()
+    位置: 类型为ChatFormatting的变量 DARK_GRAY
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\PlayerModelScreen.java:317: 错误: 找不到符号
+          RenderSystem.enableScissor((int) ((x + 5) * scale),
+                      ^
+    符号:   方法 enableScissor(int,int,int,int)
+    位置: 类 RenderSystem
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\PlayerModelScreen.java:320: 错误: 找不到符号
+          InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, x + 67, y + 190, 70,
+                         ^
+    符号:   方法 renderEntityInInventoryFollowsMouse(GuiGraphicsExtractor,int,int,int,int,int,LocalPlayer)
+    位置: 类 InventoryScreen
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\PlayerModelScreen.java:322: 错误: 找不到符号
+          RenderSystem.disableScissor();
+                      ^
+    符号:   方法 disableScissor()
+    位置: 类 RenderSystem
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\PlayerModelScreen.java:339: 错误: 找不到符号
+          textField.tick();
+                   ^
+    符号:   方法 tick()
+    位置: 类型为EditBox的变量 textField
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\PlayerTextureScreen.java:158: 错误: 找不到符号
+              var label = I18n.exists(key) ? Component.translatable(key) : Component.literal(name);
+                              ^
+    符号:   方法 exists(String)
+    位置: 类 I18n
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\PlayerTextureScreen.java:161: 错误: 找不到符号
+              if (I18n.exists(keyDesc)) {
+                      ^
+    符号:   方法 exists(String)
+    位置: 类 I18n
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\PlayerTextureScreen.java:227: 错误: 找不到符号
+          RenderSystem.enableScissor(scissorX, scissorY, scissorW, scissorH);
+                      ^
+    符号:   方法 enableScissor(int,int,int,int)
+    位置: 类 RenderSystem
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\PlayerTextureScreen.java:231: 错误: 找不到符号
+          RenderSystem.disableScissor();
+                      ^
+    符号:   方法 disableScissor()
+    位置: 类 RenderSystem
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\DisclaimerScreen.java:51: 错误: 找不到符号
+          graphics.drawWordWrap(font, Component.translatable("gui.yes_steve_model.disclaimer.text"), x, y, 400, 0xfffff
+fff);
+                  ^
+    符号:   方法 drawWordWrap(Font,MutableComponent,int,int,int,int)
+    位置: 类型为GuiGraphicsExtractor的变量 graphics
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\DownloadScreen.java:30: 错误: 找不到符号
+          graphics.centeredText(font, "Coming Soooooooooooooooooooooooooon™", width / 2, height / 2 - 5, ChatFormatting
+.DARK_RED.getColor());
+                                                                                                                       
+         ^
+    符号:   方法 getColor()
+    位置: 类型为ChatFormatting的变量 DARK_RED
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\ExtraPlayerConfigScreen.java:72: 错误: 找不到符号
+          graphics.pose().pushPose();
+                         ^
+    符号:   方法 pushPose()
+    位置: 类 Matrix3x2fStack
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\ExtraPlayerConfigScreen.java:101: 错误: 找不到符号
+          graphics.pose().popPose();
+                         ^
+    符号:   方法 popPose()
+    位置: 类 Matrix3x2fStack
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\ExtraPlayerConfigScreen.java:163: 错误: 找不到符号
+          if (Character.toLowerCase((char) event.codepoint()) == RESET_KEY && hasAltDown()) {
+                                                                              ^
+    符号:   方法 hasAltDown()
+    位置: 类 ExtraPlayerConfigScreen
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\gui\OpenModelFolderScreen.java:34: 错误: 找不到符号
+          graphics.drawWordWrap(font, Component.translatable("gui.yes_steve_model.open_model_folder.tips"),
+                  ^
+    符号:   方法 drawWordWrap(Font,MutableComponent,int,int,int,int)
+    位置: 类型为GuiGraphicsExtractor的变量 graphics
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\particle\ParticleSpawner.java:83: 错误: 找不到符号
+                  ParticleArgument.readParticle(new StringReader(id), BuiltInRegistries.PARTICLE_TYPE.asLookup()));
+                                                                                                     ^
+    符号:   方法 asLookup()
+    位置: 类型为Registry<ParticleType<?>>的变量 PARTICLE_TYPE
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\renderer\replace\EntityRendererReplace.java:44: 错误
+: 找不到符号
+          Vec3 basePos = minecart.getPos(interpX, interpY, interpZ);
+                                 ^
+    符号:   方法 getPos(double,double,double)
+    位置: 类型为AbstractMinecart的变量 minecart
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\renderer\replace\EntityRendererReplace.java:46: 错误
+: 找不到符号
+              Vec3 posFront = minecart.getPosOffs(interpX, interpY, interpZ, 0.3F);
+                                      ^
+    符号:   方法 getPosOffs(double,double,double,float)
+    位置: 类型为AbstractMinecart的变量 minecart
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\renderer\replace\EntityRendererReplace.java:47: 错误
+: 找不到符号
+              Vec3 posBack = minecart.getPosOffs(interpX, interpY, interpZ, -0.3F);
+                                     ^
+    符号:   方法 getPosOffs(double,double,double,float)
+    位置: 类型为AbstractMinecart的变量 minecart
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:60: 错误: 找
+不到符号
+          var("moon_phase", ctx -> ctx.level().getMoonPhase());
+                                              ^
+    符号:   方法 getMoonPhase()
+    位置: 类 ClientLevel
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:61: 错误: 找
+不到符号
+          var("time_of_day", ctx -> MolangUtils.normalizeTime(ctx.level().getDayTime()));
+                                                                         ^
+    符号:   方法 getDayTime()
+    位置: 类 ClientLevel
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:62: 错误: 找
+不到符号
+          var("time_stamp", ctx -> ctx.level().getDayTime());
+                                              ^
+    符号:   方法 getDayTime()
+    位置: 类 ClientLevel
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:77: 错误: 找
+不到符号
+          entityVar("is_in_water_or_rain", ctx -> ctx.entity().isInWaterRainOrBubble());
+                                                              ^
+    符号:   方法 isInWaterRainOrBubble()
+    位置: 类 Entity
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:91: 错误: 找
+不到符号
+          livingEntityVar("is_eating", ctx -> ctx.entity().getUseItem().getItemUseAnimationation() == ItemUseAnimation.
+EAT);
+                                                                       ^
+    符号:   方法 getItemUseAnimationation()
+    位置: 类 ItemStack
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:148: 错误: 
+找不到符号
+          return player.isCapeLoaded() && !player.isInvisible() && player.isModelPartShown(PlayerModelPart.CAPE) && pla
+yer.getCloakTextureLocation() != null;
+                       ^
+    符号:   方法 isCapeLoaded()
+    位置: 类型为AbstractClientPlayer的变量 player
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\core\molang\builtin\QueryBinding.java:148: 错误: 
+找不到符号
+          return player.isCapeLoaded() && !player.isInvisible() && player.isModelPartShown(PlayerModelPart.CAPE) && pla
+yer.getCloakTextureLocation() != null;
+                                                                                                                       
+   ^
+    符号:   方法 getCloakTextureLocation()
+    位置: 类型为AbstractClientPlayer的变量 player
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\geo\CustomTranslucentRenderType.java:19: 错误: 找不
+到符号
+          this(RenderType.entityTranslucent(textureLocation));
+                         ^
+    符号:   方法 entityTranslucent(Identifier)
+    位置: 类 RenderType
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\geo\CustomTranslucentRenderType.java:23: 错误: 找不
+到符号
+          super("entity_translucent_ysm", inner.format(), inner.mode(), inner.bufferSize(), inner.affectsCrumbling(), f
+alse, inner::setupRenderState, inner::clearRenderState);
+                                                                             ^
+    符号:   方法 bufferSize()
+    位置: 类型为RenderType的变量 inner
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\geo\CustomTranslucentRenderType.java:23: 错误: 找不
+到符号
+          super("entity_translucent_ysm", inner.format(), inner.mode(), inner.bufferSize(), inner.affectsCrumbling(), f
+alse, inner::setupRenderState, inner::clearRenderState);
+                                                               ^
+    符号:   方法 mode()
+    位置: 类型为RenderType的变量 inner
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\client\BufferBuilderMixin.java:42: 错误: 找不到符号
+          return NativeBuffer.borrow(this.buffer.slice(this.nextElementByte, vertexCount * this.format.getVertexSize())
+);
+                                                ^
+    符号:   方法 slice(int,int)
+    位置: 类型为ByteBufferBuilder的变量 buffer
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\model\catalog\ModelCatalogSources.java:21: 错误: 找不到符号
+                  .findResource("assets", YesSteveModel.MOD_ID, "builtin");
+                  ^
+    符号:   方法 findResource(String,String,String)
+    位置: 接口 IModFile
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\model\catalog\ModelCatalogSources.java:27: 错误: 找不到符号
+                  .findResource("assets", YesSteveModel.MOD_ID, "builtin-index.json");
+                  ^
+    符号:   方法 findResource(String,String,String)
+    位置: 接口 IModFile
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\natives\render\FallbackVertexWriter.java:43: 错误: 找不到符号
+              vertexBuffer.vertex(
+                          ^
+    符号:   方法 vertex(float,float,float,float,float,float,float,float,float,int,int,int,int,int)
+    位置: 类型为VertexConsumer的变量 vertexBuffer
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\natives\render\NativeRenderer.java:70: 错误: 找不到符号
+          var proj = RenderSystem.getProjectionMatrix();
+                                 ^
+    符号:   方法 getProjectionMatrix()
+    位置: 类 RenderSystem
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\network\forge\ControlHandler.java:139: 错误: 找不到符号
+                  var entity = sender.serverLevel().getEntity(message.getTarget().getEntityId());
+                                     ^
+    符号:   方法 serverLevel()
+    位置: 类型为ServerPlayer的变量 sender
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\network\forge\ControlHandler.java:271: 错误: 找不到符号
+                      chunks.broadcast(player, packet);
+                            ^
+    符号:   方法 broadcast(ServerPlayer,ClientboundAnimatePacket)
+    位置: 类型为ServerChunkCache的变量 chunks
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\network\forge\HandshakeHandler.java:260: 错误: 找不到符号
+                      player.displayClientMessage(Component.literal(
+                            ^
+    符号:   方法 displayClientMessage(MutableComponent,boolean)
+    位置: 类型为LocalPlayer的变量 player
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\util\CommandUtil.java:24: 错误: 找不到符号
+          return player != null && FMLEnvironment.dist == Dist.CLIENT && player.getUUID().equals(Minecraft.getInstance(
+).getUser().getGameProfile().getId());
+                                                                                                                       
+           ^
+    符号:   方法 getGameProfile()
+    位置: 类 User
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\AbstractArrowEntityMixin.java:27: 警告: Unable to loc
+ate obfuscation mapping for @Shadow field
+      @Shadow
+      ^
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\AbstractArrowEntityMixin.java:30: 警告: Unable to loc
+ate obfuscation mapping for @Shadow field
+      @Shadow
+      ^
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\client\BufferBuilderMixin.java:18: 警告: Unable to lo
+cate obfuscation mapping for @Shadow field
+      @Shadow
+      ^
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\client\BufferBuilderMixin.java:20: 警告: Cannot find 
+target for @Shadow field in com.mojang.blaze3d.vertex.BufferBuilder
+      @Shadow
+      ^
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\client\BufferBuilderMixin.java:20: 警告: Unable to lo
+cate obfuscation mapping for @Shadow field
+      @Shadow
+      ^
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\client\BufferBuilderMixin.java:22: 警告: Unable to lo
+cate obfuscation mapping for @Shadow field
+      @Shadow
+      ^
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\client\BufferBuilderMixin.java:24: 警告: Unable to lo
+cate obfuscation mapping for @Shadow field
+
+      @Shadow
+      ^
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\ConnectionMixin.java:15: 警告: Unable to locate obfus
+cation mapping for @Shadow field
+      @Shadow
+      ^
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.1.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\client\FishingHookAccessor.java:10: 警告: Unable to l
+ocate obfuscation mapping for @Accessor target biting
+      @Accessor("biting")
+      ^
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\client\FishingHookAccessor.java:13: 警告: Unable to l
+ocate obfuscation mapping for @Accessor target hookedIn
+      @Accessor("hookedIn")
+7 actionable tasks: 1 executed, 6 up-to-date
+      ^
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\client\NativeImageAccessor.java:9: 警告: Unable to lo
+cate obfuscation mapping for @Accessor target pixels
+      @Accessor("pixels")
+      ^
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\client\NativeImageAccessor.java:11: 警告: Unable to l
+ocate obfuscation mapping for @Accessor target size
+      @Accessor("size")
+      ^
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\client\ArrowEntityAccessor.java:10: 警告: Unable to l
+ocate obfuscation mapping for @Accessor target getPotionContents
+      @Invoker("getPotionContents")
+      ^
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\client\LivingEntityAccessor.java:9: 警告: Unable to l
+ocate obfuscation mapping for @Accessor target setLivingEntityFlag
+      @Invoker("setLivingEntityFlag")
+      ^
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\client\ThrowableItemProjectileAccessor.java:10: 警告:
+ Unable to locate obfuscation mapping for @Accessor target getDefaultItem
+      @Invoker("getDefaultItem")
+      ^
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\geckolib3\geo\CustomTranslucentRenderType.java:19: 错误: 递归
+构造器调用
+          this(RenderType.entityTranslucent(textureLocation));
+          ^
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\texture\CustomTexture.java:110: 错误: 找不到符号
+          TextureUtil.prepareImage(this.getId(), 0, img.getWidth(), img.getHeight());
+                                       ^
+    符号: 方法 getId()
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\mixin\client\LivingRendererMixin.java:25: 错误: 找不到符号
+          super.render(new EntityRenderState(), pMatrixStack, pBuffer, pPackedLight);
+               ^
+    符号: 方法 render(EntityRenderState,PoseStack,SubmitNodeCollector,int)
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\event\LivingShieldBlockEvent.java:25: 错误: 不兼容的类型: Optiona
+l<Integer>无法转换为int
+              int cooldown = entity.getPersistentData().getInt(COOLDOWN);
+                                                              ^
+  E:\Projects\neo\YesSteveModel\src\main\java\com\elfmcys\ysm\client\renderer\CustomPlayerRenderer.java:19: 错误: CustomP
+layerRenderer不是抽象的, 并且未覆盖LivingEntityRenderer中的抽象方法getTextureLocation(AvatarRenderState)
+  public class CustomPlayerRenderer extends GeoReplacedEntityRenderer<Player, CustomPlayerEntity> {
+         ^
+  注: SpongePowered MIXIN Annotation Processor Version=0.8.7
+  注: Supported obfuscation types: ObfuscationServiceMCP supports [searge,notch]
+  100 个错误
+  15 个警告
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to generate a Build Scan (Powered by Develocity).
+
+BUILD FAILED in 4m 24s

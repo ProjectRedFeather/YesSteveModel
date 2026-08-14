@@ -4,14 +4,13 @@ import com.elfmcys.ysm.geckolib3.core.molang.context.IContext;
 import com.elfmcys.ysm.geckolib3.core.molang.function.entity.LivingEntityFunction;
 import com.elfmcys.ysm.geckolib3.util.MolangUtils;
 import com.elfmcys.ysm.molang.runtime.ExecutionContext;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.tags.ITagManager;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.apache.commons.lang3.StringUtils;
 
 public class ArmorCheck extends LivingEntityFunction {
@@ -48,7 +47,7 @@ public class ArmorCheck extends LivingEntityFunction {
 
         String subInput = input.substring(1);
         if (input.startsWith(ID_PREFIX)) {
-            ResourceLocation registryName = ForgeRegistries.ITEMS.getKey(item.getItem());
+            Identifier registryName = BuiltInRegistries.ITEM.getKey(item.getItem());
             if (registryName == null) {
                 return FALSE;
             }
@@ -57,12 +56,7 @@ public class ArmorCheck extends LivingEntityFunction {
         }
 
         if (input.startsWith(TAG_PREFIX)) {
-            ITagManager<Item> tags = ForgeRegistries.ITEMS.tags();
-            if (tags == null) {
-                return FALSE;
-            }
-            ResourceLocation tag = new ResourceLocation(subInput);
-            TagKey<Item> tagKey = tags.createTagKey(tag);
+            TagKey<Item> tagKey = TagKey.create(BuiltInRegistries.ITEM.key(), Identifier.parse(subInput));
             return item.is(tagKey) ? TRUE : FALSE;
         }
 

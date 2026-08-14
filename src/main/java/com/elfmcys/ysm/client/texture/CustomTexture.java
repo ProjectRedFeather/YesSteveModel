@@ -3,11 +3,15 @@ package com.elfmcys.ysm.client.texture;
 import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.client.model.ModelResourceFailureGate;
 import com.elfmcys.ysm.natives.image.ImageSource;
+import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuSampler;
+import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.server.packs.resources.ResourceManager;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -21,6 +25,7 @@ public class CustomTexture extends AbstractTexture {
     private final Executor workers;
     private final ModelResourceFailureGate failureGate;
     private final TextureLoadState loadState = new TextureLoadState();
+    private boolean initialized;
 
     public CustomTexture(ImageSource source, Executor workers) {
         this(source, workers, ModelResourceFailureGate.none());
@@ -33,8 +38,17 @@ public class CustomTexture extends AbstractTexture {
         this.failureGate = Objects.requireNonNull(failureGate, "failureGate");
     }
 
-    @Override
-    public void load(ResourceManager resourceManager) {
+    public void initialize() {
+        RenderSystem.assertOnRenderThread();
+        if (initialized) {
+            return;
+        }
+        initialized = true;
+        createTexture(1, 1);
+        load();
+    }
+
+    private void load() {
         if (failureGate.failure().isPresent()) {
             return;
         }
@@ -85,7 +99,7 @@ public class CustomTexture extends AbstractTexture {
             return;
         }
         try {
-            RenderSystem.recordRenderCall(() -> upload(generation, pixels));
+            Minecraft.getInstance().execute(() -> upload(generation, pixels));
         } catch (RuntimeException error) {
             pixels.close();
             throw error;
@@ -94,27 +108,88 @@ public class CustomTexture extends AbstractTexture {
 
     private void upload(long generation, NativeImage pixels) {
         try (pixels) {
-            if (isCurrent(generation)) {
+            if (!isCurrent(generation)) {
+                return;
+            }
+            try {
+                releaseTextures();
+                createTexture(pixels.getWidth(), pixels.getHeight());
+                RenderSystem.getDevice().createCommandEncoder().writeToTexture(this.texture, pixels);
+            } catch (RuntimeException error) {
+                if (fail(generation, error)) {
+                    YesSteveModel.LOGGER.debug("Failed to upload model texture from {}", source, error);
+                }
+                // 上传失败后必须恢复一个可渲染的占位纹理，否则 textureView 为 null，
+                // 之后任何引用该纹理的渲染都会直接崩溃（Texture view does not exist）
                 try {
-                    doUpload(pixels);
-                } catch (RuntimeException error) {
-                    if (fail(generation, error)) {
-                        YesSteveModel.LOGGER.debug("Failed to upload model texture from {}", source, error);
-                    }
+                    releaseTextures();
+                    createTexture(1, 1);
+                } catch (RuntimeException ignored) {
                 }
             }
         }
     }
 
-    private void doUpload(NativeImage img) {
-        TextureUtil.prepareImage(this.getId(), 0, img.getWidth(), img.getHeight());
-        img.upload(0, 0, 0, 0, 0,
-                img.getWidth(), img.getHeight(),
-                false, false, false, false);
+    private void createTexture(int width, int height) {
+        RenderSystem.assertOnRenderThread();
+        var device = RenderSystem.getDevice();
+        this.texture = device.createTexture(() -> "YSM model texture", 5,
+                GpuFormat.RGBA8_UNORM, width, height, 1, 1);
+        this.sampler = RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST);
+        this.textureView = device.createTextureView(this.texture);
     }
 
     public Optional<Throwable> failure() {
         return loadState.failure().or(failureGate::failure);
+    }
+
+    /**
+     * 延迟释放（CustomTextureManager 的 removalDelayTicks）到期后纹理会被
+     * AbstractTexture.close() 置 null；若 GUI 的 pip 渲染队列仍引用该纹理，
+     * RenderSetup.prepareTextures 调用 getTextureView() 会抛
+     * "Texture view does not exist" 直接崩溃。这里在 null 时兜底返回一个
+     * 静态 1x1 占位资源，保证任何残留引用都能安全渲染。
+     */
+    private static GpuTexture placeholderTexture;
+    private static GpuTextureView placeholderView;
+    private static GpuSampler placeholderSampler;
+
+    private static GpuTexture placeholderTexture() {
+        if (placeholderTexture == null) {
+            placeholderTexture = RenderSystem.getDevice().createTexture(
+                    () -> "YSM closed-texture placeholder", 5,
+                    GpuFormat.RGBA8_UNORM, 1, 1, 1, 1);
+        }
+        return placeholderTexture;
+    }
+
+    private static GpuTextureView placeholderView() {
+        if (placeholderView == null) {
+            placeholderView = RenderSystem.getDevice().createTextureView(placeholderTexture());
+        }
+        return placeholderView;
+    }
+
+    private static GpuSampler placeholderSampler() {
+        if (placeholderSampler == null) {
+            placeholderSampler = RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST);
+        }
+        return placeholderSampler;
+    }
+
+    @Override
+    public GpuTexture getTexture() {
+        return this.texture != null ? this.texture : placeholderTexture();
+    }
+
+    @Override
+    public GpuTextureView getTextureView() {
+        return this.textureView != null ? this.textureView : placeholderView();
+    }
+
+    @Override
+    public GpuSampler getSampler() {
+        return this.sampler != null ? this.sampler : placeholderSampler();
     }
 
     private boolean isCurrent(long generation) {

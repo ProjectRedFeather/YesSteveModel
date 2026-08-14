@@ -3,7 +3,7 @@ package com.elfmcys.ysm.client.model;
 import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.geckolib3.geo.render.built.GeoLocator;
 import com.elfmcys.ysm.geckolib3.geo.render.built.GeoLocatorType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class PlayerLocator extends GeoLocatorType {
     private static PlayerLocator INSTANCE;
@@ -23,9 +23,8 @@ public class PlayerLocator extends GeoLocatorType {
     public final GeoLocator sheathLocator = register("SheathLocator");
     public final GeoLocator passengerLocator = register("PassengerLocator");
 
-    @SuppressWarnings("removal")
     private PlayerLocator() {
-        super(new ResourceLocation(YesSteveModel.MOD_ID, "player"));
+        super(Identifier.fromNamespaceAndPath(YesSteveModel.MOD_ID, "player"));
     }
 
     public static void init() {

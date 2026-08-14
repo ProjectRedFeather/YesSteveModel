@@ -5,11 +5,8 @@ import com.elfmcys.ysm.client.entity.CustomProjectileEntity;
 import com.elfmcys.ysm.model.domain.ModelHash;
 import it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 
-@OnlyIn(Dist.CLIENT)
 public class ProjectileAnimatableCapability extends CustomProjectileEntity {
     private @Nullable RemoteRoamingStruct roamingStruct;
 

@@ -1,13 +1,14 @@
 package com.elfmcys.ysm.event;
 
 import com.elfmcys.ysm.YesSteveModel;
-import com.elfmcys.ysm.capability.ModelInfoCapabilityProvider;
+import com.elfmcys.ysm.capability.ModelInfoCapability;
+import com.elfmcys.ysm.init.ModAttachments;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.event.entity.living.MobEffectEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
-@Mod.EventBusSubscriber
+@EventBusSubscriber
 @SuppressWarnings("resource")
 public class MobEffectSyncEvent {
     @SubscribeEvent
@@ -17,9 +18,8 @@ public class MobEffectSyncEvent {
         }
         if (event.getEntity() instanceof ServerPlayer player && event.getEffectInstance().getEffect() != null) {
             var effectInstance = event.getEffectInstance();
-            player.getCapability(ModelInfoCapabilityProvider.MODEL_INFO_CAP).ifPresent(cap -> {
-                cap.getPropertiesTracker().addEffect(player, effectInstance.getEffect(), effectInstance.getAmplifier() + 1);
-            });
+            ModelInfoCapability cap = player.getData(ModAttachments.MODEL_INFO.get());
+            cap.getPropertiesTracker().addEffect(player, effectInstance.getEffect(), effectInstance.getAmplifier() + 1);
         }
     }
 
@@ -29,9 +29,8 @@ public class MobEffectSyncEvent {
             return;
         }
         if (event.getEntity() instanceof ServerPlayer player && event.getEffect() != null) {
-            player.getCapability(ModelInfoCapabilityProvider.MODEL_INFO_CAP).ifPresent(cap -> {
-                cap.getPropertiesTracker().removeEffect(player, event.getEffect());
-            });
+            ModelInfoCapability cap = player.getData(ModAttachments.MODEL_INFO.get());
+            cap.getPropertiesTracker().removeEffect(player, event.getEffect());
         }
     }
 
@@ -41,9 +40,8 @@ public class MobEffectSyncEvent {
             return;
         }
         if (event.getEntity() instanceof ServerPlayer player && event.getEffectInstance() != null && event.getEffectInstance().getEffect() != null) {
-            player.getCapability(ModelInfoCapabilityProvider.MODEL_INFO_CAP).ifPresent(cap -> {
-                cap.getPropertiesTracker().removeEffect(player, event.getEffectInstance().getEffect());
-            });
+            ModelInfoCapability cap = player.getData(ModAttachments.MODEL_INFO.get());
+            cap.getPropertiesTracker().removeEffect(player, event.getEffectInstance().getEffect());
         }
     }
 }

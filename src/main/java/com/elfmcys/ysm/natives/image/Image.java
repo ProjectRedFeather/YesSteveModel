@@ -3,7 +3,6 @@ package com.elfmcys.ysm.natives.image;
 import com.elfmcys.ysm.buffer.NativeBuffer;
 import com.elfmcys.ysm.buffer.UniBuffer;
 import com.elfmcys.ysm.natives.buffer.BufferArgument;
-import com.elfmcys.ysm.mixin.client.NativeImageAccessor;
 import com.elfmcys.ysm.util.ScopeGuard;
 import com.mojang.blaze3d.platform.NativeImage;
 import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
@@ -30,10 +29,10 @@ public record Image(Format format, int width, int height, UniBuffer data) implem
     public NativeImage decode() throws UnsupportedEncodingException {
         var args = BufferArgument.packInput(data);
         try (var dstScope = ScopeGuard.create(new NativeImage(NativeImage.Format.RGBA, width, height, false))) {
-            var dstAccessor = (NativeImageAccessor) (Object) dstScope.get();
+            var dst = dstScope.get();
             var result = Native.nDecode(args.obj(), args.flags(),
                     format.id, width, height,
-                    dstAccessor.ysm$pixels(), dstAccessor.ysm$size());
+                    dst.getPointer(), (long) width * height * 4);
             if (result) {
                 return dstScope.release();
             }

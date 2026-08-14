@@ -99,7 +99,7 @@ class ArrayHeapBuffer implements ArrayBuffer {
 
     @Override
     public void close() {
-        if (owning) {
+        if (owning && data.refCnt() > 0) {
             data.release();
         }
     }

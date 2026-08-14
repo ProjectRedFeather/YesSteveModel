@@ -1,28 +1,28 @@
 package com.elfmcys.ysm.config;
 
 import com.google.common.collect.Lists;
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.util.List;
 
 public class ServerConfig {
-    public static ForgeConfigSpec.IntValue THREAD_COUNT;
-    public static ForgeConfigSpec.IntValue BANDWIDTH_LIMIT;
-    public static ForgeConfigSpec.BooleanValue LOW_BANDWIDTH_USAGE;
-    public static ForgeConfigSpec.BooleanValue CAN_SWITCH_MODEL;
-    public static ForgeConfigSpec.ConfigValue<String> DEFAULT_MODEL_PATH;
-    public static ForgeConfigSpec.ConfigValue<String> DEFAULT_MODEL_TEXTURE;
+    public static ModConfigSpec.IntValue THREAD_COUNT;
+    public static ModConfigSpec.IntValue BANDWIDTH_LIMIT;
+    public static ModConfigSpec.BooleanValue LOW_BANDWIDTH_USAGE;
+    public static ModConfigSpec.BooleanValue CAN_SWITCH_MODEL;
+    public static ModConfigSpec.ConfigValue<String> DEFAULT_MODEL_PATH;
+    public static ModConfigSpec.ConfigValue<String> DEFAULT_MODEL_TEXTURE;
 
     // 禁止在玩家客户端 GUI 界面显示的模型相对路径
-    public static ForgeConfigSpec.ConfigValue<List<String>> CLIENT_NOT_DISPLAY_MODEL_PATHS;
+    public static ModConfigSpec.ConfigValue<List<String>> CLIENT_NOT_DISPLAY_MODEL_PATHS;
 
-    public static ForgeConfigSpec init() {
-        ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
+    public static ModConfigSpec init() {
+        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         ServerConfig.init(builder);
         return builder.build();
     }
 
-    private static void init(ForgeConfigSpec.Builder builder) {
+    private static void init(ModConfigSpec.Builder builder) {
         builder.comment("The relative path of the default model when a player first enters the game");
         DEFAULT_MODEL_PATH = builder.define("DefaultModelPath", "default");
 

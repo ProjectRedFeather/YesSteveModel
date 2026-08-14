@@ -1,8 +1,7 @@
 package com.elfmcys.ysm.command.sub;
 
-import com.elfmcys.ysm.capability.AuthModelsCapabilityProvider;
-import com.elfmcys.ysm.capability.ModelInfoCapabilityProvider;
 import com.elfmcys.ysm.event.CommandRegistry;
+import com.elfmcys.ysm.init.ModAttachments;
 import com.elfmcys.ysm.model.source.AccessPolicy;
 import com.elfmcys.ysm.model.server.ServerModelService;
 import com.elfmcys.ysm.util.CommandUtil;
@@ -74,19 +73,18 @@ public final class ModelCommand {
         var selectedTexture = texture;
         Collection<ServerPlayer> targets = EntityArgument.getPlayers(context, TARGETS);
         for (var player : targets) {
-            player.getCapability(ModelInfoCapabilityProvider.MODEL_INFO_CAP).ifPresent(selection ->
-                    player.getCapability(AuthModelsCapabilityProvider.AUTH_MODELS_CAP).ifPresent(auth -> {
-                        if (!ignoreAuth && handle.location().rootKind().accessPolicy()
-                                == AccessPolicy.SESSION_AUTHORIZED
-                                && !auth.containModel(hash)) {
-                            context.getSource().sendFailure(Component.literal(
-                                    player.getScoreboardName() + " is not authorized for " + path));
-                            return;
-                        }
-                        selection.setModelAndTexture(hash, selectedTexture);
-                        selection.setMandatory(true);
-                        selection.stopAnimation(player);
-                    }));
+            var selection = player.getData(ModAttachments.MODEL_INFO.get());
+            var auth = player.getData(ModAttachments.AUTH_MODELS.get());
+            if (!ignoreAuth && handle.location().rootKind().accessPolicy()
+                    == AccessPolicy.SESSION_AUTHORIZED
+                    && !auth.containModel(hash)) {
+                context.getSource().sendFailure(Component.literal(
+                        player.getScoreboardName() + " is not authorized for " + path));
+                continue;
+            }
+            selection.setModelAndTexture(hash, selectedTexture);
+            selection.setMandatory(true);
+            selection.stopAnimation(player);
         }
         return Command.SINGLE_SUCCESS;
     }
@@ -122,8 +120,7 @@ public final class ModelCommand {
     private static int disable(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         var disabled = BoolArgumentType.getBool(context, "value");
         for (var player : EntityArgument.getPlayers(context, TARGETS)) {
-            player.getCapability(ModelInfoCapabilityProvider.MODEL_INFO_CAP)
-                    .ifPresent(capability -> capability.setDisabled(disabled));
+            player.getData(ModAttachments.MODEL_INFO.get()).setDisabled(disabled);
         }
         return Command.SINGLE_SUCCESS;
     }

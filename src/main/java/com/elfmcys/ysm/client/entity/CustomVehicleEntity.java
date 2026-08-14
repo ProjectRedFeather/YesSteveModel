@@ -13,7 +13,7 @@ import com.elfmcys.ysm.geckolib3.core.builder.controller.AnimationControllerData
 import com.elfmcys.ysm.geckolib3.geo.render.built.GeoModel;
 import mixel.manifest.asset.RenderTargetOuterClass;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -33,7 +33,7 @@ public class CustomVehicleEntity extends CustomEntity<Entity> {
         return hash == null ? null : ClientModelService.instance()
                 .findRenderTarget(hash,
                         RenderTargetOuterClass.RenderTargetKind.RENDER_TARGET_KIND_VEHICLE,
-                        entity.getType().builtInRegistryHolder().key().location()).orElse(null);
+                        entity.getType().builtInRegistryHolder().key().identifier()).orElse(null);
     }
 
     @Override
@@ -41,7 +41,7 @@ public class CustomVehicleEntity extends CustomEntity<Entity> {
         return ClientModelService.instance()
                 .findDefaultRenderTarget(
                         RenderTargetOuterClass.RenderTargetKind.RENDER_TARGET_KIND_VEHICLE,
-                        entity.getType().builtInRegistryHolder().key().location()).orElse(null);
+                        entity.getType().builtInRegistryHolder().key().identifier()).orElse(null);
     }
 
     @Override
@@ -95,7 +95,7 @@ public class CustomVehicleEntity extends CustomEntity<Entity> {
 
     @Override
     @NotNull
-    public ResourceLocation getTextureLocation() {
+    public Identifier getTextureLocation() {
         return ((VehicleResourceHolder) getResourceHolder()).textureHolder.id().orElseGet(MissingTextureAtlasSprite::getLocation);
     }
 

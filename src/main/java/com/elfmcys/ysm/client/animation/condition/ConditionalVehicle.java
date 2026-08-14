@@ -2,17 +2,16 @@ package com.elfmcys.ysm.client.animation.condition;
 
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.tags.ITagManager;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class ConditionalVehicle {
     private static final String EMPTY = "";
-    private final ObjectOpenHashSet<ResourceLocation> idTest = new ObjectOpenHashSet<>();
+    private final ObjectOpenHashSet<Identifier> idTest = new ObjectOpenHashSet<>();
     private final ReferenceArrayList<TagKey<EntityType<?>>> tagTest = new ReferenceArrayList<>();
     private final String idPre;
     private final String tagPre;
@@ -28,15 +27,12 @@ public class ConditionalVehicle {
             return;
         }
         String substring = name.substring(preSize);
-        if (name.startsWith(idPre) && ResourceLocation.isValidResourceLocation(substring)) {
-            idTest.add(new ResourceLocation(substring));
+        Identifier identifier = Identifier.tryParse(substring);
+        if (name.startsWith(idPre) && identifier != null) {
+            idTest.add(identifier);
         }
-        if (name.startsWith(tagPre) && ResourceLocation.isValidResourceLocation(substring)) {
-            ITagManager<EntityType<?>> tags = ForgeRegistries.ENTITY_TYPES.tags();
-            if (tags == null) {
-                return;
-            }
-            TagKey<EntityType<?>> tagKey = tags.createTagKey(new ResourceLocation(substring));
+        if (name.startsWith(tagPre) && identifier != null) {
+            TagKey<EntityType<?>> tagKey = TagKey.create(BuiltInRegistries.ENTITY_TYPE.key(), identifier);
             tagTest.add(tagKey);
         }
     }
@@ -57,7 +53,7 @@ public class ConditionalVehicle {
         if (idTest.isEmpty()) {
             return EMPTY;
         }
-        ResourceLocation registryName = ForgeRegistries.ENTITY_TYPES.getKey(vehicle.getType());
+        Identifier registryName = BuiltInRegistries.ENTITY_TYPE.getKey(vehicle.getType());
         if (registryName == null) {
             return EMPTY;
         }
@@ -71,10 +67,6 @@ public class ConditionalVehicle {
         if (tagTest.isEmpty()) {
             return EMPTY;
         }
-        ITagManager<EntityType<?>> tags = ForgeRegistries.ENTITY_TYPES.tags();
-        if (tags == null) {
-            return EMPTY;
-        }
-        return tagTest.stream().filter(tag -> vehicle.getType().is(tag)).findFirst().map(itemTagKey -> tagPre + itemTagKey.location()).orElse(EMPTY);
+        return tagTest.stream().filter(vehicle.getType().builtInRegistryHolder()::is).findFirst().map(itemTagKey -> tagPre + itemTagKey.location()).orElse(EMPTY);
     }
 }

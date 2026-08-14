@@ -46,7 +46,6 @@ public class CustomMolangParser {
             try {
                 EXTRA_BINDING.put("ysm", YSMBinding.INSTANCE.get());
                 EXTRA_BINDING.put("ctrl", CtrlBinding.INSTANCE.get());
-                EXTRA_BINDING.put("tlm", TLMBinding.INSTANCE.get());
                 EXTRA_BINDING.put("args", UserFunctionArgument.INSTANCE);
             } catch (ConcurrentException e) {
                 throw new RuntimeException(e);

@@ -6,19 +6,19 @@ import com.elfmcys.ysm.buffer.annotation.Aligned;
 import com.elfmcys.ysm.buffer.annotation.Borrowed;
 import com.elfmcys.ysm.client.compat.IrisCompat;
 import com.elfmcys.ysm.natives.NativeObject;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import org.joml.Matrix4fc;
 import org.jetbrains.annotations.Nullable;
 
 public class NativeRenderer {
     public static void render(VertexConsumer vertexConsumer, PoseStack.Pose pose,
-                              NativeObject modelState, int vertexCount,
+                              Matrix4fc projection, NativeObject modelState, int vertexCount,
                               int light, int overlay, int color, RenderContextType contextType) {
         var vb = setupVertexConsumer(vertexConsumer, vertexCount);
         var isUnknownType = vb.type == VertexFormatType.FALLBACK;
-        var matBuffer = getMatBuffer(pose);
+        var matBuffer = getMatBuffer(pose, projection);
         var lightAndOverlay = packLightAndOverlay(light, overlay);
         var flags = packFlags(vb.type, contextType);
 
@@ -28,8 +28,12 @@ public class NativeRenderer {
             bufferObj = vb.region.nio();
             bufferFlags = vb.region.size();
         } else {
-            bufferObj = FallbackVertexWriter.getVertexData(vertexCount);
-            bufferFlags = 0;
+            // fallback 走 direct ByteBuffer，让 native 用 GetDirectBuffer 写
+            // native 堆；bufferFlags 必须 > 0 才会走 direct 路径，避免
+            // GetPrimitiveArrayCritical 长持导致 GC 期间堆损坏。
+            var fallback = FallbackVertexWriter.getVertexData(vertexCount);
+            bufferObj = fallback;
+            bufferFlags = fallback.capacity();
         }
 
         var result = nRender(bufferObj, bufferFlags, matBuffer.ptr(), modelState.get(),
@@ -47,14 +51,14 @@ public class NativeRenderer {
     private static VertexBuffer setupVertexConsumer(VertexConsumer vertexConsumer, int vertexCount) {
         if (vertexConsumer instanceof VertexBufferAccessor accessor && accessor.ysm$ok()) {
             var format = accessor.ysm$vertexFormat();
-            if (format == DefaultVertexFormat.NEW_ENTITY) {
+            if (format == DefaultVertexFormat.ENTITY) {
                 return new VertexBuffer(accessor, VertexFormatType.VANILLA, accessor.ysm$reserve(vertexCount));
             } else {
                 var irisType = IrisCompat.determineVertexFormatType(format);
                 if (irisType.isPresent()) {
                     return new VertexBuffer(accessor, irisType.get(), accessor.ysm$reserve(vertexCount));
                 }
-                accessor.ysm$reserve(vertexCount);  // 有必要吗？
+                accessor.ysm$reserve(vertexCount);
             }
         }
         return new VertexBuffer(null, VertexFormatType.FALLBACK, null);
@@ -62,16 +66,25 @@ public class NativeRenderer {
 
     @Borrowed
     @Aligned(64)
-    public static NativeBuffer getMatBuffer(PoseStack.Pose pose) {
+    public static NativeBuffer getMatBuffer(PoseStack.Pose pose, Matrix4fc projection) {
         var buffer = MatBufferHolder.BUFFER;
         var buf = buffer.nio();
+        // BUFFER 是 static 复用的，nio() 返回的 ByteBuffer position 可能残留，
+        // 必须重置到 0 且用绝对 offset 写入；同时强制 little-endian，否则 JOML
+        // 按 big-endian 写 float，native(x64) 按 little-endian 读，model 矩阵
+        // 会被读成垃圾值（E23）。
+        buf.clear();
+        buf.order(java.nio.ByteOrder.LITTLE_ENDIAN);
 
-        var view = RenderSystem.getModelViewMatrix();
-        var proj = RenderSystem.getProjectionMatrix();
+        // 26.2 里 GUI 渲染走 render-state 系统，PoseStack.pose 已经是完整的
+        // model-view 变换，RenderSystem 的全局 model-view 矩阵不再可靠（残留/错误）。
+        // 这里 view 用单位矩阵，避免 model * view * projection 双重乘 view 导致
+        // 顶点被变换到巨大坐标（E23）以及 back-face 全部误剔。
+        var view = new org.joml.Matrix4f();
 
-        pose.pose().get(buf);
+        pose.pose().get(0, buf);
         view.get(64, buf);
-        proj.get(128, buf);
+        projection.get(128, buf);
         pose.normal().get(192, buf);
 
         return buffer;

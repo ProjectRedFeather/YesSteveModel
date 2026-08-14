@@ -3,8 +3,6 @@ package com.elfmcys.ysm.client.animation.predicate;
 import com.elfmcys.ysm.client.animation.EntityTickStates;
 import com.elfmcys.ysm.client.animation.condition.ConditionManager;
 import com.elfmcys.ysm.client.animation.condition.ConditionalSwing;
-import com.elfmcys.ysm.client.compat.ironsspellbooks.IronsSpellBooksCompat;
-import com.elfmcys.ysm.client.compat.slashblade.SlashBladeCompat;
 import com.elfmcys.ysm.client.entity.CustomHumanoidEntity;
 import com.elfmcys.ysm.client.entity.IPreviewEntity;
 import com.elfmcys.ysm.geckolib3.core.PlayState;
@@ -25,29 +23,7 @@ public class SwingPredicate implements IAnimationPredicate<CustomHumanoidEntity<
             return PlayState.STOP;
         }
 
-        // 铁魔法兼容
-        PlayState playState = IronsSpellBooksCompat.playAnimation(event, entity);
-        if (playState != null) {
-            return playState;
-        }
-
         int formatVer = event.getAnimatableEntity().getModelRenderTarget().info().formatVer();
-
-        // 拔刀剑兼容，拔刀剑的使用不受 swing 限制
-        if (!entity.isSleeping() && SlashBladeCompat.isSlashBladeItem(entity.getItemInHand(InteractionHand.MAIN_HAND))) {
-            // 起手阻止后续原挥剑动画
-            if (event.getCodedController().isAnimFinished()) {
-                // 重置动画
-                event.getCodedController().indicateReload();
-            }
-            String animationName = SlashBladeCompat.getAnimationName(event);
-            if (StringUtils.isNoneBlank(animationName)) {
-                if (event.getAnimatableEntity().getAnimation(animationName) != null) {
-                    return playCompatAnimation(event, animationName, LoopType.PLAY_ONCE, formatVer);
-                }
-                return PlayState.CONTINUE;
-            }
-        }
 
         // 其他情况
         if (entity.swinging && !entity.isSleeping()) {

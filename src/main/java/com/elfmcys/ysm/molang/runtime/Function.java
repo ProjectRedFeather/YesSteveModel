@@ -26,7 +26,7 @@ package com.elfmcys.ysm.molang.runtime;
 
 import com.elfmcys.ysm.geckolib3.core.molang.context.IContext;
 import com.elfmcys.ysm.molang.parser.ast.StringExpression;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import com.elfmcys.ysm.molang.parser.ast.Expression;
@@ -103,21 +103,21 @@ public interface Function {
         }
 
         @Nullable
-        public ResourceLocation getAsResourceLocation(@NotNull ExecutionContext<? extends IContext<?>> ctx, final int index) {
+        public Identifier getAsIdentifier(@NotNull ExecutionContext<? extends IContext<?>> ctx, final int index) {
             var value = getValue(ctx, index);
             Object res;
             if (value instanceof StringExpression exp) {
                 if (exp.getCachedValue() != null) {
                     return exp.getCachedValue();
                 }
-                var resourceLocation = ResourceLocation.tryParse(exp.value());
+                var resourceLocation = Identifier.tryParse(exp.value());
                 if (resourceLocation != null) {
                     exp.setCachedValue(resourceLocation);
                     return resourceLocation;
                 }
                 res = exp.value();
             } else if (value instanceof String str) {
-                var resourceLocation = ResourceLocation.tryParse(str);
+                var resourceLocation = Identifier.tryParse(str);
                 if (resourceLocation != null) {
                     return resourceLocation;
                 }

@@ -2,7 +2,6 @@ package com.elfmcys.ysm.client.model;
 
 import com.elfmcys.ysm.client.animation.condition.ConditionManager;
 import com.elfmcys.ysm.client.animation.condition.FPArmConditionManager;
-import com.elfmcys.ysm.client.compat.touhoulittlemaid.client.TlmClientCompat;
 import com.elfmcys.ysm.client.controller.collections.FPArmControllerCollection;
 import com.elfmcys.ysm.client.controller.collections.PlayerControllerCollection;
 import com.elfmcys.ysm.client.entity.CustomFirstPersonArmEntity;
@@ -40,7 +39,7 @@ public class PlayerModelResources implements RenderTargetResources {
         this.defaultVariant = Objects.requireNonNull(variants.get(defaultTextureName), "defaultVariant");
         this.playerControllerFactory = PlayerControllerCollection.build(this, assets);
         this.fpArmControllerFactory = FPArmControllerCollection.build(this, assets);
-        this.maidControllerFactory = TlmClientCompat.buildControllerFactory(this, assets);
+        this.maidControllerFactory = null;
     }
 
     public FifoHashMap<String, PlayerModelVariant> variants() {

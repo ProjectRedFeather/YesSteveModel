@@ -2,8 +2,6 @@ package com.elfmcys.ysm.client.controller.collections;
 
 import com.elfmcys.ysm.client.animation.condition.ConditionArmor;
 import com.elfmcys.ysm.client.animation.predicate.*;
-import com.elfmcys.ysm.client.compat.carryon.CarryOnCompat;
-import com.elfmcys.ysm.client.compat.parcool.ParCoolCompat;
 import com.elfmcys.ysm.client.controller.*;
 import com.elfmcys.ysm.client.entity.CustomPlayerEntity;
 import com.elfmcys.ysm.client.entity.IPreviewEntity;
@@ -31,8 +29,6 @@ public class PlayerControllerCollection {
         parallel("pre_parallel", (name, entity, anim) ->
                 new HybridAnimationController(entity, name, 0, anim != null ? new ParallelPredicate(anim) : EmptyPredicate.INSTANCE));
 
-        ParCoolCompat.animationPredicate().ifPresent(func ->
-                simple("parcool", func));
         simple("vehicle", (name, entity) -> new HybridAnimationController(entity, name, 0.1f, new VehiclePredicate()));
 
         multi("pre_main", (name, entity) -> new HybridAnimationController(entity, name, 0, new EmptyPredicate()));
@@ -44,10 +40,6 @@ public class PlayerControllerCollection {
         simple("hold_mainhand", (name, entity) -> new HybridAnimationController(entity, name, 0.1f, new MainhandPredicate()));
         multi("post_hold", (name, entity) -> new HybridAnimationController(entity, name, 0, new EmptyPredicate()));
 
-        if (GunFirePredicate.available()) {
-            simple("fire", (name, entity) -> new HybridAnimationController(entity, name, 0f, new GunFirePredicate()));
-        }
-
         multi("pre_swing", (name, entity) -> new HybridAnimationController(entity, name, 0, new EmptyPredicate()));
         simple("swing", (name, entity) -> new HybridAnimationController(entity, name, 0, new SwingPredicate()));
         multi("post_swing", (name, entity) -> new HybridAnimationController(entity, name, 0, new EmptyPredicate()));
@@ -57,8 +49,6 @@ public class PlayerControllerCollection {
         multi("post_use", (name, entity) -> new HybridAnimationController(entity, name, 0, new EmptyPredicate()));
 
         simple("passenger", (name, entity) -> new HybridAnimationController(entity, name, 0.1f, new PassengerPredicate()));
-        CarryOnCompat.animationPredicate().ifPresent(func ->
-                simple("carry_on", func));
 
         // 下面不需要自定义动画控制器
         simple("cap", (name, entity) -> new CodedAnimationController(entity, name, 0, new CapPredicate()));

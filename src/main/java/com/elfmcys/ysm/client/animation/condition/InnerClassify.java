@@ -1,7 +1,5 @@
 package com.elfmcys.ysm.client.animation.condition;
 
-import com.elfmcys.ysm.client.compat.slashblade.SlashBladeCompat;
-import com.elfmcys.ysm.client.compat.touhoulittlemaid.client.TlmClientCompat;
 import com.elfmcys.ysm.init.ModItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,20 +19,13 @@ public class InnerClassify {
 
     public static String getClassify(ItemStack itemInHand) {
         Item item = itemInHand.getItem();
-        // 优先判断拔刀剑
-        if (SlashBladeCompat.isSlashBladeItem(itemInHand)) {
-            return "slashblade";
-        }
-        if (item instanceof SwordItem || itemInHand.is(ModItemTags.SWORDS)) {
+        if (itemInHand.is(ModItemTags.SWORDS)) {
             return "sword";
-        }
-        if (TlmClientCompat.isGohei(item)) {
-            return "gohei";
         }
         if (item instanceof AxeItem || itemInHand.is(ModItemTags.AXES)) {
             return "axe";
         }
-        if (item instanceof PickaxeItem || itemInHand.is(ModItemTags.PICKAXES)) {
+        if (itemInHand.is(ModItemTags.PICKAXES)) {
             return "pickaxe";
         }
         if (item instanceof ShovelItem || itemInHand.is(ModItemTags.SHOVELS)) {

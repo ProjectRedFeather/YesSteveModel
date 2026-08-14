@@ -5,14 +5,13 @@ import com.elfmcys.ysm.util.EquipmentUtil;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.Reference2ReferenceOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.tags.ITagManager;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import org.jetbrains.annotations.Nullable;
 import java.util.List;
@@ -26,7 +25,7 @@ public class ConditionArmor {
     private static final Pattern TAG_PRE_REG = Pattern.compile("^(.+?)#(.*?)$");
     private static final String EMPTY = "";
 
-    private final Reference2ReferenceOpenHashMap<EquipmentSlot, ObjectOpenHashSet<ResourceLocation>> idTest = new Reference2ReferenceOpenHashMap<>();
+    private final Reference2ReferenceOpenHashMap<EquipmentSlot, ObjectOpenHashSet<Identifier>> idTest = new Reference2ReferenceOpenHashMap<>();
     private final Reference2ReferenceOpenHashMap<EquipmentSlot, ReferenceArrayList<TagKey<Item>>> tagTest = new Reference2ReferenceOpenHashMap<>();
 
     public void addTest(String name) {
@@ -36,11 +35,11 @@ public class ConditionArmor {
             if (type == null) {
                 return;
             }
-            String id = matcherId.group(2);
-            if (!ResourceLocation.isValidResourceLocation(id)) {
+            Identifier id = Identifier.tryParse(matcherId.group(2));
+            if (id == null) {
                 return;
             }
-            idTest.computeIfAbsent(type, k -> new ObjectOpenHashSet<>()).add(new ResourceLocation(id));
+            idTest.computeIfAbsent(type, k -> new ObjectOpenHashSet<>()).add(id);
         }
 
         Matcher matcherTag = TAG_PRE_REG.matcher(name);
@@ -49,15 +48,11 @@ public class ConditionArmor {
             if (type == null) {
                 return;
             }
-            String id = matcherTag.group(2);
-            if (!ResourceLocation.isValidResourceLocation(id)) {
+            Identifier id = Identifier.tryParse(matcherTag.group(2));
+            if (id == null) {
                 return;
             }
-            ITagManager<Item> tags = ForgeRegistries.ITEMS.tags();
-            if (tags == null) {
-                return;
-            }
-            TagKey<Item> tagKey = tags.createTagKey(new ResourceLocation(id));
+            TagKey<Item> tagKey = TagKey.create(BuiltInRegistries.ITEM.key(), id);
             tagTest.computeIfAbsent(type, t -> new ReferenceArrayList<>()).add(tagKey);
         }
     }
@@ -81,9 +76,9 @@ public class ConditionArmor {
         if (!idTest.containsKey(slot) || idTest.get(slot).isEmpty()) {
             return EMPTY;
         }
-        Set<ResourceLocation> idListTest = idTest.get(slot);
+        Set<Identifier> idListTest = idTest.get(slot);
         ItemStack item = EquipmentUtil.getEquippedItem(livingEntity, slot);
-        ResourceLocation registryName = ForgeRegistries.ITEMS.getKey(item.getItem());
+        Identifier registryName = BuiltInRegistries.ITEM.getKey(item.getItem());
         if (registryName == null) {
             return EMPTY;
         }
@@ -102,10 +97,6 @@ public class ConditionArmor {
         }
         List<TagKey<Item>> tagListTest = tagTest.get(slot);
         ItemStack item = EquipmentUtil.getEquippedItem(livingEntity, slot);
-        ITagManager<Item> tags = ForgeRegistries.ITEMS.tags();
-        if (tags == null) {
-            return EMPTY;
-        }
         return tagListTest.stream().filter(item::is).findFirst().map(itemTagKey -> slot.getName() + "#" + itemTagKey.location()).orElse(EMPTY);
     }
 

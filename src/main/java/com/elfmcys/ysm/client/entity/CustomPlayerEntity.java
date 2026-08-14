@@ -4,11 +4,14 @@ import com.elfmcys.ysm.client.animation.molang.MolangEventWrapper;
 import com.elfmcys.ysm.client.controller.collections.PlayerControllerCollection;
 import com.elfmcys.ysm.client.model.ModelRenderTarget;
 import com.elfmcys.ysm.geckolib3.core.AnimationState;
+import com.elfmcys.ysm.geckolib3.core.event.predicate.AnimationEvent;
 import com.elfmcys.ysm.geckolib3.core.molang.value.IValue;
 import com.elfmcys.ysm.geckolib3.geo.RenderContext;
+import com.elfmcys.ysm.geckolib3.model.AnimatableEntity;
 import com.elfmcys.ysm.molang.runtime.Struct;
 import com.elfmcys.ysm.network.NetworkHandler;
 import com.elfmcys.ysm.network.forge.ClientProtocolGateway;
+import com.elfmcys.ysm.util.RenderUtil;
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -126,6 +129,27 @@ public abstract class CustomPlayerEntity extends CustomHumanoidEntity<Player> im
                     ClientProtocolGateway.stopSelfAnimation();
                 }
             }
+        }
+    }
+
+    @Override
+    protected void codeAnimation(AnimationEvent<? extends AnimatableEntity<Player>> animationEvent, boolean shouldUpdate) {
+        // 模型选择界面左侧大预览：用鼠标位置覆盖头部视线（netHeadYaw/headPitch），
+        // 让预览头部跟随光标。仅本地玩家生效，且只在本帧存在覆盖值时启用。
+        if (localPlayer && RenderUtil.hasPreviewHeadLook()) {
+            var data = animationEvent.getExtraData();
+            var yawBackup = data.netHeadYaw;
+            var pitchBackup = data.headPitch;
+            data.netHeadYaw = RenderUtil.previewHeadYaw();
+            data.headPitch = RenderUtil.previewHeadPitch();
+            try {
+                super.codeAnimation(animationEvent, shouldUpdate);
+            } finally {
+                data.netHeadYaw = yawBackup;
+                data.headPitch = pitchBackup;
+            }
+        } else {
+            super.codeAnimation(animationEvent, shouldUpdate);
         }
     }
 

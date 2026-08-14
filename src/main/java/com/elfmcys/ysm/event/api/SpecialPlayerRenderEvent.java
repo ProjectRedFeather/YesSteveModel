@@ -1,19 +1,18 @@
 package com.elfmcys.ysm.event.api;
 
 import com.elfmcys.ysm.client.entity.CustomPlayerEntity;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.eventbus.api.Cancelable;
-import net.minecraftforge.eventbus.api.Event;
+import net.neoforged.bus.api.Event;
+import net.neoforged.bus.api.ICancellableEvent;
 import org.jetbrains.annotations.Nullable;
 
-@Cancelable
-public class SpecialPlayerRenderEvent extends Event {
+public class SpecialPlayerRenderEvent extends Event implements ICancellableEvent {
     private final Player player;
     private final CustomPlayerEntity customPlayer;
     private final String modelId;
     @Nullable
-    private ResourceLocation textureLocationOverride;
+    private Identifier textureLocationOverride;
 
     // 没这个方法 forge 会报错
     public SpecialPlayerRenderEvent() {
@@ -41,11 +40,11 @@ public class SpecialPlayerRenderEvent extends Event {
     }
 
     @Nullable
-    public ResourceLocation getTextureLocationOverride() {
+    public Identifier getTextureLocationOverride() {
         return textureLocationOverride;
     }
 
-    public void setTextureLocationOverride(@Nullable ResourceLocation textureLocationOverride) {
+    public void setTextureLocationOverride(@Nullable Identifier textureLocationOverride) {
         this.textureLocationOverride = textureLocationOverride;
     }
 }

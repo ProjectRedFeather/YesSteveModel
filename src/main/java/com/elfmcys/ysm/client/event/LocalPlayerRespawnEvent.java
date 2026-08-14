@@ -1,15 +1,15 @@
 package com.elfmcys.ysm.client.event;
 
 import com.elfmcys.ysm.YesSteveModel;
-import com.elfmcys.ysm.capability.PlayerAnimatableCapabilityProvider;
+import com.elfmcys.ysm.capability.ClientAnimatableCache;
 import com.elfmcys.ysm.network.NetworkHandler;
 import com.elfmcys.ysm.network.forge.ClientProtocolGateway;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
-@Mod.EventBusSubscriber(value = Dist.CLIENT)
+@EventBusSubscriber(value = Dist.CLIENT)
 public class LocalPlayerRespawnEvent {
     @SubscribeEvent
     public static void onFire(ClientPlayerNetworkEvent.Clone event) {
@@ -21,11 +21,9 @@ public class LocalPlayerRespawnEvent {
             return;
         }
 
-        event.getOldPlayer().reviveCaps();
-        event.getOldPlayer().getCapability(PlayerAnimatableCapabilityProvider.CAP).ifPresent(oldCap ->
-                event.getNewPlayer().getCapability(PlayerAnimatableCapabilityProvider.CAP).ifPresent(newCap ->
-                        newCap.moveFrom(oldCap)));
-        event.getOldPlayer().invalidateCaps();
+        var oldCap = ClientAnimatableCache.getOrCreate(event.getOldPlayer());
+        var newCap = ClientAnimatableCache.getOrCreate(event.getNewPlayer());
+        newCap.moveFrom(oldCap);
         ClientProtocolGateway.localPlayerCloned();
     }
 }

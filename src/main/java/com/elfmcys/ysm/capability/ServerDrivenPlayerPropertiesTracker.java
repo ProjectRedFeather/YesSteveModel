@@ -8,6 +8,7 @@ import com.elfmcys.ysm.util.TokenBucket;
 import it.unimi.dsi.fastutil.objects.Object2FloatMap;
 import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
@@ -18,7 +19,7 @@ public final class ServerDrivenPlayerPropertiesTracker {
     private TokenBucket rateLimiter;
     private boolean lowBandwidth;
     private PlayerStateV0.GameplayState pendingGameplay = PlayerStateV0.GameplayState.newInstance();
-    private final Object2IntOpenHashMap<MobEffect> pendingEffects = new Object2IntOpenHashMap<>();
+    private final Object2IntOpenHashMap<Holder<MobEffect>> pendingEffects = new Object2IntOpenHashMap<>();
     private PlayerStateV0.AnimationState pendingAnimation;
     private int pendingRoamingKey;
     private final Object2FloatOpenHashMap<String> pendingRoaming = new Object2FloatOpenHashMap<>();
@@ -92,12 +93,12 @@ public final class ServerDrivenPlayerPropertiesTracker {
         }
     }
 
-    public void addEffect(ServerPlayer player, MobEffect effect, int level) {
+    public void addEffect(ServerPlayer player, Holder<MobEffect> effect, int level) {
         pendingEffects.put(effect, level);
         broadcastPending(player);
     }
 
-    public void removeEffect(ServerPlayer player, MobEffect effect) {
+    public void removeEffect(ServerPlayer player, Holder<MobEffect> effect) {
         pendingEffects.put(effect, 0);
         broadcastPending(player);
     }
@@ -153,7 +154,7 @@ public final class ServerDrivenPlayerPropertiesTracker {
 
         var effects = PlayerStateV0.EffectStateSet.newInstance();
         for (var instance : player.getActiveEffects()) {
-            var key = BuiltInRegistries.MOB_EFFECT.getKey(instance.getEffect());
+            var key = instance.getEffect().unwrapKey().map(resourceKey -> resourceKey.identifier()).orElse(null);
             if (key != null) {
                 effects.addEffects(PlayerStateV0.EffectState.newInstance()
                         .setEffectId(key.toString())
@@ -177,7 +178,7 @@ public final class ServerDrivenPlayerPropertiesTracker {
         if (!pendingEffects.isEmpty()) {
             var effects = PlayerStateV0.EffectStateSet.newInstance();
             pendingEffects.object2IntEntrySet().fastForEach(entry -> {
-                var key = BuiltInRegistries.MOB_EFFECT.getKey(entry.getKey());
+                var key = BuiltInRegistries.MOB_EFFECT.getKey(entry.getKey().value());
                 if (key != null) {
                     effects.addEffects(PlayerStateV0.EffectState.newInstance()
                             .setEffectId(key.toString())

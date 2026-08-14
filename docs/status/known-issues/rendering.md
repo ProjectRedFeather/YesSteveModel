@@ -8,7 +8,10 @@
 - 透明排序只覆盖单次模型 draw；跨实体、跨模型和跨 draw 的次序仍由上层决定。Iris shadow 不执行透明排序。
 - PBR 效果依赖 Iris 版本、shader pack 和 companion texture 接入，不能仅凭 baked tangent 存在保证一致。
 - `VertexConsumer` fallback 当前错误解释 packed normal 的分量顺序与 SNORM 缩放，光照方向不能视为与 Vanilla / Iris direct 输出等价。
-- 当前实际接通的骨骼附着点 layer 只有右手持物；副手、头部、鞘翅、肩部和背包等仍未进入完整主链，第一人称手臂与背景入口也未迁移完成。
+- 当前实际接通的骨骼附着点 layer 只有右手持物；副手、头部、鞘翅、肩部和背包等仍未进入完整主链，第一人称背景入口也未迁移完成（第一人称手臂已由 `RenderArmEvent` 接管）。
+- 模型选择 GUI 卡片预览头部抽搐已修复：根因是 `LivingEntity` 构造器用随机弧度初始化 `yRot`/`yHeadRot`，预览 FakePlayer 从不 tick 导致残留值让 `netHeadYaw` 随 partialTick 摆动；`CustomGuiPlayerEntity.FakePlayer` 构造后清零旋转字段。
+- 模型切换 / 轮盘动画失效已修复：本地整合服务器下首次 `ServerHello`（`PlayerLoggedInEvent`）可能早于客户端 `beginConnection`（`LoggingIn` 事件）被 `acceptGameServer` 拒绝，且原重发条件用 payload 通道判定（恒真）导致死锁；现以 `peerProfile`（收到 `ClientHello`）作为握手完成标志，握手完成前每 5 tick 快速重发。
+- 延迟释放纹理（`CustomTextureManager` removalDelayTicks 到期 `close()` 置 null）后，GUI pip 渲染残留引用会导致 `Texture view does not exist` 崩溃；`CustomTexture` 现已 override `getTexture`/`getTextureView`/`getSampler`，null 时返回静态 1x1 占位资源。
 
 ## 正确性与失败处理
 

@@ -1,7 +1,7 @@
 package com.elfmcys.ysm.client.gui;
 
 import com.elfmcys.ysm.YesSteveModel;
-import com.elfmcys.ysm.capability.PlayerAnimatableCapabilityProvider;
+import com.elfmcys.ysm.capability.ClientAnimatableCache;
 import com.elfmcys.ysm.client.animation.molang.CustomMolangParser;
 import com.elfmcys.ysm.client.event.PlayerMoveEvent;
 import com.elfmcys.ysm.client.gui.button.*;
@@ -25,18 +25,18 @@ import com.elfmcys.ysm.network.forge.ClientProtocolGateway;
 import com.elfmcys.ysm.util.FifoHashMap;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.neoforged.neoforge.client.extensions.IKeyMappingExtension;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.sounds.SoundEvents;
@@ -51,7 +51,6 @@ import org.apache.commons.lang3.tuple.MutablePair;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -377,9 +376,9 @@ public class AnimationRouletteScreen extends Screen {
         }) {
             // 给单选框加上背景
             @Override
-            public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+            public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
                 graphics.fill(this.getX(), this.getY(), this.getX() + this.getWidth(), this.getY() + getHeight(), 0xef_434242);
-                super.renderWidget(graphics, mouseX, mouseY, partialTicks);
+                super.extractContents(graphics, mouseX, mouseY, partialTicks);
             }
         };
         checkbox.setStateTriggered(number > 0);
@@ -403,18 +402,18 @@ public class AnimationRouletteScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         String patText = StringUtils.joinWith(" > ", CACHE.stream().map(Pair::getLeft).toArray());
-        graphics.drawCenteredString(font, Component.translatable("gui.yes_steve_model.roulette.path", patText), this.x + 195, this.y - 100, 0xFFFFFF);
+        graphics.centeredText(font, Component.translatable("gui.yes_steve_model.roulette.path", patText), this.x + 195, this.y - 100, 0xFFFFFFFF);
 
-        this.drawRouletteBg(graphics.pose(), mouseX, mouseY);
+        this.drawRouletteBg(graphics, mouseX, mouseY);
         this.drawRouletteText(graphics);
         this.drawPageText(graphics);
 
         // 普通按钮正常渲染
         for (Renderable renderable : this.renderables) {
             if (!(renderable instanceof IConfigFormsButton)) {
-                renderable.render(graphics, mouseX, mouseY, partialTick);
+                renderable.extractRenderState(graphics, mouseX, mouseY, partialTick);
             }
         }
 
@@ -426,27 +425,27 @@ public class AnimationRouletteScreen extends Screen {
             // 轮盘按钮考虑偏移然后渲染
             mouseY += this.configScrollY;
         }
-        graphics.pose().pushPose();
-        graphics.pose().translate(0, -this.configScrollY, 0);
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(0, -this.configScrollY);
         for (Renderable renderable : this.renderables) {
             if (renderable instanceof IConfigFormsButton) {
-                renderable.render(graphics, mouseX, mouseY, partialTick);
+                renderable.extractRenderState(graphics, mouseX, mouseY, partialTick);
             }
         }
-        graphics.pose().popPose();
+        graphics.pose().popMatrix();
         graphics.disableScissor();
 
         this.drawTooltips(graphics, mouseX, mouseY);
     }
 
-    private void drawTooltips(GuiGraphics graphics, int mouseX, int mouseY) {
+    private void drawTooltips(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (-1 < selectId && selectId < extraAnimationMap.size()) {
             String key = extraAnimationMap.getKeyAt(selectId);
             String descKey = "properties.extra_animation.%s.desc".formatted(key);
             String desc = LanguageManager.getI18n(this.model, descKey, StringUtils.EMPTY);
             if (StringUtils.isNotBlank(desc)) {
                 List<FormattedCharSequence> split = font.split(Component.literal(desc), 240);
-                graphics.renderTooltip(font, split, mouseX, mouseY);
+                graphics.setTooltipForNextFrame(font, split, mouseX, mouseY);
             }
         }
     }
@@ -460,14 +459,15 @@ public class AnimationRouletteScreen extends Screen {
         }
     }
 
-    private void drawPageText(GuiGraphics graphics) {
-        graphics.fill(this.x + 157, this.y - 87, this.x + 238, this.y - 72, 0, 0xCF000000);
+    private void drawPageText(GuiGraphicsExtractor graphics) {
+        graphics.fill(this.x + 157, this.y - 87, this.x + 238, this.y - 72, 0xCF000000);
         String pageText = String.format("%d/%d", current.getRight() + 1, (this.extraAnimationMap.size() - 1) / MAX_ROULETTE_COUNT + 1);
-        graphics.drawCenteredString(font, pageText, this.x + 197, this.y - 83, ChatFormatting.AQUA.getColor());
+        graphics.centeredText(font, pageText, this.x + 197, this.y - 83, 0xFF55FFFF);
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scroll) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        double scroll = scrollY;
         if (scroll < 0) {
             // 如果在屏幕的左半边是滚动轮盘，右半边是滚动配置
             if (mouseX < this.x + 110) {
@@ -509,7 +509,10 @@ public class AnimationRouletteScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         if (-1 < selectId && selectId < extraAnimationMap.size()) {
             // 点击普通界面
             this.getMinecraft().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
@@ -543,7 +546,7 @@ public class AnimationRouletteScreen extends Screen {
             if (listener instanceof IConfigFormsButton) {
                 mouseYOffset = mouseY + this.configScrollY;
             }
-            if (listener.mouseClicked(mouseX, mouseYOffset, button)) {
+            if (listener.mouseClicked(new MouseButtonEvent(mouseX, mouseYOffset, event.buttonInfo()), doubleClick)) {
                 this.setFocused(listener);
                 if (button == 0) {
                     this.setDragging(true);
@@ -556,13 +559,13 @@ public class AnimationRouletteScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (AnimationRouletteKey.ANIMATION_ROULETTE_KEY.matches(keyCode, scanCode)
-            && AnimationRouletteKey.ANIMATION_ROULETTE_KEY.getKeyModifier().isActive(null)) {
+    public boolean keyPressed(KeyEvent event) {
+        if (AnimationRouletteKey.ANIMATION_ROULETTE_KEY.matches(event)
+            && ((IKeyMappingExtension) AnimationRouletteKey.ANIMATION_ROULETTE_KEY).isConflictContextAndModifierActive()) {
             this.onClose();
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 
     private void clickConfig(String buttonName) {
@@ -587,13 +590,13 @@ public class AnimationRouletteScreen extends Screen {
                 ClientProtocolGateway.playMaidAnimation(entity.getId(), selectId, classifyId);
             }
         } else if (player != null) {
-            player.getCapability(PlayerAnimatableCapabilityProvider.CAP).ifPresent(cap -> cap.playExtraAnimation(selectKey));
+            ClientAnimatableCache.getOrCreate(player).playExtraAnimation(selectKey);
         }
         if (player != null && ClientConfig.PRINT_ANIMATION_ROULETTE_MSG.get()) {
             MutableComponent component = Component.translatable("message.yes_steve_model.model.animation_roulette.play", selectKey);
             player.sendSystemMessage(component);
         }
-        this.getMinecraft().setScreen(null);
+        this.getMinecraft().gui.setScreen(null);
     }
 
     private void clickClassify(String selectKey) {
@@ -610,7 +613,7 @@ public class AnimationRouletteScreen extends Screen {
         if (map != null) {
             CACHE.addLast(MutablePair.of(key, 0));
             AnimationRouletteScreen screen = new AnimationRouletteScreen(this.buttonMap, this.classifyMap, this.model, this.animatableEntity);
-            this.getMinecraft().setScreen(screen);
+            this.getMinecraft().gui.setScreen(screen);
         }
     }
 
@@ -618,9 +621,9 @@ public class AnimationRouletteScreen extends Screen {
         if (CACHE.size() > 1) {
             CACHE.removeLast();
             AnimationRouletteScreen screen = new AnimationRouletteScreen(this.buttonMap, this.classifyMap, this.model, this.animatableEntity);
-            this.getMinecraft().setScreen(screen);
+            this.getMinecraft().gui.setScreen(screen);
         } else {
-            this.getMinecraft().setScreen(null);
+            this.getMinecraft().gui.setScreen(null);
         }
     }
 
@@ -635,7 +638,7 @@ public class AnimationRouletteScreen extends Screen {
         return false;
     }
 
-    private void drawRouletteText(GuiGraphics graphics) {
+    private void drawRouletteText(GuiGraphicsExtractor graphics) {
         float startDeg = Mth.PI / MAX_ROULETTE_COUNT;
         int remainSize = extraAnimationMap.size() - current.getRight() * MAX_ROULETTE_COUNT;
         int radius = 65;
@@ -659,7 +662,7 @@ public class AnimationRouletteScreen extends Screen {
                     int configR = 35;
                     int configIconX = (int) (x + configR * Mth.cos(startDeg));
                     int configIconY = (int) (y + configR * Mth.sin(startDeg) - font.lineHeight / 2f);
-                    graphics.drawCenteredString(font, Component.literal("⚙").withStyle(ChatFormatting.BOLD, ChatFormatting.GOLD), configIconX, configIconY, 0xFFFFFF);
+                    graphics.centeredText(font, Component.literal("⚙").withStyle(ChatFormatting.BOLD, ChatFormatting.GOLD), configIconX, configIconY, 0xFFFFFFFF);
                 }
             }
 
@@ -671,7 +674,7 @@ public class AnimationRouletteScreen extends Screen {
             } else {
                 String key = LanguageManager.getI18n(this.model, "properties.extra_animation.%s".formatted(extraAnimationMap.getKeyAt(index)), String.valueOf(index));
                 MutableComponent name = Component.literal(key);
-                graphics.drawCenteredString(font, name, xPos, yPos - 8, 0xF3EFE0);
+                graphics.centeredText(font, name, xPos, yPos - 8, 0xFFF3EFE0);
             }
             // 只有第 0 页显示按键绑定
             // 如果当前是分类菜单，也不显示按键绑定
@@ -682,7 +685,7 @@ public class AnimationRouletteScreen extends Screen {
         }
     }
 
-    private void drawKeyMappingName(GuiGraphics graphics, int index, int xPos, int yPos) {
+    private void drawKeyMappingName(GuiGraphicsExtractor graphics, int index, int xPos, int yPos) {
         MutableComponent keyText = Component.literal("[ ").withStyle(ChatFormatting.YELLOW);
         KeyMapping keyMapping = ExtraAnimationKey.EXTRA_ANIMATION_KEYS.get(index);
         if (keyMapping.getKey() == InputConstants.UNKNOWN) {
@@ -691,10 +694,10 @@ public class AnimationRouletteScreen extends Screen {
             keyText.append(keyMapping.getTranslatedKeyMessage());
         }
         keyText.append(" ]");
-        graphics.drawCenteredString(font, keyText, xPos, yPos + 4, 0xF3EFE0);
+        graphics.centeredText(font, keyText, xPos, yPos + 4, 0xFFF3EFE0);
     }
 
-    private void drawAnimationName(GuiGraphics graphics, MutableComponent name, int xPos, int yPos, boolean isClassify) {
+    private void drawAnimationName(GuiGraphicsExtractor graphics, MutableComponent name, int xPos, int yPos, boolean isClassify) {
         int maxLength = 50;
         int lineHeight = font.lineHeight;
 
@@ -710,24 +713,16 @@ public class AnimationRouletteScreen extends Screen {
             yoffset = yoffset + lineHeight;
         }
         for (FormattedCharSequence sequence : split) {
-            graphics.drawCenteredString(font, sequence, xPos, yoffset, 0xF3EFE0);
+            graphics.centeredText(font, sequence, xPos, yoffset, 0xFFF3EFE0);
             yoffset = yoffset + lineHeight;
         }
     }
 
-    private void drawRouletteBg(PoseStack pPoseStack, int mouseX, int mouseY) {
+    private void drawRouletteBg(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         // extraAnimationMap 可能为空
         if (this.extraAnimationMap.isEmpty()) {
             return;
         }
-
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferbuilder = tesselator.getBuilder();
-        bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        Matrix4f pMatrix = pPoseStack.last().pose();
 
         int count = 8;
         float theta = (float) Mth.atan2(mouseY - y, mouseX - x);
@@ -745,16 +740,16 @@ public class AnimationRouletteScreen extends Screen {
             int index = i + current.getRight() * 8;
             boolean hasConfig = extraAnimationMap.getValueAt(index).startsWith(SPEC_PREFIX);
 
-            isSelected = onDrawFan(startDeg, theta, endDeg, distance, isSelected, hasConfig, i, bufferbuilder, pMatrix);
+            isSelected = onDrawFan(graphics, startDeg, theta, endDeg, distance, isSelected, hasConfig, i);
 
             boolean isConfigHover = startDeg < theta && theta < endDeg && 20 < distance && distance < 50;
             if (hasConfig) {
                 if (isConfigHover) {
-                    drawFan(bufferbuilder, pMatrix, 15, 50, startDeg, endDeg, 0xf000ceff);
+                    drawFan(graphics, 15, 50, startDeg, endDeg, 0xf000ceff);
                     isConfigSelected = true;
                     this.hoverConfigId = index;
                 } else {
-                    drawFan(bufferbuilder, pMatrix, 25, 50, startDeg, endDeg, 0x7000ceff);
+                    drawFan(graphics, 25, 50, startDeg, endDeg, 0x7000ceff);
                 }
             }
         }
@@ -764,12 +759,9 @@ public class AnimationRouletteScreen extends Screen {
         if (!isConfigSelected) {
             this.hoverConfigId = -1;
         }
-
-        tesselator.end();
-        RenderSystem.disableBlend();
     }
 
-    private boolean onDrawFan(float startDeg, float theta, float endDeg, float distance, boolean isSelected, boolean hasConfig, int i, BufferBuilder bufferbuilder, Matrix4f pMatrix) {
+    private boolean onDrawFan(GuiGraphicsExtractor graphics, float startDeg, float theta, float endDeg, float distance, boolean isSelected, boolean hasConfig, int i) {
         boolean hovered = startDeg < theta && theta < endDeg && 50 < distance && distance < 100;
         if (hovered) {
             isSelected = true;
@@ -777,26 +769,76 @@ public class AnimationRouletteScreen extends Screen {
         }
         if (hovered && i < extraAnimationMap.size()) {
             if (hasConfig) {
-                drawFan(bufferbuilder, pMatrix, 50, 115, startDeg, endDeg, 0xf0FFB100);
-                drawFan(bufferbuilder, pMatrix, 25, 50, startDeg, endDeg, 0x90000000);
+                drawFan(graphics, 50, 115, startDeg, endDeg, 0xf0FFB100);
+                drawFan(graphics, 25, 50, startDeg, endDeg, 0x90000000);
             } else {
-                drawFan(bufferbuilder, pMatrix, 25, 115, startDeg, endDeg, 0xf0FFB100);
+                drawFan(graphics, 25, 115, startDeg, endDeg, 0xf0FFB100);
             }
         } else {
-            drawFan(bufferbuilder, pMatrix, 25, 105, startDeg, endDeg, 0x90000000);
+            drawFan(graphics, 25, 105, startDeg, endDeg, 0x90000000);
         }
 
         return isSelected;
     }
 
-    private void drawFan(BufferBuilder builder, Matrix4f matrix4f, float rIn, float rOut, float startDeg, float endDeg, int color) {
-        float alpha = (color >> 24 & 255) / 255.0F;
-        float red = (color >> 16 & 255) / 255.0F;
-        float green = (color >> 8 & 255) / 255.0F;
-        float blue = (color & 255) / 255.0F;
-        builder.vertex(matrix4f, x + rOut * Mth.cos(startDeg), y + rOut * Mth.sin(startDeg), 0).color(red, green, blue, alpha).endVertex();
-        builder.vertex(matrix4f, x + rIn * Mth.cos(startDeg), y + rIn * Mth.sin(startDeg), 0).color(red, green, blue, alpha).endVertex();
-        builder.vertex(matrix4f, x + rIn * Mth.cos(endDeg), y + rIn * Mth.sin(endDeg), 0).color(red, green, blue, alpha).endVertex();
-        builder.vertex(matrix4f, x + rOut * Mth.cos(endDeg), y + rOut * Mth.sin(endDeg), 0).color(red, green, blue, alpha).endVertex();
+    private void drawFan(GuiGraphicsExtractor graphics, float rIn, float rOut, float startDeg, float endDeg, int color) {
+        // 原版用 BufferBuilder 画梯形扇片；这里对每一行扫描，计算扇区
+        // （内外弧 + 两条半径边）覆盖的 x 区间，画一条水平填充条。
+        // 这样得到的是真正的扇形，没有任何旋转矩形的痕迹。
+        float cosS = Mth.cos(startDeg), sinS = Mth.sin(startDeg);
+        float cosE = Mth.cos(endDeg), sinE = Mth.sin(endDeg);
+        int yMin = (int) Math.floor(y - rOut);
+        int yMax = (int) Math.ceil(y + rOut);
+        for (int yy = yMin; yy <= yMax; yy++) {
+            float dy = yy - y;
+            float left = Float.MAX_VALUE;
+            float right = -Float.MAX_VALUE;
+            // 两条半径边与水平线的交点（射线参数 t 落在 [rIn, rOut] 内）
+            if (Math.abs(sinS) > 1e-4f) {
+                float t = dy / sinS;
+                if (t >= rIn && t <= rOut) {
+                    float px = x + t * cosS;
+                    if (px < left) left = px;
+                    if (px > right) right = px;
+                }
+            }
+            if (Math.abs(sinE) > 1e-4f) {
+                float t = dy / sinE;
+                if (t >= rIn && t <= rOut) {
+                    float px = x + t * cosE;
+                    if (px < left) left = px;
+                    if (px > right) right = px;
+                }
+            }
+            // 内外弧与水平线的交点（该点角度须落在扇区范围内）
+            for (float r : new float[]{rIn, rOut}) {
+                float absDy = Math.abs(dy);
+                if (absDy <= r) {
+                    float dx = (float) Math.sqrt(r * r - absDy * absDy);
+                    for (float sign : new float[]{-1f, 1f}) {
+                        float px = x + sign * dx;
+                        if (angleInSector((float) Math.atan2(dy, px - x), startDeg, endDeg)) {
+                            if (px < left) left = px;
+                            if (px > right) right = px;
+                        }
+                    }
+                }
+            }
+            if (left <= right) {
+                graphics.fill(Math.round(left), yy, Math.round(right), yy + 1, color);
+            }
+        }
+    }
+
+    private static boolean angleInSector(float angle, float startDeg, float endDeg) {
+        float tau = (float) (Math.PI * 2);
+        float a = angle - (float) Math.floor(angle / tau) * tau;
+        float s = startDeg - (float) Math.floor(startDeg / tau) * tau;
+        float e = endDeg - (float) Math.floor(endDeg / tau) * tau;
+        float eps = 1e-3f;
+        if (s <= e) {
+            return a >= s - eps && a <= e + eps;
+        }
+        return a >= s - eps || a <= e + eps;
     }
 }
