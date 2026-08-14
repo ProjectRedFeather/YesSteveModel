@@ -3,14 +3,20 @@ package com.elfmcys.ysm.client.gui.overlay;
 import com.elfmcys.ysm.client.gui.ExtraPlayerConfigScreen;
 import com.elfmcys.ysm.config.ExtraPlayerScreenConfig;
 import com.elfmcys.ysm.util.RenderUtil;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.neoforged.neoforge.client.gui.GuiLayer;
 
-public class ExtraPlayerScreen implements GuiLayer {
-    @Override
+public class ExtraPlayerScreen {
+    public void register() {
+        HudElementRegistry.addFirst(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(
+                        com.elfmcys.ysm.YesSteveModel.MOD_ID, "extra_player"),
+                this::render);
+    }
+
     public void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         if (ExtraPlayerScreenConfig.DISABLE_PLAYER_RENDER.get()) {
             return;

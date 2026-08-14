@@ -10,47 +10,48 @@ import com.elfmcys.ysm.geckolib3.geo.render.built.GeoModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.HumanoidArm;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.RenderArmEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 
-@EventBusSubscriber(value = Dist.CLIENT)
+/**
+ * 第一人称手臂接管。Fabric 无 RenderArmEvent，由
+ * {@link com.elfmcys.ysm.mixin.client.AvatarRendererMixin} 调用。
+ */
 public class ReplacePlayerHandRenderEvent {
-    @SubscribeEvent
-    public static void onRenderHand(RenderArmEvent event) {
+    private ReplacePlayerHandRenderEvent() {
+    }
+
+    /** @return true 表示已渲染自定义手臂，调用方应取消原版手臂渲染 */
+    public static boolean renderCustomArm(Avatar avatar, HumanoidArm arm, PoseStack poseStack,
+                                          SubmitNodeCollector bufferSource, int lightCoords,
+                                          float partialTick) {
         if (!YesSteveModel.isAvailable()) {
-            return;
+            return false;
         }
         if (ClientConfig.DISABLE_SELF_MODEL.get()) {
-            return;
+            return false;
         }
         if (ClientConfig.DISABLE_SELF_HANDS.get()) {
-            return;
+            return false;
         }
-        if (!(event.getAvatar() instanceof LocalPlayer player)) {
-            return;
+        if (!(avatar instanceof LocalPlayer player)) {
+            return false;
         }
 
         PlayerAnimatableCapability cap = ClientAnimatableCache.getOrCreate(player);
         if (!cap.isInitializedAndEnabled()) {
-            return;
+            return false;
         }
-        HumanoidArm arm = event.getArm();
         ModelRenderTarget model = cap.getModelRenderTarget();
         var variant = cap.getModelVariant();
         if (model == null || variant == null || !hasArmBone(arm, variant.armModel())) {
-            return;
+            return false;
         }
 
-        PoseStack poseStack = event.getPoseStack();
-        float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         CustomFirstPersonArmRenderer armRenderer = RegisterEntityRenderersEvent.getFirstPersonArmRenderer();
-        if (armRenderer.render(player, cap, arm, poseStack, event.getSubmitNodeCollector(),
-                event.getLightCoords(), partialTick)) {
-            event.setCanceled(true);
-        }
+        return armRenderer.render(player, cap, arm, poseStack, bufferSource,
+                lightCoords, partialTick);
     }
 
     /**

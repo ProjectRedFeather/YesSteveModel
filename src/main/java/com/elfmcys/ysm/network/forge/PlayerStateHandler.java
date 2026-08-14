@@ -47,7 +47,7 @@ public final class PlayerStateHandler {
         var update = PlayerStateV0.PlayerStateUpdate.newInstance()
                 .setSubject(serverEntityRef(player.getId()))
                 .setMode(CommonV0.StateWriteMode.STATE_WRITE_MODE_DELTA);
-        update.setRevision(player.getData(ModAttachments.MODEL_INFO.get()).nextStateRevision());
+        update.setRevision(ModAttachments.getModelInfo(player).nextStateRevision());
         return update;
     }
 
@@ -89,7 +89,7 @@ public final class PlayerStateHandler {
             context.setPacketHandled(true);
             return;
         }
-        context.enqueueWork(() -> applyReport(sender, sender.getData(ModAttachments.MODEL_INFO.get()), stateSession, report));
+        context.enqueueWork(() -> applyReport(sender, ModAttachments.getModelInfo(sender), stateSession, report));
         context.setPacketHandled(true);
     }
 
@@ -113,7 +113,7 @@ public final class PlayerStateHandler {
     }
 
     public static boolean sendAuthoritativeFull(ServerPlayer player, boolean broadcast) {
-        var capability = player.getData(ModAttachments.MODEL_INFO.get());
+        var capability = ModAttachments.getModelInfo(player);
         if (broadcast) {
             capability.getPropertiesTracker().tick(player, false,
                     ServerConfig.LOW_BANDWIDTH_USAGE.get());

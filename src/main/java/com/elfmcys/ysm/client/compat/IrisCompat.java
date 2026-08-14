@@ -4,8 +4,8 @@ import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.client.texture.CustomPBRTextureSet;
 import com.elfmcys.ysm.info.type.PBRTextureType;
 import com.elfmcys.ysm.natives.render.VertexFormatType;
+import com.elfmcys.ysm.fabric.FabricEnv;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import net.neoforged.fml.ModList;
 import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
 
 import java.lang.reflect.Field;
@@ -19,7 +19,7 @@ import static com.elfmcys.ysm.natives.render.VertexFormatType.IRIS_55;
 import static com.elfmcys.ysm.natives.render.VertexFormatType.IRIS_56;
 
 public class IrisCompat {
-    private static final String MOD_ID = "oculus";
+    private static final String MOD_ID = "iris";
     private static boolean INSTALLED = false;
     private static LongSupplier ENTITY_ID_GETTER;
     private static VertexFormat ENTITY_FORMAT;
@@ -35,9 +35,9 @@ public class IrisCompat {
     private static Method getItemMethod;
 
     public static void init() {
-        ModList.get().getModContainerById(MOD_ID).ifPresent(mod -> {
+        FabricEnv.modVersion(MOD_ID).ifPresent(version -> {
             try {
-                boolean isModern = mod.getModInfo().getVersion().compareTo(new DefaultArtifactVersion("1.7.0")) >= 0;
+                boolean isModern = new DefaultArtifactVersion(version).compareTo(new DefaultArtifactVersion("1.7.0")) >= 0;
                 String pkg = isModern ? "net.irisshaders.iris" : "net.coderbot.iris";
                 setupIris(pkg);
                 ENTITY_ID_GETTER.getAsLong();

@@ -14,8 +14,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.world.phys.EntityHitResult;
-import net.neoforged.neoforge.client.gui.GuiLayer;
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.ref.WeakReference;
@@ -26,10 +26,12 @@ public class DebugAnimationScreen {
     private static final ReferenceArrayList<String> DEBUG_CONTROLLERS = new ReferenceArrayList<>();
     private static WeakReference<CustomEntity<?>> TARGET = null;
 
-    public static GuiLayer getGuiOverlay() {
-        return (GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) -> {
-            renderCustom(graphics, graphics.guiWidth(), graphics.guiHeight());
-        };
+    public static void register() {
+        HudElementRegistry.addFirst(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(
+                        com.elfmcys.ysm.YesSteveModel.MOD_ID, "debug_info"),
+                (graphics, deltaTracker) ->
+                        renderCustom(graphics, graphics.guiWidth(), graphics.guiHeight()));
     }
 
     public static DebugInfo getDebugInfo() {

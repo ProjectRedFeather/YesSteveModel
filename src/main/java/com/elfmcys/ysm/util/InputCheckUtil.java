@@ -2,21 +2,49 @@ package com.elfmcys.ysm.util;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.extensions.IKeyMappingExtension;
-import net.neoforged.neoforge.client.settings.KeyConflictContext;
-import net.neoforged.neoforge.client.settings.KeyModifier;
+import org.lwjgl.glfw.GLFW;
 
+import java.util.IdentityHashMap;
+import java.util.Map;
+
+/**
+ * 输入工具。Fabric 无 KeyConflictContext / KeyModifier，这里用
+ * 简单修饰键检查替代（consumeClick 轮询模式）。
+ */
 public class InputCheckUtil {
-    public static void configure(KeyMapping keyMapping, KeyModifier modifier) {
-        IKeyMappingExtension extension = (IKeyMappingExtension) keyMapping;
-        extension.setKeyConflictContext(KeyConflictContext.IN_GAME);
-        extension.setKeyModifierAndCode(modifier, extension.getKey());
+    public enum Modifier {
+        NONE,
+        ALT
     }
 
-    public static boolean keyIsMatch(InputEvent.Key event, KeyMapping keyMapping) {
-        return keyMapping.matches(event.getKeyEvent())
-               && ((IKeyMappingExtension) keyMapping).isConflictContextAndModifierActive();
+    private static final Map<KeyMapping, Modifier> MODIFIERS = new IdentityHashMap<>();
+
+    private InputCheckUtil() {
+    }
+
+    public static void configure(KeyMapping keyMapping, Modifier modifier) {
+        MODIFIERS.put(keyMapping, modifier);
+    }
+
+    /** 消费一次按键点击；等效原 keyIsMatch + PRESS + isInGame 的组合。 */
+    public static boolean consumeClick(KeyMapping keyMapping) {
+        if (!isInGame()) {
+            return false;
+        }
+        if (!keyMapping.consumeClick()) {
+            return false;
+        }
+        return modifierActive(keyMapping);
+    }
+
+    public static boolean modifierActive(KeyMapping keyMapping) {
+        var modifier = MODIFIERS.getOrDefault(keyMapping, Modifier.NONE);
+        if (modifier == Modifier.NONE) {
+            return true;
+        }
+        long handle = Minecraft.getInstance().getWindow().handle();
+        return GLFW.glfwGetKey(handle, GLFW.GLFW_KEY_LEFT_ALT) == GLFW.GLFW_PRESS
+                || GLFW.glfwGetKey(handle, GLFW.GLFW_KEY_RIGHT_ALT) == GLFW.GLFW_PRESS;
     }
 
     public static boolean isInGame() {

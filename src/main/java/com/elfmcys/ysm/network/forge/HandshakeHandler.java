@@ -15,8 +15,8 @@ import com.elfmcys.ysm.proto.network.protocol.v0.HandshakeV0;
 import com.elfmcys.ysm.config.ServerConfig;
 import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.model.ModelRuntime;
+import com.elfmcys.ysm.fabric.FabricEnv;
 import com.elfmcys.ysm.model.catalog.DefaultAnimationKey;
-import net.neoforged.fml.ModList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.level.ServerPlayer;
@@ -51,7 +51,7 @@ public final class HandshakeHandler {
 
     public static void sendServerHello(ServerPlayer player) {
         var hello = createServerHello();
-        GameServerPlayerStateSession.offer(player.connection.getConnection(),
+        GameServerPlayerStateSession.offer(((com.elfmcys.ysm.mixin.ServerCommonPacketListenerAccessor) player.connection).ysm$getConnection(),
                 ProtocolPolicies.fromServerHello(hello));
         NetworkHandler.sendToClientPlayer(hello, player);
     }
@@ -201,13 +201,13 @@ public final class HandshakeHandler {
             return;
         }
         context.enqueueWork(() -> {
-            var modelInfoCap = player.getData(ModAttachments.MODEL_INFO.get());
+            var modelInfoCap = ModAttachments.getModelInfo(player);
             modelInfoCap.setMandatory(false);
             modelInfoCap.applyClientAnimation("");
             PlayerStateHandler.sendAuthoritativeFull(player, false);
-            var authModelsCap = player.getData(ModAttachments.AUTH_MODELS.get());
+            var authModelsCap = ModAttachments.getAuthModels(player);
             NetworkHandler.sendToClientPlayer(ControlHandler.authorizedModels(authModelsCap.getAuthModels(), 1), player);
-            var starModelsCap = player.getData(ModAttachments.STAR_MODELS.get());
+            var starModelsCap = ModAttachments.getStarModels(player);
             NetworkHandler.sendToClientPlayer(ControlHandler.starredModels(starModelsCap.getStarModels(), 1), player);
             ServerModelService.instance().sendCatalog(player);
         });
@@ -243,7 +243,7 @@ public final class HandshakeHandler {
     }
 
     private static String implementationVersion() {
-        return ModList.get().getModFileById(YesSteveModel.MOD_ID).versionString();
+        return FabricEnv.modVersion();
     }
 
     private static void warnVersionDifference(String peerVersion, boolean clientIsPeer) {

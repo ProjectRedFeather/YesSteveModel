@@ -6,18 +6,22 @@ import com.elfmcys.ysm.client.model.ClientModelService;
 import com.elfmcys.ysm.client.sound.decoder.DecoderManager;
 import com.elfmcys.ysm.client.texture.CustomTextureManager;
 import com.elfmcys.ysm.network.forge.ClientProtocolGateway;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 
-@EventBusSubscriber(value = Dist.CLIENT)
 public class ClientTickEvent {
     private static int tickCount;
     private static int refreshRate = 60;
 
-    @SubscribeEvent
-    public static void onClientTick(net.neoforged.neoforge.client.event.ClientTickEvent.Pre event) {
+    private ClientTickEvent() {
+    }
+
+    /** Fabric 事件注册（ClientTickEvents.START_CLIENT_TICK）。 */
+    public static void register() {
+        ClientTickEvents.START_CLIENT_TICK.register(client -> onClientTick());
+    }
+
+    public static void onClientTick() {
         if (!YesSteveModel.isAvailable()) {
             return;
         }

@@ -1,79 +1,61 @@
 package com.elfmcys.ysm.config;
 
 import com.elfmcys.ysm.network.session.SessionMode;
-import net.neoforged.neoforge.common.ModConfigSpec;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class ClientConfig {
-    public static ModConfigSpec.BooleanValue DISCLAIMER_SHOW;
-    public static ModConfigSpec.BooleanValue PRINT_ANIMATION_ROULETTE_MSG;
-    public static ModConfigSpec.BooleanValue DISABLE_SELF_MODEL;
-    public static ModConfigSpec.BooleanValue DISABLE_OTHER_MODEL;
-    public static ModConfigSpec.BooleanValue DISABLE_SELF_HANDS;
-    public static ModConfigSpec.BooleanValue DISABLE_PROJECTILE_MODEL;
-    public static ModConfigSpec.BooleanValue DISABLE_VEHICLE_MODEL;
-    public static ModConfigSpec.BooleanValue DISABLE_EXTERNAL_FIRST_PERSON_ANIM;
-    public static ModConfigSpec.BooleanValue USE_COMPATIBILITY_RENDERER;
-    public static ModConfigSpec.DoubleValue SOUND_VOLUME;
-    public static ModConfigSpec.BooleanValue SHOW_MODEL_ID_FIRST;
-    public static ModConfigSpec.BooleanValue PIN_ALL_SESSION_MODELS;
-    public static ModConfigSpec.EnumValue<SessionMode> NETWORK_SESSION_MODE;
+    private static final String FILE = "ysm-client.toml";
+    private static final List<YsmConfig.Value<?>> VALUES = new ArrayList<>();
 
-    public static ModConfigSpec init() {
-        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
-        init(builder);
-        ExtraPlayerScreenConfig.init(builder);
-        LoadingStateScreenConfig.init(builder);
-        return builder.build();
-    }
+    public static YsmConfig.BoolValue DISCLAIMER_SHOW;
+    public static YsmConfig.BoolValue PRINT_ANIMATION_ROULETTE_MSG;
+    public static YsmConfig.BoolValue DISABLE_SELF_MODEL;
+    public static YsmConfig.BoolValue DISABLE_OTHER_MODEL;
+    public static YsmConfig.BoolValue DISABLE_SELF_HANDS;
+    public static YsmConfig.BoolValue DISABLE_PROJECTILE_MODEL;
+    public static YsmConfig.BoolValue DISABLE_VEHICLE_MODEL;
+    public static YsmConfig.BoolValue DISABLE_EXTERNAL_FIRST_PERSON_ANIM;
+    public static YsmConfig.BoolValue USE_COMPATIBILITY_RENDERER;
+    public static YsmConfig.DoubleValue SOUND_VOLUME;
+    public static YsmConfig.BoolValue SHOW_MODEL_ID_FIRST;
+    public static YsmConfig.BoolValue PIN_ALL_SESSION_MODELS;
+    public static YsmConfig.EnumValue<SessionMode> NETWORK_SESSION_MODE;
 
-    public static void init(ModConfigSpec.Builder builder) {
-        builder.push("general");
+    public static void init() {
+        DISCLAIMER_SHOW = YsmConfig.bool("general.DisclaimerShow", true,
+                "Whether to display disclaimer GUI", VALUES, FILE);
+        PRINT_ANIMATION_ROULETTE_MSG = YsmConfig.bool("general.PrintAnimationRouletteMsg", false,
+                "Whether to print animation roulette play message", VALUES, FILE);
+        DISABLE_SELF_MODEL = YsmConfig.bool("general.DisableSelfModel", false,
+                "Prevents rendering of self player's model", VALUES, FILE);
+        DISABLE_OTHER_MODEL = YsmConfig.bool("general.DisableOtherModel", false,
+                "Prevents rendering of other player's model", VALUES, FILE);
+        DISABLE_SELF_HANDS = YsmConfig.bool("general.DisableSelfHands", false,
+                "Prevents rendering of self player's hand", VALUES, FILE);
+        DISABLE_PROJECTILE_MODEL = YsmConfig.bool("general.DisableProjectileModel", false,
+                "Prevents rendering of projectile model", VALUES, FILE);
+        DISABLE_VEHICLE_MODEL = YsmConfig.bool("general.DisableVehicleModel", false,
+                "Prevents rendering of vehicle model", VALUES, FILE);
+        DISABLE_EXTERNAL_FIRST_PERSON_ANIM = YsmConfig.bool("general.DisableExternalFirstPersonAnim", false,
+                "Disable first person animation from other mods.", VALUES, FILE);
+        USE_COMPATIBILITY_RENDERER = YsmConfig.bool("general.UseCompatibilityRenderer", false,
+                "If rendering errors occur, try turning on this.", VALUES, FILE);
+        SOUND_VOLUME = YsmConfig.decimal("general.SoundVolume", 100.0,
+                "The amount of volume when the animation is played.", VALUES, FILE);
+        SHOW_MODEL_ID_FIRST = YsmConfig.bool("general.ShowModelIdFirst", false,
+                "Whether to display model ID first in the model selection screen, instead of the model name filled in by the model author.",
+                VALUES, FILE);
+        PIN_ALL_SESSION_MODELS = YsmConfig.bool("general.PinAllSessionModels", false,
+                "Ignore the 50-model preload limit for the current server session.", VALUES, FILE);
+        NETWORK_SESSION_MODE = YsmConfig.enumeration("network.SessionMode", SessionMode.class, SessionMode.AUTO,
+                "Selects the remote player-state session. AUTO prefers a compatible game server, then a backend.",
+                VALUES, FILE);
 
-        builder.comment("Whether to display disclaimer GUI");
-        DISCLAIMER_SHOW = builder.define("DisclaimerShow", true);
+        ExtraPlayerScreenConfig.init(VALUES, FILE);
+        LoadingStateScreenConfig.init(VALUES, FILE);
 
-        builder.comment("Whether to print animation roulette play message");
-        PRINT_ANIMATION_ROULETTE_MSG = builder.define("PrintAnimationRouletteMsg", false);
-
-        builder.comment("Prevents rendering of self player's model");
-        DISABLE_SELF_MODEL = builder.define("DisableSelfModel", false);
-
-        builder.comment("Prevents rendering of other player's model");
-        DISABLE_OTHER_MODEL = builder.define("DisableOtherModel", false);
-
-        builder.comment("Prevents rendering of self player's hand");
-        DISABLE_SELF_HANDS = builder.define("DisableSelfHands", false);
-
-        builder.comment("Prevents rendering of projectile model");
-        DISABLE_PROJECTILE_MODEL = builder.define("DisableProjectileModel", false);
-
-        builder.comment("Prevents rendering of vehicle model");
-        DISABLE_VEHICLE_MODEL = builder.define("DisableVehicleModel", false);
-
-        builder.comment("Disable first person animation from other mods.");
-        DISABLE_EXTERNAL_FIRST_PERSON_ANIM = builder.define("DisableExternalFirstPersonAnim", false);
-
-        builder.comment("If rendering errors occur, try turning on this.");
-        USE_COMPATIBILITY_RENDERER = builder.define("UseCompatibilityRenderer", false);
-
-        builder.comment("The amount of volume when the animation is played.");
-        SOUND_VOLUME = builder.defineInRange("SoundVolume", 100.0, 0.0, 100.0);
-
-        builder.comment("Whether to display model ID first in the model selection screen, instead of the model name filled in by the model author.");
-        SHOW_MODEL_ID_FIRST = builder.define("ShowModelIdFirst", false);
-
-        builder.comment("Ignore the 50-model preload limit for the current server session.");
-        builder.comment("All locally available catalog models are loaded and pinned; server models are pinned after on-demand download.");
-        builder.comment("All non-builtin pinned data is released when leaving the server.");
-        PIN_ALL_SESSION_MODELS = builder.define("PinAllSessionModels", false);
-
-        builder.pop();
-
-        builder.push("network");
-        builder.comment("Selects the remote player-state session. AUTO prefers a compatible game server, then a backend.");
-        builder.comment("BACKEND never joins the game-server YSM session. LOCAL_ONLY disables remote player-state synchronization.");
-        builder.comment("Local and client-configured external model sources remain available in every mode.");
-        NETWORK_SESSION_MODE = builder.defineEnum("SessionMode", SessionMode.AUTO);
-        builder.pop();
+        YsmConfig.load(FILE, VALUES);
     }
 }

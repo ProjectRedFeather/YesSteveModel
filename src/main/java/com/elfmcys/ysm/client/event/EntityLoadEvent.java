@@ -8,43 +8,41 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import com.elfmcys.ysm.network.forge.ClientProtocolGateway;
 import com.elfmcys.ysm.network.forge.PlayerStateHandler;
-import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
-@EventBusSubscriber(value = Dist.CLIENT)
 public class EntityLoadEvent {
     private static final Cache<Integer, List<Consumer<Entity>>> CACHE = CacheBuilder.newBuilder().expireAfterAccess(30,TimeUnit.SECONDS).build();
 
-    @SubscribeEvent
-    public static void onEntityLoadToWorld(final EntityJoinLevelEvent event) {
+    /** 由 {@link com.elfmcys.ysm.mixin.client.ClientLevelEntityMixin} 调用。 */
+    public static void onEntityLoadToWorld(Entity entity) {
         if (!YesSteveModel.isAvailable()) {
             return;
         }
-        if (event.getEntity() instanceof Player player) {
+        if (entity instanceof Player player) {
             ClientProtocolGateway.observePlayer(player.getId(), player.getUUID());
         }
-        var list = CACHE.getIfPresent(event.getEntity().getId());
+        var list = CACHE.getIfPresent(entity.getId());
         if (list != null) {
             for (var consumer : list) {
-                consumer.accept(event.getEntity());
+                consumer.accept(entity);
             }
         }
-        CACHE.invalidate(event.getEntity().getId());
+        CACHE.invalidate(entity.getId());
     }
 
-    @SubscribeEvent
-    public static void onEntityLeaveWorld(final EntityLeaveLevelEvent event) {
-        ClientProtocolGateway.removeEntity(event.getEntity().getId());
-        PlayerStateHandler.removeClientEntity(event.getEntity().getId());
-        CACHE.invalidate(event.getEntity().getId());
+    /** 由 {@link com.elfmcys.ysm.mixin.client.ClientLevelEntityMixin} 调用。 */
+    public static void onEntityLeaveWorld(Entity entity) {
+        onEntityLeaveWorldId(entity.getId());
+    }
+
+    public static void onEntityLeaveWorldId(int entityId) {
+        ClientProtocolGateway.removeEntity(entityId);
+        PlayerStateHandler.removeClientEntity(entityId);
+        CACHE.invalidate(entityId);
     }
 
     public static void executeOnEntity(int entityId, Consumer<Entity> consumer) {

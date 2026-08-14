@@ -9,7 +9,6 @@ import com.elfmcys.ysm.config.LoadingStateScreenConfig;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.client.gui.widget.ExtendedSlider;
 import org.jetbrains.annotations.Nullable;
 
 public class ConfigScreen extends Screen {
@@ -26,10 +25,10 @@ public class ConfigScreen extends Screen {
         int x = (width - 420) / 2;
         int y = (height - 265) / 2;
 
-        addRenderableWidget(new FlatColorButton(x + 5, y + 2, 80, 18, Component.translatable("gui.yes_steve_model.model.return"), (b) -> this.getMinecraft().gui.setScreen(parent)));
+        addRenderableWidget(new FlatColorButton(x + 5, y + 2, 80, 18, Component.translatable("gui.yes_steve_model.model.return"), (b) -> this.minecraft.gui.setScreen(parent)));
 
-        addRenderableWidget(new ExtendedSlider(x + 5, y + 24, 320, 18, Component.translatable("gui.yes_steve_model.config.sound_volume"),
-                Component.literal("%"), 0, 100, ClientConfig.SOUND_VOLUME.get(), true) {
+        addRenderableWidget(new YsmSlider(x + 5, y + 24, 320, 18, Component.translatable("gui.yes_steve_model.config.sound_volume"),
+                Component.literal("%"), 0, 100, ClientConfig.SOUND_VOLUME.get(), 0) {
             @Override
             protected void applyValue() {
                 ClientConfig.SOUND_VOLUME.set(this.getValue());

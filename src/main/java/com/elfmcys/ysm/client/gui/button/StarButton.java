@@ -28,7 +28,7 @@ public class StarButton extends FlatColorButton {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null) {
             var modelInfoCap = ClientAnimatableCache.getOrCreate(player);
-            var starModelsCap = player.getData(ModAttachments.STAR_MODELS.get());
+            var starModelsCap = ModAttachments.getStarModels(player);
             var modelHash = modelInfoCap.getModelHash();
             if (modelHash != null && starModelsCap.containModel(modelHash)) {
                 graphics.blit(RenderPipelines.GUI_TEXTURED, ICON, this.getX() + startX, this.getY() + startY, 16, 0, 16, 16, 256, 256);
@@ -43,7 +43,7 @@ public class StarButton extends FlatColorButton {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null) {
             var modelInfoCap = ClientAnimatableCache.getOrCreate(player);
-            var starModelsCap = player.getData(ModAttachments.STAR_MODELS.get());
+            var starModelsCap = ModAttachments.getStarModels(player);
             var modelHash = modelInfoCap.getModelHash();
             if (modelHash == null) {
                 return;

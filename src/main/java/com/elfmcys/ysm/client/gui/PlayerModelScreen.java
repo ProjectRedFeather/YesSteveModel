@@ -1,6 +1,5 @@
 package com.elfmcys.ysm.client.gui;
 
-import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.capability.ClientAnimatableCache;
 import com.elfmcys.ysm.client.event.RegisterEntityRenderersEvent;
 import com.elfmcys.ysm.util.RenderUtil;
@@ -23,6 +22,7 @@ import com.elfmcys.ysm.model.source.PackOffer;
 import com.elfmcys.ysm.network.NetworkHandler;
 import com.elfmcys.ysm.network.forge.ClientProtocolGateway;
 import com.elfmcys.ysm.task.TaskScope;
+import com.elfmcys.ysm.fabric.FabricEnv;
 import com.elfmcys.ysm.util.ModelIdUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -41,7 +41,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
-import net.neoforged.fml.ModList;
 import org.apache.commons.lang3.StringUtils;
 import org.lwjgl.glfw.GLFW;
 
@@ -175,13 +174,13 @@ public class PlayerModelScreen extends Screen {
         addCategoryButton(x + 308, 48, CatalogBrowserState.Category.AUTH, "gui.yes_steve_model.auth_models");
         addCategoryButton(x + 288, 0, CatalogBrowserState.Category.STAR, "gui.yes_steve_model.star_models");
         addRenderableWidget(new FlatIconButton(x + 397, y + 5, 18, 18, 16, 16,
-                ignored -> getMinecraft().gui.setScreen(new ConfigScreen(this)))
+                ignored -> minecraft.gui.setScreen(new ConfigScreen(this)))
                 .setTooltips("gui.yes_steve_model.config"));
         addRenderableWidget(new FlatIconButton(x + 377, y + 5, 18, 18, 0, 16,
-                ignored -> getMinecraft().gui.setScreen(new DownloadScreen(this)))
+                ignored -> minecraft.gui.setScreen(new DownloadScreen(this)))
                 .setTooltips("gui.yes_steve_model.download"));
         addRenderableWidget(new FlatIconButton(x + 357, y + 5, 18, 18, 80, 0,
-                ignored -> getMinecraft().gui.setScreen(new OpenModelFolderScreen(this)))
+                ignored -> minecraft.gui.setScreen(new OpenModelFolderScreen(this)))
                 .setTooltips("gui.yes_steve_model.open_model_folder.open"));
     }
 
@@ -216,7 +215,7 @@ public class PlayerModelScreen extends Screen {
         if (player == null) {
             return;
         }
-        var auth = player.getData(ModAttachments.AUTH_MODELS.get());
+        var auth = ModAttachments.getAuthModels(player);
         for (var slot = 0; slot < 10; slot++) {
             var index = slot + browser.page() * 10;
             var xStart = x + 143 + 55 * (slot % 5);
@@ -250,8 +249,8 @@ public class PlayerModelScreen extends Screen {
 
     private void calculateModelList() {
         var player = minecraft == null ? null : minecraft.player;
-        var auth = player == null ? null : player.getData(ModAttachments.AUTH_MODELS.get());
-        var stars = player == null ? null : player.getData(ModAttachments.STAR_MODELS.get());
+        var auth = player == null ? null : ModAttachments.getAuthModels(player);
+        var stars = player == null ? null : ModAttachments.getStarModels(player);
         browser.filter(textField == null ? "" : textField.getValue(), locale(), clientNotDisplayModels,
                 hash -> auth != null && auth.containModel(hash),
                 hash -> stars != null && stars.containModel(hash));
@@ -288,7 +287,7 @@ public class PlayerModelScreen extends Screen {
             var page = "%d/%d".formatted(browser.page() + 1, browser.maxPage() + 1);
             graphics.text(font, page, x + 138 + (282 - font.width(page)) / 2,
                     y + 223 - font.lineHeight / 2, 0xFFF3EFE0);
-            var version = ModList.get().getModFileById(YesSteveModel.MOD_ID).versionString();
+            var version = FabricEnv.modVersion();
             graphics.text(font, version, x + 2, y + 226, 0xFF555555);
             if (!browser.currentPack().isBlank()) {
                 graphics.text(font, Component.literal("\uD83D\uDCC2 " + browser.currentPack())
@@ -300,10 +299,10 @@ public class PlayerModelScreen extends Screen {
                         0xFF555555);
             }
 
-            renderables.stream().filter(FlatIconButton.class::isInstance).map(FlatIconButton.class::cast)
+            ((com.elfmcys.ysm.mixin.client.ScreenAccessor) this).ysm$getRenderables().stream().filter(FlatIconButton.class::isInstance).map(FlatIconButton.class::cast)
                     .forEach(button -> button.renderToolTip(graphics, this, mouseX, mouseY));
             modelButtons.forEach(button -> button.renderTooltip(graphics, this, mouseX, mouseY));
-            renderables.stream().filter(PackButton.class::isInstance).map(PackButton.class::cast)
+            ((com.elfmcys.ysm.mixin.client.ScreenAccessor) this).ysm$getRenderables().stream().filter(PackButton.class::isInstance).map(PackButton.class::cast)
                     .forEach(button -> button.renderComponentTooltip(graphics, this, mouseX, mouseY));
         } catch (Throwable t) {
             throw t;
@@ -365,7 +364,7 @@ public class PlayerModelScreen extends Screen {
         }
         var handled = super.mouseClicked(event, doubleClick);
         if (!handled && button == GLFW.GLFW_MOUSE_BUTTON_RIGHT && !browser.currentPack().isBlank()) {
-            getMinecraft().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
             backToParent();
             return true;
         }

@@ -35,7 +35,7 @@ public class PlayAnimationCommand {
         Collection<ServerPlayer> targets = EntityArgument.getPlayers(context, TARGETS_NAME);
         String animation = StringArgumentType.getString(context, ANIMATION_NAME);
         targets.forEach(player -> {
-            var cap = player.getData(ModAttachments.MODEL_INFO.get());
+            var cap = ModAttachments.getModelInfo(player);
             if (STOP.equals(animation)) {
                 cap.stopAnimation(player);
             } else {

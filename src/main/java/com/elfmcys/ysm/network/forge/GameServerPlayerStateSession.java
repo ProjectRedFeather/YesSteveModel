@@ -28,7 +28,7 @@ final class GameServerPlayerStateSession {
 
     static void offer(Connection connection, NegotiatedSessionPolicy policy) {
         Objects.requireNonNull(connection, "connection");
-        connection.channel().attr(ATTRIBUTE).set(new GameServerPlayerStateSession(policy));
+        ((com.elfmcys.ysm.mixin.ConnectionAccessor) connection).ysm$getChannel().attr(ATTRIBUTE).set(new GameServerPlayerStateSession(policy));
     }
 
     static Optional<GameServerPlayerStateSession> offered(Connection connection) {
@@ -75,7 +75,7 @@ final class GameServerPlayerStateSession {
     }
 
     private static Optional<GameServerPlayerStateSession> find(Connection connection) {
-        return connection == null || connection.channel() == null
-                ? Optional.empty() : Optional.ofNullable(connection.channel().attr(ATTRIBUTE).get());
+        return connection == null || ((com.elfmcys.ysm.mixin.ConnectionAccessor) connection).ysm$getChannel() == null
+                ? Optional.empty() : Optional.ofNullable(((com.elfmcys.ysm.mixin.ConnectionAccessor) connection).ysm$getChannel().attr(ATTRIBUTE).get());
     }
 }

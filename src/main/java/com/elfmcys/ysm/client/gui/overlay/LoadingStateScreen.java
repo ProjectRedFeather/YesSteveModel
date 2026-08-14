@@ -6,12 +6,18 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.neoforged.neoforge.client.gui.GuiLayer;
 
-public class LoadingStateScreen implements GuiLayer {
-    @Override
+public class LoadingStateScreen {
+    public void register() {
+        HudElementRegistry.addFirst(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(
+                        com.elfmcys.ysm.YesSteveModel.MOD_ID, "loading_state"),
+                this::render);
+    }
+
     public void render(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
         if (LoadingStateScreenConfig.DISABLE_LOADING_STATE_SCREEN.get()) {
             return;

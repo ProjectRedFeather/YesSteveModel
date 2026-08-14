@@ -9,40 +9,39 @@ import com.elfmcys.ysm.config.ServerConfig;
 import com.elfmcys.ysm.network.NetworkHandler;
 import com.elfmcys.ysm.util.InputCheckUtil;
 import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import org.lwjgl.glfw.GLFW;
 
-@EventBusSubscriber(value = Dist.CLIENT)
 public class PlayerModelScreenKey {
     public static final KeyMapping PLAYER_MODEL_KEY = new KeyMapping("key.yes_steve_model.player_model.desc",
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_Y,
             YesSteveModel.KEY_CATEGORY);
 
-    @SubscribeEvent
-    public static void onKeyboardInput(InputEvent.Key event) {
-        if (!InputCheckUtil.isInGame()) {
+    public static void register() {
+        KeyMappingHelper.registerKeyMapping(PLAYER_MODEL_KEY);
+        ClientTickEvents.START_CLIENT_TICK.register(client -> onKeyboardInput());
+    }
+
+    public static void onKeyboardInput() {
+        if (!InputCheckUtil.consumeClick(PLAYER_MODEL_KEY)) {
             return;
         }
-        if (event.getAction() == GLFW.GLFW_PRESS && InputCheckUtil.keyIsMatch(event, PLAYER_MODEL_KEY)) {
-            if (!YesSteveModel.isAvailable()) {
-                YesSteveModel.sendUnavailableMessage();
-                return;
-            }
-            if (NetworkHandler.isRemoteChannelPresent() && !ServerConfig.CAN_SWITCH_MODEL.get()) {
-                Minecraft.getInstance().gui.setScreen(new ConfigScreen(null));
-                return;
-            }
-            if (ClientConfig.DISCLAIMER_SHOW.get()) {
-                Minecraft.getInstance().gui.setScreen(new DisclaimerScreen());
-            } else {
-                Minecraft.getInstance().gui.setScreen(new PlayerModelScreen());
-            }
+        if (!YesSteveModel.isAvailable()) {
+            YesSteveModel.sendUnavailableMessage();
+            return;
+        }
+        if (NetworkHandler.isRemoteChannelPresent() && !ServerConfig.CAN_SWITCH_MODEL.get()) {
+            Minecraft.getInstance().gui.setScreen(new ConfigScreen(null));
+            return;
+        }
+        if (ClientConfig.DISCLAIMER_SHOW.get()) {
+            Minecraft.getInstance().gui.setScreen(new DisclaimerScreen());
+        } else {
+            Minecraft.getInstance().gui.setScreen(new PlayerModelScreen());
         }
     }
 }

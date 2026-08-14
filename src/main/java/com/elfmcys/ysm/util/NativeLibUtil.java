@@ -1,15 +1,12 @@
 package com.elfmcys.ysm.util;
 
 import com.elfmcys.ysm.YesSteveModel;
+import com.elfmcys.ysm.fabric.FabricEnv;
 import com.elfmcys.ysm.natives.NativeLogging;
 import com.sun.jna.NativeLibrary;
 import com.sun.jna.Platform;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringUtil;
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.ModLoadingContext;
-import net.neoforged.fml.ModLoadingIssue;
-import net.neoforged.fml.loading.FMLPaths;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -290,7 +287,7 @@ public final class NativeLibUtil {
             return preferredPath;
         } catch (Throwable t) {
             YesSteveModel.LOGGER.warn("Failed to create preferred directory, using fallback", t);
-            return FMLPaths.GAMEDIR.get()
+            return FabricEnv.gameDir()
                     .resolve(YesSteveModel.MOD_ID)
                     .resolve("cache")
                     .resolve("unstable");
@@ -298,13 +295,7 @@ public final class NativeLibUtil {
     }
 
     private static String getModVersion() {
-        return ModList.get()
-                .getModFileById(YesSteveModel.MOD_ID)
-                .getFile()
-                .getModInfos()
-                .get(0)
-                .getVersion()
-                .toString();
+        return FabricEnv.modVersion();
     }
 
     /**
@@ -444,10 +435,9 @@ public final class NativeLibUtil {
         UNSUPPORTED_MSG_STR = "[YSM] Current launcher is unsupported";
     }
 
-    @SuppressWarnings("removal")
-    public static ModLoadingIssue getUnavailableWarning() {
-        return ModLoadingIssue.warning(UNSUPPORTED_MSG_KEY, UNSUPPORTED_MSG_CTX)
-                .withAffectedMod(ModLoadingContext.get().getActiveContainer().getModInfo());
+    /** Fabric 没有 ModLoadingIssue 概念，直接返回可读的提示字符串。 */
+    public static String getUnavailableWarning() {
+        return UNSUPPORTED_MSG_STR == null ? "" : UNSUPPORTED_MSG_STR;
     }
 
     /**

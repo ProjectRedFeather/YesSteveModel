@@ -30,7 +30,7 @@ public class EquippedEnchantmentLevel extends LivingEntityFunction {
             if (id != null) {
                 var enchantment = entity.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(id).orElse(null);
                 if (enchantment != null) {
-                    sum += itemStack.getEnchantmentLevel(enchantment);
+                    sum += itemStack.getEnchantments().getLevel(enchantment);
                 }
             }
         }

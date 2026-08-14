@@ -13,7 +13,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
 
-public class CustomSoundInstance extends MinecraftSoundInstance {
+public class CustomSoundInstance extends MinecraftSoundInstance implements YsmStreamSoundInstance {
     private final AudioStreamProvider provider;
     private volatile CustomAudioStream audioStream;
 
@@ -23,7 +23,8 @@ public class CustomSoundInstance extends MinecraftSoundInstance {
     }
 
     @Override
-    public @NotNull CompletableFuture<AudioStream> getStream(@NotNull SoundBufferLibrary soundBuffers, @NotNull Sound sound, boolean looping) {
+    public @NotNull CompletableFuture<AudioStream> ysm$getStream(@NotNull SoundBufferLibrary soundBuffers,
+                                                                 @NotNull Sound sound, boolean looping) {
         var future = new CompletableFuture<AudioStream>();
         Minecraft.getInstance().execute(() -> {
             try {

@@ -4,15 +4,17 @@ import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.capability.ClientAnimatableCache;
 import com.elfmcys.ysm.network.NetworkHandler;
 import com.elfmcys.ysm.network.forge.ClientProtocolGateway;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.minecraft.client.player.AbstractClientPlayer;
 
-@EventBusSubscriber(value = Dist.CLIENT)
+/**
+ * 本地玩家重生克隆。Fabric 无 ClientPlayerNetworkEvent.Clone，
+ * 由 {@link com.elfmcys.ysm.mixin.client.ClientRespawnMixin} 调用。
+ */
 public class LocalPlayerRespawnEvent {
-    @SubscribeEvent
-    public static void onFire(ClientPlayerNetworkEvent.Clone event) {
+    private LocalPlayerRespawnEvent() {
+    }
+
+    public static void onFire(AbstractClientPlayer oldPlayer, AbstractClientPlayer newPlayer) {
         if (!YesSteveModel.isAvailable()) {
             return;
         }
@@ -21,8 +23,8 @@ public class LocalPlayerRespawnEvent {
             return;
         }
 
-        var oldCap = ClientAnimatableCache.getOrCreate(event.getOldPlayer());
-        var newCap = ClientAnimatableCache.getOrCreate(event.getNewPlayer());
+        var oldCap = ClientAnimatableCache.getOrCreate(oldPlayer);
+        var newCap = ClientAnimatableCache.getOrCreate(newPlayer);
         newCap.moveFrom(oldCap);
         ClientProtocolGateway.localPlayerCloned();
     }

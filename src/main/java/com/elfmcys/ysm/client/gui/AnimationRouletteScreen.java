@@ -36,7 +36,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.neoforged.neoforge.client.extensions.IKeyMappingExtension;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.sounds.SoundEvents;
@@ -411,7 +410,7 @@ public class AnimationRouletteScreen extends Screen {
         this.drawPageText(graphics);
 
         // 普通按钮正常渲染
-        for (Renderable renderable : this.renderables) {
+        for (Renderable renderable : ((com.elfmcys.ysm.mixin.client.ScreenAccessor) this).ysm$getRenderables()) {
             if (!(renderable instanceof IConfigFormsButton)) {
                 renderable.extractRenderState(graphics, mouseX, mouseY, partialTick);
             }
@@ -427,7 +426,7 @@ public class AnimationRouletteScreen extends Screen {
         }
         graphics.pose().pushMatrix();
         graphics.pose().translate(0, -this.configScrollY);
-        for (Renderable renderable : this.renderables) {
+        for (Renderable renderable : ((com.elfmcys.ysm.mixin.client.ScreenAccessor) this).ysm$getRenderables()) {
             if (renderable instanceof IConfigFormsButton) {
                 renderable.extractRenderState(graphics, mouseX, mouseY, partialTick);
             }
@@ -515,7 +514,7 @@ public class AnimationRouletteScreen extends Screen {
         int button = event.button();
         if (-1 < selectId && selectId < extraAnimationMap.size()) {
             // 点击普通界面
-            this.getMinecraft().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
             String selectKey = extraAnimationMap.getKeyAt(selectId);
             if (SPEC_RETURN.equals(selectKey)) {
                 // 如果是 #return，那么就是自定义的返回按钮
@@ -529,7 +528,7 @@ public class AnimationRouletteScreen extends Screen {
             }
         } else if (-1 < hoverConfigId && hoverConfigId < extraAnimationMap.size()) {
             // 点击配置按钮
-            this.getMinecraft().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
             // 以防万一，再检查一次
             String selectValue = extraAnimationMap.getValueAt(hoverConfigId);
             if (selectValue.startsWith(SPEC_PREFIX)) {
@@ -561,7 +560,8 @@ public class AnimationRouletteScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         if (AnimationRouletteKey.ANIMATION_ROULETTE_KEY.matches(event)
-            && ((IKeyMappingExtension) AnimationRouletteKey.ANIMATION_ROULETTE_KEY).isConflictContextAndModifierActive()) {
+            && com.elfmcys.ysm.util.InputCheckUtil.modifierActive(
+                    AnimationRouletteKey.ANIMATION_ROULETTE_KEY)) {
             this.onClose();
             return true;
         }
@@ -576,7 +576,7 @@ public class AnimationRouletteScreen extends Screen {
     }
 
     private void clickDefault(String selectKey) {
-        LocalPlayer player = this.getMinecraft().player;
+        LocalPlayer player = this.minecraft.player;
         if (NetworkHandler.isRemoteChannelPresent()) {
             var peekLast = CACHE.peekLast();
             String classifyId = "";
@@ -596,13 +596,13 @@ public class AnimationRouletteScreen extends Screen {
             MutableComponent component = Component.translatable("message.yes_steve_model.model.animation_roulette.play", selectKey);
             player.sendSystemMessage(component);
         }
-        this.getMinecraft().gui.setScreen(null);
+        this.minecraft.gui.setScreen(null);
     }
 
     private void clickClassify(String selectKey) {
         // 最多让你套 5 层
         if (CACHE.size() > 5) {
-            LocalPlayer player = this.getMinecraft().player;
+            LocalPlayer player = this.minecraft.player;
             if (player != null) {
                 player.sendSystemMessage(Component.translatable("gui.yes_steve_model.roulette.too_long"));
             }
@@ -613,7 +613,7 @@ public class AnimationRouletteScreen extends Screen {
         if (map != null) {
             CACHE.addLast(MutablePair.of(key, 0));
             AnimationRouletteScreen screen = new AnimationRouletteScreen(this.buttonMap, this.classifyMap, this.model, this.animatableEntity);
-            this.getMinecraft().gui.setScreen(screen);
+            this.minecraft.gui.setScreen(screen);
         }
     }
 
@@ -621,9 +621,9 @@ public class AnimationRouletteScreen extends Screen {
         if (CACHE.size() > 1) {
             CACHE.removeLast();
             AnimationRouletteScreen screen = new AnimationRouletteScreen(this.buttonMap, this.classifyMap, this.model, this.animatableEntity);
-            this.getMinecraft().gui.setScreen(screen);
+            this.minecraft.gui.setScreen(screen);
         } else {
-            this.getMinecraft().gui.setScreen(null);
+            this.minecraft.gui.setScreen(null);
         }
     }
 
@@ -688,7 +688,7 @@ public class AnimationRouletteScreen extends Screen {
     private void drawKeyMappingName(GuiGraphicsExtractor graphics, int index, int xPos, int yPos) {
         MutableComponent keyText = Component.literal("[ ").withStyle(ChatFormatting.YELLOW);
         KeyMapping keyMapping = ExtraAnimationKey.EXTRA_ANIMATION_KEYS.get(index);
-        if (keyMapping.getKey() == InputConstants.UNKNOWN) {
+        if (keyMapping.isUnbound()) {
             keyText.append(Component.translatable("key.yes_steve_model.extra_animation.none"));
         } else {
             keyText.append(keyMapping.getTranslatedKeyMessage());

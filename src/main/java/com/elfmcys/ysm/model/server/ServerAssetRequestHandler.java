@@ -455,7 +455,7 @@ final class ServerAssetRequestHandler implements AutoCloseable {
         if (accessPolicy != AccessPolicy.SESSION_AUTHORIZED) {
             return true;
         }
-        return player.getData(ModAttachments.AUTH_MODELS.get()).containModel(hash);
+        return ModAttachments.getAuthModels(player).containModel(hash);
     }
 
     void protocolAnomaly(ServerPlayer player, ProtocolAnomaly anomaly,

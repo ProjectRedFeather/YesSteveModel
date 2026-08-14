@@ -7,15 +7,12 @@ import com.elfmcys.ysm.config.ServerConfig;
 import com.elfmcys.ysm.network.NetworkHandler;
 import com.elfmcys.ysm.util.InputCheckUtil;
 import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import org.lwjgl.glfw.GLFW;
 
-@EventBusSubscriber(value = Dist.CLIENT)
 public class AnimationRouletteKey {
     public static final KeyMapping ANIMATION_ROULETTE_KEY = new KeyMapping("key.yes_steve_model.animation_roulette.desc",
             InputConstants.Type.KEYSYM,
@@ -27,16 +24,18 @@ public class AnimationRouletteKey {
             GLFW.GLFW_KEY_L,
             YesSteveModel.KEY_CATEGORY);
 
-    @SubscribeEvent
-    public static void onKeyboardInput(InputEvent.Key event) {
+    public static void register() {
+        KeyMappingHelper.registerKeyMapping(ANIMATION_ROULETTE_KEY);
+        KeyMappingHelper.registerKeyMapping(LOCK_ROULETTE_KEY);
+        ClientTickEvents.START_CLIENT_TICK.register(client -> onKeyboardInput());
+    }
+
+    public static void onKeyboardInput() {
         if (!YesSteveModel.isAvailable()) {
             return;
         }
-        if (!InputCheckUtil.isInGame()) {
-            return;
-        }
-        if (event.getAction() == GLFW.GLFW_PRESS && InputCheckUtil.keyIsMatch(event, ANIMATION_ROULETTE_KEY)
-            && (!NetworkHandler.isRemoteChannelPresent() || ServerConfig.CAN_SWITCH_MODEL.get())) {
+        if (InputCheckUtil.consumeClick(ANIMATION_ROULETTE_KEY)
+                && (!NetworkHandler.isRemoteChannelPresent() || ServerConfig.CAN_SWITCH_MODEL.get())) {
             if (Minecraft.getInstance().player != null) {
                 var cap = ClientAnimatableCache.getOrCreate(Minecraft.getInstance().player);
                 String modelId = cap.getModelId();

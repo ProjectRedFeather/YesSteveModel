@@ -6,22 +6,28 @@ import com.elfmcys.ysm.network.NetworkHandler;
 import com.elfmcys.ysm.network.forge.ClientSessionRuntime;
 import com.elfmcys.ysm.network.session.ActiveSessionMode;
 import com.elfmcys.ysm.network.session.SessionMode;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
-@EventBusSubscriber(value = Dist.CLIENT)
 public class ClientLoggedEvent {
     private static boolean LOGGED_IN = false;
 
-    @SubscribeEvent
-    public static void onPlayerLoggedIn(ClientPlayerNetworkEvent.LoggingIn event) {
+    private ClientLoggedEvent() {
+    }
+
+    /** Fabric 事件注册（ClientPlayConnectionEvents.JOIN / DISCONNECT）。 */
+    public static void register() {
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) ->
+                onPlayerLoggedIn(handler.getConnection()));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> onPlayerLoggedOut());
+    }
+
+    public static void onPlayerLoggedIn(Connection connection) {
         if (LOGGED_IN) {
             return;
         }
@@ -35,7 +41,7 @@ public class ClientLoggedEvent {
         } catch (RuntimeException error) {
             YesSteveModel.LOGGER.error(
                     "Builtin models were not ready before entering the level", error);
-            event.getConnection().disconnect(Component.translatable(
+            connection.disconnect(Component.translatable(
                     "disconnect.yes_steve_model.builtin_initialization_failed"));
             return;
         }
@@ -66,7 +72,7 @@ public class ClientLoggedEvent {
                 if (player != null && player.connection.isAcceptingMessages()
                         && session.requestedMode() == SessionMode.AUTO
                         && session.activeMode().orElse(null) == ActiveSessionMode.LOCAL_ONLY
-                        && !NetworkHandler.isChannelPresent(player.connection.getConnection())) {
+                        && !NetworkHandler.isChannelPresent(((com.elfmcys.ysm.mixin.ServerCommonPacketListenerAccessor) player.connection).ysm$getConnection())) {
                     player.sendSystemMessage(Component.translatable("message.yes_steve_model.client.server_not_found"));
                 }
             });
@@ -75,8 +81,7 @@ public class ClientLoggedEvent {
         notifyThread.start();
     }
 
-    @SubscribeEvent
-    public static void onPlayerLoggedOut(ClientPlayerNetworkEvent.LoggingOut event) {
+    public static void onPlayerLoggedOut() {
         if (!LOGGED_IN) {
             return;
         }

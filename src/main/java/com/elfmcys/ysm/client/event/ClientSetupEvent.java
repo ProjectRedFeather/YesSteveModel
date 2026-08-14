@@ -13,65 +13,55 @@ import com.elfmcys.ysm.client.input.ExtraPlayerConfigKey;
 import com.elfmcys.ysm.client.input.PlayerModelScreenKey;
 import com.elfmcys.ysm.client.model.PlayerLocator;
 import com.elfmcys.ysm.client.model.ClientModelService;
-import com.elfmcys.ysm.config.ClientConfig;
 import com.elfmcys.ysm.util.InputCheckUtil;
-import net.minecraft.resources.Identifier;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.settings.KeyModifier;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 
-@EventBusSubscriber(value = Dist.CLIENT)
+/**
+ * 客户端初始化与注册（YsmFabricClient 入口调用），替代 NeoForge 的
+ * FMLClientSetupEvent / RegisterKeyMappingsEvent / RegisterGuiLayersEvent。
+ */
 public class ClientSetupEvent {
-    @SubscribeEvent
-    public static void onClientSetup(FMLClientSetupEvent event) {
+    private ClientSetupEvent() {
+    }
+
+    public static void onClientSetup() {
         if (!YesSteveModel.isAvailable()) {
             return;
         }
 
         AnimationRegister.registerAnimationState();
 
-        event.enqueueWork(() -> {
-            IrisCompat.init();
+        IrisCompat.init();
 
-            // Model render target data is now owned by the Java model service.
-            PlayerLocator.init();
-            ClientModelService.start();
-        });
+        // Model render target data is now owned by the Java model service.
+        PlayerLocator.init();
+        ClientModelService.start();
     }
 
-    @SubscribeEvent
-    public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
-        event.registerCategory(YesSteveModel.KEY_CATEGORY);
-        InputCheckUtil.configure(PlayerModelScreenKey.PLAYER_MODEL_KEY, KeyModifier.ALT);
-        event.register(PlayerModelScreenKey.PLAYER_MODEL_KEY);
+    public static void onRegisterKeyMappings() {
+        InputCheckUtil.configure(PlayerModelScreenKey.PLAYER_MODEL_KEY, InputCheckUtil.Modifier.ALT);
+        PlayerModelScreenKey.register();
 
         if (!YesSteveModel.isAvailable()) {
             return;
         }
 
-        InputCheckUtil.configure(AnimationRouletteKey.ANIMATION_ROULETTE_KEY, KeyModifier.NONE);
-        InputCheckUtil.configure(AnimationRouletteKey.LOCK_ROULETTE_KEY, KeyModifier.ALT);
-        InputCheckUtil.configure(DebugAnimationKey.DEBUG_ANIMATION_KEY, KeyModifier.ALT);
-        InputCheckUtil.configure(ExtraPlayerConfigKey.EXTRA_PLAYER_RENDER_KEY, KeyModifier.ALT);
-        event.register(AnimationRouletteKey.ANIMATION_ROULETTE_KEY);
-        event.register(AnimationRouletteKey.LOCK_ROULETTE_KEY);
-        event.register(DebugAnimationKey.DEBUG_ANIMATION_KEY);
-        event.register(ExtraPlayerConfigKey.EXTRA_PLAYER_RENDER_KEY);
-        ExtraAnimationKey.registerKeyBinding(event);
+        InputCheckUtil.configure(AnimationRouletteKey.ANIMATION_ROULETTE_KEY, InputCheckUtil.Modifier.NONE);
+        InputCheckUtil.configure(AnimationRouletteKey.LOCK_ROULETTE_KEY, InputCheckUtil.Modifier.ALT);
+        InputCheckUtil.configure(DebugAnimationKey.DEBUG_ANIMATION_KEY, InputCheckUtil.Modifier.ALT);
+        InputCheckUtil.configure(ExtraPlayerConfigKey.EXTRA_PLAYER_RENDER_KEY, InputCheckUtil.Modifier.ALT);
+        AnimationRouletteKey.register();
+        DebugAnimationKey.register();
+        ExtraPlayerConfigKey.register();
+        ExtraAnimationKey.register();
+        PlayerMoveEvent.register();
     }
 
-    @SubscribeEvent
-    public static void onRegisterGuiOverlays(RegisterGuiLayersEvent event) {
+    public static void onRegisterGuiOverlays() {
         if (!YesSteveModel.isAvailable()) {
             return;
         }
-        event.registerAboveAll(Identifier.fromNamespaceAndPath(YesSteveModel.MOD_ID, "ysm_debug_info"), DebugAnimationScreen.getGuiOverlay());
-        event.registerAboveAll(Identifier.fromNamespaceAndPath(YesSteveModel.MOD_ID, "ysm_extra_player"), new ExtraPlayerScreen());
-        event.registerAboveAll(Identifier.fromNamespaceAndPath(YesSteveModel.MOD_ID, "ysm_loading_state"), new LoadingStateScreen());
+        DebugAnimationScreen.register();
+        new ExtraPlayerScreen().register();
+        new LoadingStateScreen().register();
     }
-
 }

@@ -9,9 +9,9 @@ import com.elfmcys.ysm.client.renderer.layer.CustomPlayerElytraLayer;
 import com.elfmcys.ysm.client.renderer.layer.CustomPlayerHeadLayer;
 import com.elfmcys.ysm.client.renderer.layer.CustomPlayerItemInHandLayer;
 import com.elfmcys.ysm.event.api.SpecialPlayerRenderEvent;
+import com.elfmcys.ysm.event.api.SpecialPlayerRenderEvents;
 import com.elfmcys.ysm.geckolib3.geo.GeoReplacedEntityRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.logging.LogUtils;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -19,7 +19,6 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.common.NeoForge;
 
 public class CustomPlayerRenderer extends GeoReplacedEntityRenderer<Player, CustomPlayerEntity> {
     @SuppressWarnings("all")
@@ -46,12 +45,14 @@ public class CustomPlayerRenderer extends GeoReplacedEntityRenderer<Player, Cust
         }
 
         var event = new SpecialPlayerRenderEvent(player, cap, cap.getModelId());
-        if (NeoForge.EVENT_BUS.post(event).isCanceled()) {
+        if (SpecialPlayerRenderEvents.post(event)) {
             return false;
         }
 
+        float partialTick = net.minecraft.client.Minecraft.getInstance()
+                .getDeltaTracker().getGameTimeDeltaPartialTick(false);
         renderAnimatableEntity(cap, event.getTextureLocationOverride(), renderState.bodyRot,
-                renderState.partialTick, poseStack, bufferSource, renderState.lightCoords,
+                partialTick, poseStack, bufferSource, renderState.lightCoords,
                 cameraState.projectionMatrix);
         ((ILivingRenderer) this).ysm$submitEntityFeatures(renderState, poseStack,
                 bufferSource, cameraState);

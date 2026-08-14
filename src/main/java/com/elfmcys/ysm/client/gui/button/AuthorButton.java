@@ -92,7 +92,7 @@ public class AuthorButton extends Button {
 
     public void renderToolTip(GuiGraphicsExtractor graphics, Screen screen, int pMouseX, int pMouseY) {
         if (this.isHovered && !tooltips.isEmpty()) {
-            graphics.setComponentTooltipForNextFrame(screen.getMinecraft().font, tooltips, pMouseX, pMouseY);
+            graphics.setTooltipForNextFrame(net.minecraft.client.Minecraft.getInstance().font, tooltips, java.util.Optional.empty(), pMouseX, pMouseY);
         } else {
             if (selectedContactIndex != -1) {
                 selectedContactIndex = -1;

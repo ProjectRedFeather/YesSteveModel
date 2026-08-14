@@ -10,17 +10,27 @@
   },
   "client": [
     "client.AbstractArrowAccessor",
+    "client.AvatarRendererMixin",
     "client.BufferBuilderMixin",
+    "client.ClientKeyboardMixin",
+    "client.ClientLevelEntityMixin",
+    "client.ClientMouseMixin",
     "client.EntityRenderDispatcherMixin",
     "client.FishingHookAccessor",
+    "client.GameRendererMixin",
     "client.InventoryScreenMixin",
     "client.LivingRendererMixin",
-    "client.PauseScreenMixin"
+    "client.PauseScreenMixin",
+    "client.ScreenAccessor"
   ],
   "mixins": [
     "AbstractArrowEntityMixin",
+    "ConnectionAccessor",
     "ConnectionMixin",
+    "EntityPersistentDataMixin",
+    "LivingEntityGameplayMixin",
     "ProjectileEntityMixin",
+    "ServerCommonPacketListenerAccessor",
     "ServerPlayerMixin"
   ]
 }

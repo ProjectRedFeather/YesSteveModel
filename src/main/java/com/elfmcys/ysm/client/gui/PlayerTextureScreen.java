@@ -101,7 +101,7 @@ public class PlayerTextureScreen extends Screen {
 
         addRenderableWidget(new FlatColorButton(x + 5, y, 80, 18,
                 Component.translatable("gui.yes_steve_model.model.return"),
-                ignored -> getMinecraft().gui.setScreen(parent)));
+                ignored -> minecraft.gui.setScreen(parent)));
         addRenderableWidget(new FlatIconButton(x + 281, y + 2, 16, 16, 64, 16,
                 ignored -> animation = AnimationRegister.IDLE)
                 .setTooltips("gui.yes_steve_model.model.stop"));
@@ -211,7 +211,7 @@ public class PlayerTextureScreen extends Screen {
         var animationPageInfo = "%d/%d".formatted(animationPage + 1, maxAnimationPage + 1);
         graphics.text(font, animationPageInfo, x + 5 + (80 - font.width(animationPageInfo)) / 2,
                 y + 218, 0xFFF3EFE0);
-        renderables.stream().filter(FlatColorButton.class::isInstance).map(FlatColorButton.class::cast)
+        ((com.elfmcys.ysm.mixin.client.ScreenAccessor) this).ysm$getRenderables().stream().filter(FlatColorButton.class::isInstance).map(FlatColorButton.class::cast)
                 .forEach(button -> button.renderToolTip(graphics, this, mouseX, mouseY));
     }
 
@@ -298,7 +298,7 @@ public class PlayerTextureScreen extends Screen {
     private int page(int current, int maximum, double delta) {
         var next = delta > 0 ? Math.max(0, current - 1) : Math.min(maximum, current + 1);
         if (next != current) {
-            getMinecraft().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
         }
         return next;
     }

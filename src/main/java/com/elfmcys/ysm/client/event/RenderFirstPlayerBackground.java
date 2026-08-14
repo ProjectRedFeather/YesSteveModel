@@ -8,6 +8,7 @@ import com.elfmcys.ysm.client.model.ModelRenderTarget;
 import com.elfmcys.ysm.client.renderer.CustomPlayerRenderer;
 import com.elfmcys.ysm.config.ClientConfig;
 import com.elfmcys.ysm.event.api.SpecialPlayerRenderEvent;
+import com.elfmcys.ysm.event.api.SpecialPlayerRenderEvents;
 import com.elfmcys.ysm.util.RenderUtil;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -15,32 +16,29 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.RenderHandEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 
-@EventBusSubscriber(value = Dist.CLIENT)
 public class RenderFirstPlayerBackground {
     /**
-     * 因为 RenderHandEvent 可有几率会渲染多次，所以为了避免多次渲染，这样设计
+     * 因为手持渲染可有几率会渲染多次，所以为了避免多次渲染，这样设计
      */
     private static boolean ALREADY_RENDERED = false;
 
-    @SubscribeEvent
-    public static void onRenderLevelLase(RenderLevelStageEvent.AfterOpaqueBlocks event) {
+    private RenderFirstPlayerBackground() {
+    }
+
+    /** 世界渲染开始（由 GameRenderer.renderLevel mixin 调用）。 */
+    public static void onLevelRenderStart() {
         if (!YesSteveModel.isAvailable()) {
             return;
         }
         RenderUtil.setRenderingLevel(true);
-        AnimationParallelTicker.scheduleAll(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
+        AnimationParallelTicker.scheduleAll(
+                Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
         ALREADY_RENDERED = false;
     }
 
-    @SubscribeEvent
-    public static void afterRenderLevel(RenderLevelStageEvent.AfterLevel event) {
+    /** 世界渲染结束（由 GameRenderer.renderLevel mixin 调用）。 */
+    public static void onLevelRenderEnd() {
         if (!YesSteveModel.isAvailable()) {
             return;
         }
@@ -48,8 +46,8 @@ public class RenderFirstPlayerBackground {
         RenderUtil.setRenderingLevel(false);
     }
 
-    @SubscribeEvent
-    public static void onRenderHand(RenderHandEvent event) {
+    /** 由 GameRenderer.renderItemInHand mixin 调用。 */
+    public static void onRenderHand(PoseStack poseStack, float partialTick) {
         if (!YesSteveModel.isAvailable()) {
             return;
         }
@@ -74,27 +72,19 @@ public class RenderFirstPlayerBackground {
         if (model == null || variant == null) {
             return;
         }
-        // TODO
-        /*
-        if (!variant.armModel().hasFirstPersonBackground) {
-            return;
-        }
-         */
         CustomPlayerRenderer renderer = RegisterEntityRenderersEvent.getPlayerRenderer();
-        final PoseStack poseStack = event.getPoseStack();
         CustomPlayerEntity customPlayer = cap;
-        if (NeoForge.EVENT_BUS.post(new SpecialPlayerRenderEvent(player, customPlayer, modelId)).isCanceled()) {
+        if (SpecialPlayerRenderEvents.post(
+                new SpecialPlayerRenderEvent(player, customPlayer, modelId))) {
             return;
         }
 
         if (renderer != null) {
             poseStack.pushPose();
             if (Minecraft.getInstance().options.bobView().get()) {
-                bobView(poseStack, event.getPartialTick(), player);
+                bobView(poseStack, partialTick, player);
             }
             poseStack.translate(0, -1.5, 0);
-            // TODO
-            // NativeRenderer.renderModel(vertexConsumer, poseStack.last(), variant.armModel(), variant.armModel().getInitialState(), null, NativeRenderer.RENDER_MODE_BACKGROUND, event.getPackedLight(), OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
             poseStack.popPose();
         }
     }

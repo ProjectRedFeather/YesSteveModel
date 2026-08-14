@@ -9,27 +9,21 @@ import com.elfmcys.ysm.network.forge.ClientProtocolGateway;
 import com.elfmcys.ysm.util.InputCheckUtil;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.settings.KeyModifier;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 
 import static com.elfmcys.ysm.client.gui.AnimationRouletteScreen.addRootClassify;
 
-@EventBusSubscriber(value = Dist.CLIENT)
 public class ExtraAnimationKey {
     public static final List<KeyMapping> EXTRA_ANIMATION_KEYS = Lists.newArrayList();
 
-    @SubscribeEvent
-    public static void registerKeyBinding(RegisterKeyMappingsEvent event) {
+    public static void register() {
         if (!YesSteveModel.isAvailable()) {
             return;
         }
@@ -39,14 +33,14 @@ public class ExtraAnimationKey {
                     InputConstants.Type.KEYSYM,
                     GLFW.GLFW_KEY_UNKNOWN,
                     YesSteveModel.KEY_CATEGORY);
-            InputCheckUtil.configure(keyMapping, KeyModifier.NONE);
-            event.register(keyMapping);
+            InputCheckUtil.configure(keyMapping, InputCheckUtil.Modifier.NONE);
+            KeyMappingHelper.registerKeyMapping(keyMapping);
             EXTRA_ANIMATION_KEYS.add(keyMapping);
         }
+        ClientTickEvents.START_CLIENT_TICK.register(client -> onKeyboardInput());
     }
 
-    @SubscribeEvent
-    public static void onKeyboardInput(InputEvent.Key event) {
+    public static void onKeyboardInput() {
         if (!YesSteveModel.isAvailable()) {
             return;
         }
@@ -55,8 +49,8 @@ public class ExtraAnimationKey {
         }
         LocalPlayer player = Minecraft.getInstance().player;
         for (KeyMapping key : EXTRA_ANIMATION_KEYS) {
-            if (event.getAction() == GLFW.GLFW_PRESS && InputCheckUtil.keyIsMatch(event, key)
-                && player != null && !PlayerMoveEvent.isMoveKey(player)) {
+            if (InputCheckUtil.consumeClick(key)
+                    && player != null && !PlayerMoveEvent.isMoveKey(player)) {
                 var cap = ClientAnimatableCache.getOrCreate(player);
                 var model = cap.getModelRenderTarget();
                 int index = EXTRA_ANIMATION_KEYS.indexOf(key);

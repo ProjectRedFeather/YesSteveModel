@@ -1,21 +1,16 @@
 package com.elfmcys.ysm.config;
 
-import net.neoforged.neoforge.common.ModConfigSpec;
+import java.util.List;
 
 public class LoadingStateScreenConfig {
-    public static ModConfigSpec.BooleanValue DISABLE_LOADING_STATE_SCREEN;
-    public static ModConfigSpec.EnumValue<Position> LOADING_STATE_POSITION;
+    public static YsmConfig.BoolValue DISABLE_LOADING_STATE_SCREEN;
+    public static YsmConfig.EnumValue<Position> LOADING_STATE_POSITION;
 
-    public static void init(ModConfigSpec.Builder builder) {
-        builder.push("loading_state_screen");
-
-        builder.comment("Whether to disable loading state screen");
-        DISABLE_LOADING_STATE_SCREEN = builder.define("DisableLoadingStateScreen", false);
-
-        builder.comment("Loading state screen position");
-        LOADING_STATE_POSITION = builder.defineEnum("LoadingStatePosition", Position.TOP_CENTER);
-
-        builder.pop();
+    public static void init(List<YsmConfig.Value<?>> values, String file) {
+        DISABLE_LOADING_STATE_SCREEN = YsmConfig.bool("loading_state_screen.DisableLoadingStateScreen", false,
+                "Whether to disable loading state screen", values, file);
+        LOADING_STATE_POSITION = YsmConfig.enumeration("loading_state_screen.LoadingStatePosition",
+                Position.class, Position.TOP_CENTER, "Loading state screen position", values, file);
     }
 
     public enum Position {

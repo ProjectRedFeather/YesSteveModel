@@ -2,23 +2,22 @@ package com.elfmcys.ysm.event;
 
 import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.model.server.ServerModelService;
-import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
-import net.neoforged.neoforge.event.server.ServerStoppingEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.minecraft.server.MinecraftServer;
 
-@EventBusSubscriber
 public class ServerStartingEvent {
-    @SubscribeEvent
-    public static void onServerInit(final ServerAboutToStartEvent event) {
+    private ServerStartingEvent() {
+    }
+
+    /** ServerLifecycleEvents.SERVER_STARTING。 */
+    public static void onServerStarting(MinecraftServer server) {
         if (!YesSteveModel.isAvailable()) {
             return;
         }
-        ServerModelService.start(event.getServer());
+        ServerModelService.start(server);
     }
 
-    @SubscribeEvent
-    public static void onServerStopping(final ServerStoppingEvent event) {
+    /** ServerLifecycleEvents.SERVER_STOPPING。 */
+    public static void onServerStopping(MinecraftServer server) {
         ServerModelService.current().ifPresent(ServerModelService::close);
     }
 }

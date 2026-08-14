@@ -73,8 +73,8 @@ public final class ModelCommand {
         var selectedTexture = texture;
         Collection<ServerPlayer> targets = EntityArgument.getPlayers(context, TARGETS);
         for (var player : targets) {
-            var selection = player.getData(ModAttachments.MODEL_INFO.get());
-            var auth = player.getData(ModAttachments.AUTH_MODELS.get());
+            var selection = ModAttachments.getModelInfo(player);
+            var auth = ModAttachments.getAuthModels(player);
             if (!ignoreAuth && handle.location().rootKind().accessPolicy()
                     == AccessPolicy.SESSION_AUTHORIZED
                     && !auth.containModel(hash)) {
@@ -120,7 +120,7 @@ public final class ModelCommand {
     private static int disable(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         var disabled = BoolArgumentType.getBool(context, "value");
         for (var player : EntityArgument.getPlayers(context, TARGETS)) {
-            player.getData(ModAttachments.MODEL_INFO.get()).setDisabled(disabled);
+            ModAttachments.getModelInfo(player).setDisabled(disabled);
         }
         return Command.SINGLE_SUCCESS;
     }

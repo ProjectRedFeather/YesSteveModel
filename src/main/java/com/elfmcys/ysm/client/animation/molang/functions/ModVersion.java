@@ -1,8 +1,8 @@
 package com.elfmcys.ysm.client.animation.molang.functions;
 
+import com.elfmcys.ysm.fabric.FabricEnv;
 import com.elfmcys.ysm.molang.runtime.ExecutionContext;
 import com.elfmcys.ysm.molang.runtime.Function;
-import net.neoforged.fml.ModList;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -16,9 +16,7 @@ public class ModVersion implements Function {
             return null;
         }
 
-        return ModList.get().getModContainerById(modId)
-                .map(modContainer -> modContainer.getModInfo().getVersion().toString())
-                .orElse(null);
+        return FabricEnv.modVersion(modId).orElse(null);
     }
 
     @Override

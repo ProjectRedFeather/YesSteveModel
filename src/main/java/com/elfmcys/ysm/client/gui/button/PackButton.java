@@ -109,7 +109,7 @@ public class PackButton extends Button implements AutoCloseable {
         }
         List<Component> mutableComponents = Collections.singletonList(Component.literal(desc));
         if (this.isHovered()) {
-            graphics.setComponentTooltipForNextFrame(screen.getMinecraft().font, mutableComponents, pMouseX, pMouseY);
+            graphics.setTooltipForNextFrame(net.minecraft.client.Minecraft.getInstance().font, mutableComponents, java.util.Optional.empty(), pMouseX, pMouseY);
         }
     }
 

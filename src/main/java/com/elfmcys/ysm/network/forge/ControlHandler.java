@@ -78,7 +78,7 @@ public final class ControlHandler {
         var hashes = readHashSet(message.getModelHashes());
         if (hashes != null) context.enqueueWork(() -> {
             var player = Minecraft.getInstance().player;
-            if (player != null) player.getData(ModAttachments.AUTH_MODELS.get()).setAuthModels(hashes);
+            if (player != null) ModAttachments.getAuthModels(player).setAuthModels(hashes);
         });
         context.setPacketHandled(true);
     }
@@ -89,7 +89,7 @@ public final class ControlHandler {
         var hashes = readHashSet(message.getModelHashes());
         if (hashes != null) context.enqueueWork(() -> {
             var player = Minecraft.getInstance().player;
-            if (player != null) player.getData(ModAttachments.STAR_MODELS.get()).setStarModels(hashes);
+            if (player != null) ModAttachments.getStarModels(player).setStarModels(hashes);
         });
         context.setPacketHandled(true);
     }
@@ -102,7 +102,7 @@ public final class ControlHandler {
                 && message.getOperation() != ControlV0.StarredModelOperation.STARRED_MODEL_OPERATION_UNSPECIFIED) {
             var hash = new ModelHash(message.getModelHash().array(), 0, message.getModelHash().length());
             context.enqueueWork(() -> {
-                var capability = sender.getData(ModAttachments.STAR_MODELS.get());
+                var capability = ModAttachments.getStarModels(sender);
                 if (message.getOperation() == ControlV0.StarredModelOperation.STARRED_MODEL_OPERATION_ADD) {
                     capability.addModel(hash);
                 } else {
@@ -192,9 +192,9 @@ public final class ControlHandler {
     }
 
     private static void applyModelSelection(ServerPlayer sender, ModelHash hash, String textureId) {
-        var modelCapability = sender.getData(ModAttachments.MODEL_INFO.get());
+        var modelCapability = ModAttachments.getModelInfo(sender);
         if (ServerConfig.CAN_SWITCH_MODEL.get()) {
-            var authCapability = sender.getData(ModAttachments.AUTH_MODELS.get());
+            var authCapability = ModAttachments.getAuthModels(sender);
             ServerModelService.instance().snapshot().ifPresent(snapshot -> {
                 if (hash == null) {
                     ModelSelectionService.selectBuiltinDefault(
@@ -259,17 +259,14 @@ public final class ControlHandler {
     }
 
     private static void swing(ServerPlayer player, InteractionHand hand) {
-        ItemStack stack = player.getItemInHand(hand);
-        if (stack.isEmpty() || !stack.onEntitySwing(player, hand)) {
-            if (!player.swinging || player.swingTime >= currentSwingDuration(player) / 2 || player.swingTime < 0) {
-                player.swingTime = -1;
-                player.swinging = true;
-                player.swingingArm = hand;
-                if (player.level() instanceof ServerLevel level) {
-                    var packet = new ClientboundAnimatePacket(player, hand == InteractionHand.MAIN_HAND ? 0 : 3);
-                    ServerChunkCache chunks = level.getChunkSource();
-                    chunks.sendToTrackingPlayers(player, packet);
-                }
+        if (!player.swinging || player.swingTime >= currentSwingDuration(player) / 2 || player.swingTime < 0) {
+            player.swingTime = -1;
+            player.swinging = true;
+            player.swingingArm = hand;
+            if (player.level() instanceof ServerLevel level) {
+                var packet = new ClientboundAnimatePacket(player, hand == InteractionHand.MAIN_HAND ? 0 : 3);
+                ServerChunkCache chunks = level.getChunkSource();
+                chunks.sendToTrackingPlayers(player, packet);
             }
         }
     }

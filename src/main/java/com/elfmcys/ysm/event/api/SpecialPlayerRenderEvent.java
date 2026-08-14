@@ -3,23 +3,18 @@ package com.elfmcys.ysm.event.api;
 import com.elfmcys.ysm.client.entity.CustomPlayerEntity;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.ICancellableEvent;
 import org.jetbrains.annotations.Nullable;
 
-public class SpecialPlayerRenderEvent extends Event implements ICancellableEvent {
+/**
+ * 玩家模型渲染前派发的事件（Fabric 自研分发，替代 NeoForge Event）。
+ */
+public class SpecialPlayerRenderEvent {
     private final Player player;
     private final CustomPlayerEntity customPlayer;
     private final String modelId;
+    private boolean canceled;
     @Nullable
     private Identifier textureLocationOverride;
-
-    // 没这个方法 forge 会报错
-    public SpecialPlayerRenderEvent() {
-        player = null;
-        customPlayer = null;
-        modelId = null;
-    }
 
     public SpecialPlayerRenderEvent(Player player, CustomPlayerEntity customPlayer, String modelId) {
         this.player = player;
@@ -37,6 +32,14 @@ public class SpecialPlayerRenderEvent extends Event implements ICancellableEvent
 
     public String getModelId() {
         return modelId;
+    }
+
+    public boolean isCanceled() {
+        return canceled;
+    }
+
+    public void setCanceled(boolean canceled) {
+        this.canceled = canceled;
     }
 
     @Nullable

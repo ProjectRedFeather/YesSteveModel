@@ -30,7 +30,8 @@ public class FlatColorButton extends Button {
 
     public void renderToolTip(GuiGraphicsExtractor graphics, Screen screen, int pMouseX, int pMouseY) {
         if (this.isHovered && tooltips != null) {
-            graphics.setComponentTooltipForNextFrame(screen.getMinecraft().font, tooltips, pMouseX, pMouseY);
+            graphics.setTooltipForNextFrame(net.minecraft.client.Minecraft.getInstance().font, tooltips,
+                    java.util.Optional.empty(), pMouseX, pMouseY);
         }
     }
 

@@ -3,6 +3,7 @@ package com.elfmcys.ysm.client.renderer;
 import com.elfmcys.ysm.capability.PlayerAnimatableCapability;
 import com.elfmcys.ysm.client.entity.CustomFirstPersonArmEntity;
 import com.elfmcys.ysm.event.api.SpecialPlayerRenderEvent;
+import com.elfmcys.ysm.event.api.SpecialPlayerRenderEvents;
 import com.elfmcys.ysm.geckolib3.core.util.Color;
 import com.elfmcys.ysm.geckolib3.geo.CustomTranslucentRenderType;
 import com.elfmcys.ysm.geckolib3.geo.GeoRenderData;
@@ -16,7 +17,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.HumanoidArm;
-import net.neoforged.neoforge.common.NeoForge;
 import org.joml.Matrix4f;
 
 /**
@@ -53,7 +53,7 @@ public class CustomFirstPersonArmRenderer {
         }
 
         var renderEvent = new SpecialPlayerRenderEvent(player, cap, cap.getModelId());
-        if (NeoForge.EVENT_BUS.post(renderEvent).isCanceled()) {
+        if (SpecialPlayerRenderEvents.post(renderEvent)) {
             return false;
         }
 

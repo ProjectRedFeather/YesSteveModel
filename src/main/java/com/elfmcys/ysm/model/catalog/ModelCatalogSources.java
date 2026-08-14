@@ -1,9 +1,9 @@
 package com.elfmcys.ysm.model.catalog;
 
 import com.elfmcys.ysm.YesSteveModel;
+import com.elfmcys.ysm.fabric.FabricEnv;
 import com.mojang.logging.LogUtils;
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.loading.FMLPaths;
+import net.fabricmc.loader.api.FabricLoader;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -18,8 +18,10 @@ public final class ModelCatalogSources {
     }
 
     private static Path builtinPath(String relativePath) {
-        var contents = ModList.get().getModFileById(YesSteveModel.MOD_ID).getFile().getContents();
-        for (var root : contents.getContentRoots()) {
+        var contents = FabricLoader.getInstance().getModContainer(YesSteveModel.MOD_ID)
+                .orElseThrow(() -> new IllegalStateException("Missing mod container: " + YesSteveModel.MOD_ID))
+                .getOrigin().getPaths();
+        for (var root : contents) {
             try {
                 if (java.nio.file.Files.isRegularFile(root)) {
                     // root 是 jar 文件本体，需要当作 zip 文件系统打开
@@ -52,13 +54,13 @@ public final class ModelCatalogSources {
     }
 
     public static List<ModelCatalogSource> reloadableSources() {
-        var modelRoot = FMLPaths.GAMEDIR.get().resolve(YesSteveModel.MOD_ID);
+        var modelRoot = FabricEnv.gameDir().resolve(YesSteveModel.MOD_ID);
         return List.of(
                 new ModelCatalogSource(CatalogRootKind.CUSTOM, modelRoot.resolve("custom"), true),
                 new ModelCatalogSource(CatalogRootKind.AUTH, modelRoot.resolve("auth"), true));
     }
 
     public static Path customPath() {
-        return FMLPaths.GAMEDIR.get().resolve(YesSteveModel.MOD_ID).resolve("custom");
+        return FabricEnv.gameDir().resolve(YesSteveModel.MOD_ID).resolve("custom");
     }
 }

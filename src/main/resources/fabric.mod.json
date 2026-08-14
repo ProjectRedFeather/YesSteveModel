@@ -1,0 +1,46 @@
+{
+    "schemaVersion": 1,
+    "id": "ysm",
+    "version": "3.0.0",
+    "name": "Yes Steve Model",
+    "description": "A mod based on GeckoLib that modifies the player model",
+    "authors": [
+        "YS Group",
+        "TartaricAcid",
+        "TomatoPuddin",
+        "AryochiL"
+    ],
+    "contributors": [
+        "bernie-g (GeckoLib)",
+        "fadookie (mclib)",
+        "TT432 (helped me solve many difficult problems)",
+        "SQwatermark (helped me solve many difficult problems)"
+    ],
+    "license": "Apache-2.0",
+    "icon": "assets/ysm/texture/icon.png",
+    "environment": "*",
+    "entrypoints": {
+        "main": [
+            "com.elfmcys.ysm.fabric.YsmFabric"
+        ],
+        "client": [
+            "com.elfmcys.ysm.fabric.YsmFabricClient"
+        ]
+    },
+    "mixins": [
+        "ysm.mixins.json"
+    ],
+    "depends": {
+        "fabricloader": ">=0.19.3",
+        "minecraft": "~26.2",
+        "java": ">=25"
+    },
+    "custom": {
+        "modmenu": {
+            "links": {
+                "modmenu.website": "https://ysm.cfpa.team/",
+                "modmenu.issues": "https://github.com/YesSteveModel/YSM-Wiki-Issues/issues"
+            }
+        }
+    }
+}

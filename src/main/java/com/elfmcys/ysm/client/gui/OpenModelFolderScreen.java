@@ -24,7 +24,7 @@ public class OpenModelFolderScreen extends Screen {
             Util.getPlatform().openFile(ModelCatalogSources.customPath().toFile());
         }).bounds(x, y, 150, 20).build());
         this.addRenderableWidget(Button.builder(Component.translatable("gui.yes_steve_model.model.return"), b -> {
-            getMinecraft().gui.setScreen(this.screen);
+            minecraft.gui.setScreen(this.screen);
         }).bounds(x + 160, y, 150, 20).build());
     }
 

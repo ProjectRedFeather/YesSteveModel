@@ -51,12 +51,12 @@ public final class AuthCommand {
         }
         var hash = model.get().descriptor().modelHash();
         for (var player : EntityArgument.getPlayers(context, TARGETS)) {
-            var capability = player.getData(ModAttachments.AUTH_MODELS.get());
+            var capability = ModAttachments.getAuthModels(player);
             if (add) {
                 capability.addModel(hash);
             } else {
                 capability.removeModel(hash);
-                var selection = player.getData(ModAttachments.MODEL_INFO.get());
+                var selection = ModAttachments.getModelInfo(player);
                 if (hash.equals(selection.getModelHash())) {
                     ModelSelectionService.selectDefault(selection, snapshot);
                 }
@@ -69,7 +69,7 @@ public final class AuthCommand {
     private static int all(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         var hashes = ServerModelService.instance().snapshot().orElseThrow().models().keySet();
         for (var player : EntityArgument.getPlayers(context, TARGETS)) {
-            var capability = player.getData(ModAttachments.AUTH_MODELS.get());
+            var capability = ModAttachments.getAuthModels(player);
             hashes.forEach(capability::addModel);
             NetworkHandler.sendToClientPlayer(ControlHandler.authorizedModels(capability.getAuthModels(), 1), player);
         }
@@ -79,9 +79,9 @@ public final class AuthCommand {
     private static int clear(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         var snapshot = ServerModelService.instance().snapshot().orElseThrow();
         for (var player : EntityArgument.getPlayers(context, TARGETS)) {
-            var capability = player.getData(ModAttachments.AUTH_MODELS.get());
+            var capability = ModAttachments.getAuthModels(player);
             capability.clear();
-            var selection = player.getData(ModAttachments.MODEL_INFO.get());
+            var selection = ModAttachments.getModelInfo(player);
             var selected = selection.getModelHash();
             if (selected != null && snapshot.find(selected)
                     .map(handle -> handle.location().rootKind().accessPolicy()

@@ -13,7 +13,7 @@ public abstract class ConnectionMixin {
     @Inject(method = "setupCompression(IZ)V", at = @At("RETURN"), remap = false)
     private void ysm$configureCompressionBypass(int threshold, boolean validateDecompressed,
                                                 CallbackInfo callback) {
-        var pipeline = ((Connection) (Object) this).channel().pipeline();
+        var pipeline = ((ConnectionAccessor) this).ysm$getChannel().pipeline();
         if (threshold < 0) {
             if (pipeline.get(YsmPacketCompressionBypass.MARKER_HANDLER) != null) {
                 pipeline.remove(YsmPacketCompressionBypass.MARKER_HANDLER);

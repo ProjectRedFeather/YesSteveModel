@@ -20,7 +20,7 @@ public class DownloadScreen extends Screen {
         this.x = (width - 420) / 2;
         this.y = (height - 235) / 2;
 
-        addRenderableWidget(new FlatColorButton(x + 5, y, 80, 18, Component.translatable("gui.yes_steve_model.model.return"), (b) -> this.getMinecraft().gui.setScreen(parent)));
+        addRenderableWidget(new FlatColorButton(x + 5, y, 80, 18, Component.translatable("gui.yes_steve_model.model.return"), (b) -> this.minecraft.gui.setScreen(parent)));
     }
 
     @Override

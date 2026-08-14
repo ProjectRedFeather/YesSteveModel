@@ -24,7 +24,7 @@ public class EntityRendererReplace {
         float yaw = Mth.rotLerp(partialTick, livingEntity.yBodyRotO, livingEntity.yBodyRot);
         float headYaw = Mth.rotLerp(partialTick, livingEntity.yHeadRotO, livingEntity.yHeadRot);
 
-        boolean shouldSit = livingEntity.isPassenger() && (livingEntity.getVehicle() != null && livingEntity.getVehicle().shouldRiderSit());
+        boolean shouldSit = livingEntity.isPassenger();
         if (shouldSit && livingEntity.getVehicle() instanceof LivingEntity vehicle) {
             yaw = Mth.rotLerp(partialTick, vehicle.yBodyRotO, vehicle.yBodyRot);
 

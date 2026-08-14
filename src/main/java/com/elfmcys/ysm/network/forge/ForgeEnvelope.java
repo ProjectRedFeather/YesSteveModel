@@ -3,7 +3,6 @@ package com.elfmcys.ysm.network.forge;
 import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.network.NetworkPayload;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import us.hebi.quickbuf.ProtoMessage;
 
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -54,9 +53,9 @@ public abstract class ForgeEnvelope implements AutoCloseable, CustomPacketPayloa
         return encoded;
     }
 
-    public void handle(IPayloadContext context) {
+    public void handle(ForgePayloadContext context) {
         try {
-            handle(binding, payload, new ForgePayloadContext(context));
+            handle(binding, payload, context);
         } catch (RuntimeException error) {
             YesSteveModel.LOGGER.error("Failed to handle YSM protocol message id={} type={}",
                     binding.spec().id(), binding.spec().messageType().getSimpleName(), error);

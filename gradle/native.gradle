@@ -63,8 +63,8 @@ ext.ysmNativeLibraryPath = nativeLibraryPath
 def nativeLibraryFile = layout.file(nativeLibraryPath.map { path -> new File(path) })
 ext.ysmNativeLibraryFile = nativeLibraryFile
 
-neoForge.runs.configureEach {
-    environment.put(ysmNativeEnvironment, nativeLibraryPath)
+loom.runs.configureEach {
+    environment("${ysmNativeEnvironment}=" + nativeLibraryPath.get())
 }
 
 tasks.withType(Test).configureEach {

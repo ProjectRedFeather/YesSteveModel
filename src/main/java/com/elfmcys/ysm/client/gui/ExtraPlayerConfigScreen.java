@@ -100,8 +100,8 @@ public class ExtraPlayerConfigScreen extends Screen {
 
         graphics.pose().popMatrix();
 
-        if (getMinecraft().player != null && !ExtraPlayerScreenConfig.DISABLE_PLAYER_RENDER.get()) {
-            RenderUtil.renderExtraPlayerEntity(graphics, getMinecraft().player, this.posX, this.posY, this.scale, this.yawOffset, -500, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+        if (minecraft.player != null && !ExtraPlayerScreenConfig.DISABLE_PLAYER_RENDER.get()) {
+            RenderUtil.renderExtraPlayerEntity(graphics, minecraft.player, this.posX, this.posY, this.scale, this.yawOffset, -500, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
         }
 
         super.extractRenderState(graphics, pMouseX, pMouseY, frameDeltaTime);
@@ -160,7 +160,7 @@ public class ExtraPlayerConfigScreen extends Screen {
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        if (Character.toLowerCase((char) event.codepoint()) == RESET_KEY && getMinecraft().hasAltDown()) {
+        if (Character.toLowerCase((char) event.codepoint()) == RESET_KEY && minecraft.hasAltDown()) {
             this.reset();
         }
         return super.charTyped(event);

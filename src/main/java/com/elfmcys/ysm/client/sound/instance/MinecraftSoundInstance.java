@@ -11,6 +11,7 @@ import net.minecraft.world.entity.Entity;
 public class MinecraftSoundInstance extends AbstractTickableSoundInstance implements ICanStopSound {
     protected final Entity entity;
     protected float configuredVolume = 1.0f;
+    private boolean stopped;
 
     public MinecraftSoundInstance(SoundEvent soundEvent, Entity entity) {
         super(soundEvent, SoundSource.PLAYERS, SoundInstance.createUnseededRandom());
@@ -47,10 +48,16 @@ public class MinecraftSoundInstance extends AbstractTickableSoundInstance implem
 
     @Override
     public void setStopped() {
+        this.stopped = true;
         this.stop();
         Minecraft.getInstance().execute(() -> {
             Minecraft.getInstance().getSoundManager().stop(this);
         });
+    }
+
+    @Override
+    public boolean isStopped() {
+        return stopped;
     }
 
     public void setLooping(boolean looping) {

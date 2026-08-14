@@ -4,34 +4,32 @@ import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.client.gui.overlay.DebugAnimationScreen;
 import com.elfmcys.ysm.util.InputCheckUtil;
 import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import org.lwjgl.glfw.GLFW;
 
-
-@EventBusSubscriber(value = Dist.CLIENT)
 public class DebugAnimationKey {
     public static final KeyMapping DEBUG_ANIMATION_KEY = new KeyMapping("key.yes_steve_model.debug_animation.desc",
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B,
             YesSteveModel.KEY_CATEGORY);
 
-    @SubscribeEvent
-    public static void onKeyboardInput(InputEvent.Key event) {
+    public static void register() {
+        KeyMappingHelper.registerKeyMapping(DEBUG_ANIMATION_KEY);
+        ClientTickEvents.START_CLIENT_TICK.register(client -> onKeyboardInput());
+    }
+
+    public static void onKeyboardInput() {
         if (!YesSteveModel.isAvailable()) {
             return;
         }
-        if (!InputCheckUtil.isInGame()) {
+        if (!InputCheckUtil.consumeClick(DEBUG_ANIMATION_KEY)) {
             return;
         }
-        if (event.getAction() == GLFW.GLFW_PRESS && InputCheckUtil.keyIsMatch(event, DEBUG_ANIMATION_KEY)) {
-            if (!DebugAnimationScreen.isEnabled()) {
-                DebugAnimationScreen.enable();
-            } else {
-                DebugAnimationScreen.disable();
-            }
+        if (!DebugAnimationScreen.isEnabled()) {
+            DebugAnimationScreen.enable();
+        } else {
+            DebugAnimationScreen.disable();
         }
     }
 }

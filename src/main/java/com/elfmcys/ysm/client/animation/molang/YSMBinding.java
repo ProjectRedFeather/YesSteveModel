@@ -48,9 +48,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforgespi.language.IModInfo;
-import net.neoforged.neoforge.common.NeoForgeMod;
+import net.fabricmc.loader.api.FabricLoader;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.Comparator;
@@ -158,7 +156,7 @@ public class YSMBinding extends ContextBinding {
 
         playerVar("block_reach", ctx -> ctx.entity().getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE));
         playerVar("entity_reach", ctx -> ctx.entity().getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE));
-        playerVar("swim_speed", ctx -> ctx.entity().getAttributeValue(NeoForgeMod.SWIM_SPEED));
+        playerVar("swim_speed", ctx -> ctx.entity().getAttributeValue(Attributes.WATER_MOVEMENT_EFFICIENCY));
         playerVar("entity_gravity", ctx -> ctx.entity().getAttributeValue(Attributes.GRAVITY));
         playerVar("step_height_addition", ctx -> ctx.entity().getAttributeValue(Attributes.STEP_HEIGHT));
         playerVar("nametag_distance", ctx -> Entity.DEFAULT_NAME_TAG_DISTANCE);
@@ -362,10 +360,13 @@ public class YSMBinding extends ContextBinding {
             return null;
         }
 
-        ModList.get().getMods().stream().sorted(Comparator.comparing(IModInfo::getDisplayName)).forEach(mod -> {
-            context.debugPrint(Component.literal("Mod: display ").append(ComponentUtils.copyOnClickText(mod.getDisplayName()))
-                    .append(Component.literal("  id ").append(ComponentUtils.copyOnClickText(mod.getModId()))));
-        });
+        FabricLoader.getInstance().getAllMods().stream()
+                .sorted(Comparator.comparing(mod -> mod.getMetadata().getName()))
+                .forEach(mod -> {
+                    var metadata = mod.getMetadata();
+                    context.debugPrint(Component.literal("Mod: display ").append(ComponentUtils.copyOnClickText(metadata.getName()))
+                            .append(Component.literal("  id ").append(ComponentUtils.copyOnClickText(metadata.getId()))));
+                });
         return null;
     }
 

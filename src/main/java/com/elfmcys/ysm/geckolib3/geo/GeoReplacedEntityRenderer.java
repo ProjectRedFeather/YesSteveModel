@@ -71,9 +71,6 @@ public abstract class GeoReplacedEntityRenderer<TEntity extends LivingEntity, T 
                                        Matrix4fc projection) {
         final TEntity entity = animatableEntity.getEntity();
         AvatarRenderState renderState = createRenderState(entity, partialTick);
-        var preEvent = new net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<>(renderState, this, partialTick, poseStack, bufferSource);
-        if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(preEvent).isCanceled())
-            return;
         var mc = Minecraft.getInstance();
         var data = animatableEntity.update(partialTick);
         if (data != null && mc.player != null) {
@@ -132,8 +129,6 @@ public abstract class GeoReplacedEntityRenderer<TEntity extends LivingEntity, T 
             }
         }
 
-        var postEvent = new net.neoforged.neoforge.client.event.RenderLivingEvent.Post<>(renderState, this, partialTick, poseStack, bufferSource);
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(postEvent);
     }
 
     protected void renderLayer(PoseStack poseStack, SubmitNodeCollector buffer, T animatable, GeoRenderData renderData, int packedLight, int overlay) {

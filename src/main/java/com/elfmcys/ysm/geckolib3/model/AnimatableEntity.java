@@ -278,7 +278,7 @@ public abstract class AnimatableEntity<TEntity extends Entity> {
         int entityTickCount = this instanceof IPreviewEntity ? ClientTickEvent.getTickCount() : entity.tickCount;
         float realPartialTicks = partialTicks != 1f ? partialTicks : Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
 
-        boolean shouldSit = entity.isPassenger() && (entity.getVehicle() != null && entity.getVehicle().shouldRiderSit());
+        boolean shouldSit = entity.isPassenger();
         float limbSwingAmount = 0;
         float limbSwing = 0;
 

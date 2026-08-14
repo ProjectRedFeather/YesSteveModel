@@ -1,5 +1,6 @@
 package com.elfmcys.ysm.util;
 
+import com.elfmcys.ysm.fabric.FabricEnv;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
@@ -8,9 +9,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.network.chat.Component;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -23,7 +21,7 @@ public class CommandUtil {
 
     // 是否为单人模式，或联机模式下的房主
     public static boolean isLocalPlayer(Entity player) {
-        return player != null && FMLEnvironment.getDist() == Dist.CLIENT && player.getUUID().equals(Minecraft.getInstance().getUser().getProfileId());
+        return player != null && FabricEnv.isClient() && player.getUUID().equals(Minecraft.getInstance().getUser().getProfileId());
     }
 
     private static boolean hasPermissionLevel(Entity source, int level) {
@@ -57,7 +55,15 @@ public class CommandUtil {
     }
 
     public static void sendAsyncFeedback(@Nullable final CommandSourceStack oldSource, final Component feedbackMsg, final boolean allowLogging) {
-        final MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        final MinecraftServer server;
+        if (oldSource != null && oldSource.getServer() != null) {
+            server = oldSource.getServer();
+        } else if (FabricEnv.isClient()) {
+            // 客户端整合服（单人/局域网）；联机客户端无服务器则直接返回
+            server = Minecraft.getInstance().getSingleplayerServer();
+        } else {
+            return;
+        }
         if (server == null) {
             return;
         }

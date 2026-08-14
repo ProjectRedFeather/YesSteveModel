@@ -79,7 +79,9 @@ public class EntityRenderDispatcherMixin {
         if (customRenderer == null) {
             return true;
         }
-        customRenderer.renderAnimatableEntity(preview, avatarState.bodyRot, avatarState.partialTick,
+        float partialTick = net.minecraft.client.Minecraft.getInstance()
+                .getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        customRenderer.renderAnimatableEntity(preview, avatarState.bodyRot, partialTick,
                 poseStack, submitNodeCollector, avatarState.lightCoords,
                 cameraState.projectionMatrix);
         return false;

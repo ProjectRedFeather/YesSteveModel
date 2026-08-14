@@ -12,18 +12,13 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.synchronization.SuggestionProviders;
+import com.elfmcys.ysm.fabric.FabricEnv;
 import net.minecraft.resources.Identifier;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.loading.FMLEnvironment;
 
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-@EventBusSubscriber
 @SuppressWarnings("removal")
 public final class CommandRegistry {
     public static final SuggestionProvider<CommandSourceStack> ALL_MODELS = SuggestionProviders.register(Identifier.fromNamespaceAndPath(YesSteveModel.MOD_ID, "models"), (source, builder) -> {
@@ -40,7 +35,7 @@ public final class CommandRegistry {
 
     public static final SuggestionProvider<CommandSourceStack> ALL_ANIMATIONS = SuggestionProviders.register(Identifier.fromNamespaceAndPath(YesSteveModel.MOD_ID, "animations"), (source, builder) -> {
         if (source.getSource() instanceof SharedSuggestionProvider) {
-            if (FMLEnvironment.getDist() == Dist.DEDICATED_SERVER) {
+            if (FabricEnv.isDedicatedServer()) {
                 // Fixme: 应该为服务器后台也添加提示功能
                 return Suggestions.empty();
             } else {
@@ -71,16 +66,16 @@ public final class CommandRegistry {
         return Suggestions.empty();
     });
 
-    @SubscribeEvent
-    public static void onServerStaring(RegisterCommandsEvent event) {
+    /** CommandRegistrationCallback.EVENT 调用。 */
+    public static void registerCommands(com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack> dispatcher) {
         if (!YesSteveModel.isAvailable()) {
-            RootCommand.registerPlaceholder(event.getDispatcher());
+            RootCommand.registerPlaceholder(dispatcher);
             return;
         }
 
-        RootCommand.register(event.getDispatcher());
-        if (FMLEnvironment.getDist() == Dist.CLIENT) {
-            ClientRootCommand.register(event.getDispatcher());
+        RootCommand.register(dispatcher);
+        if (FabricEnv.isClient()) {
+            ClientRootCommand.register(dispatcher);
         }
     }
 

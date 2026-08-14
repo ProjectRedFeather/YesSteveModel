@@ -121,11 +121,11 @@ public final class CatalogModelButton extends Button implements AutoCloseable {
         var lines = CatalogModelTooltipFormatter.format(input, hasShiftDown(), I18n::get);
         var wrapped = new ArrayList<FormattedCharSequence>();
         for (var line : lines) {
-            wrapped.addAll(screen.getMinecraft().font.split(
+            wrapped.addAll(net.minecraft.client.Minecraft.getInstance().font.split(
                     Component.literal(line.text()).withStyle(line.color()),
                     CatalogModelTooltipFormatter.MAX_WIDTH));
         }
-        graphics.setTooltipForNextFrame(screen.getMinecraft().font, wrapped, mouseX, mouseY);
+        graphics.setTooltipForNextFrame(net.minecraft.client.Minecraft.getInstance().font, wrapped, mouseX, mouseY);
     }
 
     @Override
@@ -183,7 +183,7 @@ public final class CatalogModelButton extends Button implements AutoCloseable {
         }
         var player = Minecraft.getInstance().player;
         if (player != null) {
-            var stars = player.getData(ModAttachments.STAR_MODELS.get());
+            var stars = ModAttachments.getStarModels(player);
             if (stars.containModel(entry.modelHash())) {
                 graphics.blit(RenderPipelines.GUI_TEXTURED, ICON, getX() + width - 14, getY(), 16, 0, 16, 16, 256, 256);
             }

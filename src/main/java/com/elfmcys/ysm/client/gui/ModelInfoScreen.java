@@ -125,17 +125,17 @@ public class ModelInfoScreen extends Screen {
             y += 25;
         }
         addRenderableWidget(new FlatColorButton(this.x + 310, y, 85, 20, Component.translatable("gui.yes_steve_model.model.return"), (b) -> {
-            this.getMinecraft().gui.setScreen(parent);
+            this.minecraft.gui.setScreen(parent);
         }));
     }
 
     private void openUrl(@Nullable String homeUrl) {
         if (homeUrl != null && StringUtils.isNoneBlank(homeUrl)) {
-            this.getMinecraft().gui.setScreen(new ConfirmLinkScreen(yes -> {
+            this.minecraft.gui.setScreen(new ConfirmLinkScreen(yes -> {
                 if (yes) {
                     Util.getPlatform().openUri(homeUrl);
                 }
-                this.getMinecraft().gui.setScreen(this);
+                this.minecraft.gui.setScreen(this);
             }, homeUrl, true));
         }
     }
@@ -212,7 +212,7 @@ public class ModelInfoScreen extends Screen {
             }
         }
 
-        this.renderables.stream().filter(r -> r instanceof AuthorButton)
+        ((com.elfmcys.ysm.mixin.client.ScreenAccessor) this).ysm$getRenderables().stream().filter(r -> r instanceof AuthorButton)
                 .forEach(r -> ((AuthorButton) r).renderToolTip(graphics, this, mouseX, mouseY));
     }
 

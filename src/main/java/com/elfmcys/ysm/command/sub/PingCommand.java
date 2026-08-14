@@ -1,6 +1,6 @@
 package com.elfmcys.ysm.command.sub;
 
-import com.elfmcys.ysm.YesSteveModel;
+import com.elfmcys.ysm.fabric.FabricEnv;
 import com.elfmcys.ysm.network.NetworkHandler;
 import com.elfmcys.ysm.network.forge.HandshakeHandler;
 import com.mojang.brigadier.Command;
@@ -10,7 +10,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
-import net.neoforged.fml.ModList;
 
 public class PingCommand {
     private static final String MOLANG_NAME = "ping";
@@ -22,7 +21,7 @@ public class PingCommand {
 
     private static int ping(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         var player = ctx.getSource().getPlayerOrException();
-        player.sendSystemMessage(Component.translatable("message.yes_steve_model.client.ping_result", ModList.get().getModFileById(YesSteveModel.MOD_ID).versionString()));
+        player.sendSystemMessage(Component.translatable("message.yes_steve_model.client.ping_result", FabricEnv.modVersion()));
         if (!NetworkHandler.isPlayerChannelPresent(player)) {
             HandshakeHandler.sendServerHello(player);
         }
