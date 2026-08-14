@@ -210,6 +210,11 @@ public class CustomTexture extends AbstractTexture {
         if (task != null) {
             task.cancel(true);
         }
+        // close() 释放了 GL 纹理（super.close() 会把 texture/textureView 置 null），
+        // 但 initialized 不会因此重置。若该对象之后被重新注册（断线重连后模型重载
+        // 时可能复用同一纹理对象），initialize() 会因为 initialized==true 直接返回，
+        // 不再创建 GL 纹理，渲染时只能拿到 1x1 占位纹理（表现为"一坨没有贴图"）。
+        initialized = false;
         super.close();
     }
 

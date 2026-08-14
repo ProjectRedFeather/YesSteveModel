@@ -23,7 +23,10 @@ import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import java.time.Duration;
 import java.util.HashSet;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 public final class PlayerStateHandler {
@@ -31,8 +34,34 @@ public final class PlayerStateHandler {
     private static final int MAX_VARIABLE_NAME_BYTES = 32;
     private static final int MAX_ANIMATION_ID_BYTES = 256;
     private static final Int2LongOpenHashMap CLIENT_REVISIONS = new Int2LongOpenHashMap();
+    private static final long PENDING_FULL_MAX_AGE_NANOS = Duration.ofSeconds(30).toNanos();
+    /** 实体尚未加载时暂存的 authoritative FULL 更新（断线重连修复）。 */
+    private static final Map<Integer, PendingFull> PENDING_FULL_UPDATES = new ConcurrentHashMap<>();
 
     private PlayerStateHandler() {
+    }
+
+    /** 重放暂存的 FULL 更新（实体出现后调用，客户端 tick 驱动）。 */
+    public static void retryPendingUpdates() {
+        if (PENDING_FULL_UPDATES.isEmpty()) {
+            return;
+        }
+        var now = System.nanoTime();
+        PENDING_FULL_UPDATES.entrySet().removeIf(entry -> {
+            var pending = entry.getValue();
+            if (now - pending.queuedAt() > PENDING_FULL_MAX_AGE_NANOS) {
+                return true;
+            }
+            var level = Minecraft.getInstance().level;
+            if (level != null && level.getEntity(entry.getKey()) instanceof Player) {
+                applyClientUpdate(pending.update());
+                return true;
+            }
+            return false;
+        });
+    }
+
+    private record PendingFull(PlayerStateV0.PlayerStateUpdate update, long queuedAt) {
     }
 
     public static PlayerStateV0.PlayerStateUpdate newFull(ServerPlayer player,
@@ -286,6 +315,14 @@ public final class PlayerStateHandler {
         var entityId = update.getSubject().getEntityId();
         var level = Minecraft.getInstance().level;
         if (level == null || !(level.getEntity(entityId) instanceof Player player)) {
+            // 断线重连时服务器在 ClientHello 阶段就立即发送 authoritative FULL，
+            // 而客户端此时往往还在加载世界（level 为 null 或玩家实体尚未注册）。
+            // 直接丢弃会让玩家模型永远停留在卸载后的默认状态（表现为模型不恢复
+            // 渲染）；FULL 更新没有增量基线，不能重放成 delta，只能整条暂存，
+            // 等实体出现后由 retryPendingUpdates() 补放。
+            if (update.getMode() == CommonV0.StateWriteMode.STATE_WRITE_MODE_FULL) {
+                PENDING_FULL_UPDATES.put(entityId, new PendingFull(update, System.nanoTime()));
+            }
             return;
         }
         if (CLIENT_REVISIONS.containsKey(entityId)

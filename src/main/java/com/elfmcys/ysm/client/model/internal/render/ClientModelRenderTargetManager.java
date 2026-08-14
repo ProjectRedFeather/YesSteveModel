@@ -168,6 +168,10 @@ public final class ClientModelRenderTargetManager implements AutoCloseable {
         preloadAllSession = false;
         pinAllSession = false;
         renderTargets.clearSession();
+        // 会话边界重置失败记录。本地模型的内容版本跨会话保持不变（backing 身份
+        // 不变），若断开期间的加载失败被冻结在旧版本上，重连后同一版本的请求会
+        // 永远命中冻结失败而不再重试，表现为模型"压根不渲染"。
+        failures.clear();
     }
 
     public void tick() {

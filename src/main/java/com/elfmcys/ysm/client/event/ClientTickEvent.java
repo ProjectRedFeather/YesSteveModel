@@ -6,6 +6,7 @@ import com.elfmcys.ysm.client.model.ClientModelService;
 import com.elfmcys.ysm.client.sound.decoder.DecoderManager;
 import com.elfmcys.ysm.client.texture.CustomTextureManager;
 import com.elfmcys.ysm.network.forge.ClientProtocolGateway;
+import com.elfmcys.ysm.network.forge.PlayerStateHandler;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 
@@ -35,6 +36,9 @@ public class ClientTickEvent {
         if (player != null) {
             var capability = ClientAnimatableCache.getOrCreate(player);
             capability.handleRoamingVarsChanges();
+            // 重放断线重连时因世界尚未加载而被暂存的 authoritative FULL 更新，
+            // 否则玩家模型会一直停留在卸载后的默认状态。
+            PlayerStateHandler.retryPendingUpdates();
             ClientProtocolGateway.tick(player, capability);
         }
     }

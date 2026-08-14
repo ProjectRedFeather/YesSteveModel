@@ -14,6 +14,7 @@
     "client.BufferBuilderMixin",
     "client.ClientKeyboardMixin",
     "client.ClientLevelEntityMixin",
+    "client.ClientRespawnMixin",
     "client.ClientMouseMixin",
     "client.EntityRenderDispatcherMixin",
     "client.FishingHookAccessor",

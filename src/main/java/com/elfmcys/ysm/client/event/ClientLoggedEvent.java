@@ -29,7 +29,13 @@ public class ClientLoggedEvent {
 
     public static void onPlayerLoggedIn(Connection connection) {
         if (LOGGED_IN) {
-            return;
+            // 上一次连接的 DISCONNECT 可能没有触发（异常断开、事件丢失或乱序），
+            // 会话状态残留。若直接返回，本次连接永远不会重新握手，模型目录与玩家
+            // 模型都停留在卸载后的空状态（表现为模型完全不渲染）。这里先把残留的
+            // 旧会话按断开流程清理掉，再按新连接重新建立会话。
+            YesSteveModel.LOGGER.warn(
+                    "YSM client joined while a previous session was still active; resetting the stale session");
+            onPlayerLoggedOut();
         }
         if (!YesSteveModel.isAvailable()) {
             LOGGED_IN = true;
