@@ -19,7 +19,7 @@ public class PlayerModelScreenKey {
     public static final KeyMapping PLAYER_MODEL_KEY = new KeyMapping("key.yes_steve_model.player_model.desc",
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_Y,
-            YesSteveModel.KEY_CATEGORY);
+            YesSteveModel.keyCategory());
 
     public static void register() {
         KeyMappingHelper.registerKeyMapping(PLAYER_MODEL_KEY);

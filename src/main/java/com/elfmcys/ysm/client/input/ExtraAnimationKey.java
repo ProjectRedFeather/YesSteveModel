@@ -32,7 +32,7 @@ public class ExtraAnimationKey {
             KeyMapping keyMapping = new KeyMapping(name,
                     InputConstants.Type.KEYSYM,
                     GLFW.GLFW_KEY_UNKNOWN,
-                    YesSteveModel.KEY_CATEGORY);
+                    YesSteveModel.keyCategory());
             InputCheckUtil.configure(keyMapping, InputCheckUtil.Modifier.NONE);
             KeyMappingHelper.registerKeyMapping(keyMapping);
             EXTRA_ANIMATION_KEYS.add(keyMapping);

@@ -12,7 +12,7 @@ import org.lwjgl.glfw.GLFW;
 public class DebugAnimationKey {
     public static final KeyMapping DEBUG_ANIMATION_KEY = new KeyMapping("key.yes_steve_model.debug_animation.desc",
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B,
-            YesSteveModel.KEY_CATEGORY);
+            YesSteveModel.keyCategory());
 
     public static void register() {
         KeyMappingHelper.registerKeyMapping(DEBUG_ANIMATION_KEY);

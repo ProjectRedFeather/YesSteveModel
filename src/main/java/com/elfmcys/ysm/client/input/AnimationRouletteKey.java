@@ -17,12 +17,12 @@ public class AnimationRouletteKey {
     public static final KeyMapping ANIMATION_ROULETTE_KEY = new KeyMapping("key.yes_steve_model.animation_roulette.desc",
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_Z,
-            YesSteveModel.KEY_CATEGORY);
+            YesSteveModel.keyCategory());
 
     public static final KeyMapping LOCK_ROULETTE_KEY = new KeyMapping("key.yes_steve_model.lock_roulette.desc",
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_L,
-            YesSteveModel.KEY_CATEGORY);
+            YesSteveModel.keyCategory());
 
     public static void register() {
         KeyMappingHelper.registerKeyMapping(ANIMATION_ROULETTE_KEY);

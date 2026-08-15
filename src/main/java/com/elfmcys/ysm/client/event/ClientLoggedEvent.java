@@ -78,7 +78,7 @@ public class ClientLoggedEvent {
                 if (player != null && player.connection.isAcceptingMessages()
                         && session.requestedMode() == SessionMode.AUTO
                         && session.activeMode().orElse(null) == ActiveSessionMode.LOCAL_ONLY
-                        && !NetworkHandler.isChannelPresent(((com.elfmcys.ysm.mixin.ServerCommonPacketListenerAccessor) player.connection).ysm$getConnection())) {
+                        && !NetworkHandler.isChannelPresent(player.connection.getConnection())) {
                     player.sendSystemMessage(Component.translatable("message.yes_steve_model.client.server_not_found"));
                 }
             });

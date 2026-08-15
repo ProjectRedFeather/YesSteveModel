@@ -14,7 +14,7 @@ public class ExtraPlayerConfigKey {
     public static final KeyMapping EXTRA_PLAYER_RENDER_KEY = new KeyMapping("key.yes_steve_model.open_extra_player_render.desc",
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_P,
-            YesSteveModel.KEY_CATEGORY);
+            YesSteveModel.keyCategory());
 
     public static void register() {
         KeyMappingHelper.registerKeyMapping(EXTRA_PLAYER_RENDER_KEY);

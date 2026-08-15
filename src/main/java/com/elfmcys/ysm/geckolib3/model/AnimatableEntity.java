@@ -364,7 +364,14 @@ public abstract class AnimatableEntity<TEntity extends Entity> {
         animationEvent.renderTicks = this.seekTime;
 
         if (!animationProcessor.isModelEmpty()) {
-            currentFrameShouldTick |= rateLimiter.request(seekTime / 20);
+            // 速率限制的时间基准必须是游戏时间（frameTime），而不是 seekTime：
+            // seekTime 只有在动画真正 tick 时才会前进，一旦动画因模型重载/世界
+            // 冻结等原因短暂停摆（如死亡重生时的 resetGeoModel + 关卡冻结），
+            // 以 seekTime 为时间基准的限速器会永久锁死（aggregate 永远凑不够
+            // interval），动画从此再也不 tick —— 表现为重生后模型僵直、骨骼定格
+            // 在受伤瞬间的姿态。frameTime 由实体 tickCount 驱动，停摆恢复后会
+            // 继续前进，限速器不会锁死。
+            currentFrameShouldTick |= rateLimiter.request(frameTime / 20);
             var shouldUpdate = (currentFrameShouldTick && !currentFrameTicked) || lastMutableRender || mutableRender;
             var shouldTick = (!mutableRender || (seekTime == 0 && !currentFrameTicked)) && currentFrameShouldTick && !currentFrameTicked;
             recoverLastCodedAnimation(lastFrameUpdated);
