@@ -114,10 +114,14 @@ dependencies {
     compileOnly 'org.jetbrains:annotations:26.0.1'
 
     ysmImplementation 'us.hebi.quickbuf:quickbuf-runtime:1.4'
+    // maven-artifact（DefaultArtifactVersion）在模型格式版本解析中每次启动都会用到，
+    // 必须打进 shadow jar；javax.annotation-api 同样需要（Fabric 不提供）。
+    // NeoForge 环境里这些依赖由环境传递提供，Fabric 下显式声明并随包分发。
+    ysmImplementation 'org.apache.maven:maven-artifact:3.9.9'
+    ysmImplementation 'javax.annotation:javax.annotation-api:1.3.2'
+    // snakeyaml 由 Minecraft 自身提供（minecraft.jar 内含 org.yaml.snakeyaml），
+    // 只保留在开发期 classpath，不打包避免重复类。
     implementation 'org.yaml:snakeyaml:2.2'
-    // NeoForge 环境传递提供的依赖，Fabric 需显式声明
-    implementation 'org.apache.maven:maven-artifact:3.9.9'
-    implementation 'javax.annotation:javax.annotation-api:1.3.2'
 
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
