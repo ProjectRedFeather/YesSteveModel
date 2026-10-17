@@ -7,6 +7,7 @@ import com.elfmcys.ysm.client.gui.AnimationRouletteScreen;
 import com.elfmcys.ysm.info.ModelProperties;
 import com.elfmcys.ysm.network.forge.ClientProtocolGateway;
 import com.elfmcys.ysm.util.InputCheckUtil;
+import com.elfmcys.ysm.util.InputConstantsCompat;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -14,7 +15,6 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 
@@ -30,8 +30,8 @@ public class ExtraAnimationKey {
         for (int i = 0; i <= 7; i++) {
             String name = String.format("key.yes_steve_model.extra_animation.%d.desc", i);
             KeyMapping keyMapping = new KeyMapping(name,
-                    InputConstants.Type.KEYSYM,
-                    GLFW.GLFW_KEY_UNKNOWN,
+                    InputConstantsCompat.keyType(),
+                    InputConstantsCompat.unknown(),
                     YesSteveModel.keyCategory());
             InputCheckUtil.configure(keyMapping, InputCheckUtil.Modifier.NONE);
             KeyMappingHelper.registerKeyMapping(keyMapping);

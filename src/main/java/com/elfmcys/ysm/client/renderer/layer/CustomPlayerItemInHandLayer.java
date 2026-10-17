@@ -44,7 +44,7 @@ public class CustomPlayerItemInHandLayer extends GeoLayerRenderer<CustomPlayerEn
     protected void renderArmWithItem(LivingEntity livingEntity, ItemStack itemStack, ItemDisplayContext displayContext, HumanoidArm arm, PoseStack poseStack, SubmitNodeCollector collector, int packedLight) {
         if (!itemStack.isEmpty()) {
             poseStack.translate(0, -0.0625, -0.1);
-            poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
+            poseStack.rotate(Axis.XP.rotationDegrees(-90.0F));
             ItemStackRenderState state = new ItemStackRenderState();
             this.itemModelResolver.updateForLiving(state, itemStack, displayContext, livingEntity);
             state.submit(poseStack, collector, packedLight, OverlayTexture.NO_OVERLAY, 0);

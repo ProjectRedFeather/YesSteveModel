@@ -24,12 +24,10 @@ import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.effect.MobEffectUtil;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.SwingAnimation;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Set;
@@ -259,21 +257,15 @@ public final class ControlHandler {
     }
 
     private static void swing(ServerPlayer player, InteractionHand hand) {
-        if (!player.swinging || player.swingTime >= currentSwingDuration(player) / 2 || player.swingTime < 0) {
-            player.swingTime = -1;
-            player.swinging = true;
-            player.swingingArm = hand;
-            if (player.level() instanceof ServerLevel level) {
-                var packet = new ClientboundAnimatePacket(player, hand == InteractionHand.MAIN_HAND ? 0 : 3);
-                ServerChunkCache chunks = level.getChunkSource();
-                chunks.sendToTrackingPlayers(player, packet);
-            }
+        // 26.3 把 swinging/swingTime/swingingArm 三个字段收进了 SwingDescription record，
+        // 原先"直接改字段来起手"的写法不再存在，改用 vanilla 的 swing() 触发。
+        // swing() 自带"当前还在前半程就不打断"的判定，等价于旧代码的
+        // !swinging || swingTime >= duration/2 || swingTime < 0 条件。
+        var swing = player.swing(hand, SwingAnimation.DEFAULT, true);
+        if (swing && player.level() instanceof ServerLevel level) {
+            var packet = new ClientboundAnimatePacket(player, hand == InteractionHand.MAIN_HAND ? 0 : 3);
+            ServerChunkCache chunks = level.getChunkSource();
+            chunks.sendToTrackingPlayers(player, packet);
         }
-    }
-
-    private static int currentSwingDuration(LivingEntity entity) {
-        if (MobEffectUtil.hasDigSpeed(entity)) return 6 - (1 + MobEffectUtil.getDigSpeedAmplification(entity));
-        return entity.hasEffect(MobEffects.MINING_FATIGUE)
-                ? 6 + (1 + entity.getEffect(MobEffects.MINING_FATIGUE).getAmplifier()) * 2 : 6;
     }
 }

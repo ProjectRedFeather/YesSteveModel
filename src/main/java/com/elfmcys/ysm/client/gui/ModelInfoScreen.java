@@ -1,5 +1,6 @@
 package com.elfmcys.ysm.client.gui;
 
+import com.elfmcys.ysm.util.ExternalLinkUtil;
 import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.client.gui.button.AuthorButton;
 import com.elfmcys.ysm.client.gui.button.FlatColorButton;
@@ -131,12 +132,16 @@ public class ModelInfoScreen extends Screen {
 
     private void openUrl(@Nullable String homeUrl) {
         if (homeUrl != null && StringUtils.isNoneBlank(homeUrl)) {
+            var link = ExternalLinkUtil.parseUri(homeUrl);
+            if (link == null) {
+                return;
+            }
             this.minecraft.gui.setScreen(new ConfirmLinkScreen(yes -> {
                 if (yes) {
-                    Util.getPlatform().openUri(homeUrl);
+                    ExternalLinkUtil.openConfirmed(link);
                 }
                 this.minecraft.gui.setScreen(this);
-            }, homeUrl, true));
+            }, link, true));
         }
     }
 

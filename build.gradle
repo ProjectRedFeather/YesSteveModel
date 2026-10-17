@@ -13,7 +13,7 @@ plugins {
     id 'java-library'
     id 'idea'
     id 'maven-publish'
-    id 'fabric-loom' version '1.16.2'
+    id 'fabric-loom' version '1.17.21'
     id 'com.google.protobuf' version '0.9.4'
     id 'com.gradleup.shadow' version '9.4.1'
 }
@@ -44,6 +44,9 @@ loom {
             runDir 'run/client_a'
             vmArg '-XX:+IgnoreUnrecognizedVMOptions'
             vmArg '-XX:+AllowEnhancedClassRedefinition'
+            // 临时调试：自动进入存档（验证后删除）
+            programArg '--quickPlaySingleplayer'
+            programArg 'New World'
         }
         server {
             server()
@@ -87,6 +90,20 @@ repositories {
     maven {
         name = "Fabric"
         url = "https://maven.fabricmc.net/"
+    }
+    // 本地优先：maven.fabricmc.net 在部分网络下极慢，先命中本地已下好的构件。
+    // 目录不存在时静默跳过，不影响正常解析；可用 YSM_LOCAL_MAVEN 覆盖路径。
+    maven {
+        name = "YsmLocalFabricMirror"
+        url = new File(System.getenv('YSM_LOCAL_MAVEN')
+                ?: "${System.getProperty('user.home')}/ysm-local-maven").toURI()
+        metadataSources {
+            mavenPom()
+            artifact()
+        }
+        content {
+            includeGroupByRegex 'net\\.fabricmc.*'
+        }
     }
 }
 

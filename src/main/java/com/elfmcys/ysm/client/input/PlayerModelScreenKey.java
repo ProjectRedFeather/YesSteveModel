@@ -8,17 +8,17 @@ import com.elfmcys.ysm.config.ClientConfig;
 import com.elfmcys.ysm.config.ServerConfig;
 import com.elfmcys.ysm.network.NetworkHandler;
 import com.elfmcys.ysm.util.InputCheckUtil;
+import com.elfmcys.ysm.util.InputConstantsCompat;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
 
 public class PlayerModelScreenKey {
     public static final KeyMapping PLAYER_MODEL_KEY = new KeyMapping("key.yes_steve_model.player_model.desc",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_Y,
+            InputConstantsCompat.keyType(),
+            InputConstantsCompat.keyY(),
             YesSteveModel.keyCategory());
 
     public static void register() {

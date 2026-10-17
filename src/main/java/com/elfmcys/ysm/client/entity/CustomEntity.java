@@ -229,6 +229,25 @@ public abstract class CustomEntity<T extends Entity> extends AnimatableEntity<T>
     @Nullable
     protected GeoRenderData update(float partialTicks, RenderContext context) {
         RenderSystem.assertOnRenderThread();
+        if (Boolean.getBoolean("ysm.debug.animClock") && this instanceof com.elfmcys.ysm.capability.PlayerAnimatableCapability) {
+            boolean loadedFlag = false;
+            try {
+                var method = net.minecraft.client.multiplayer.ClientPacketListener.class.getDeclaredMethod("hasClientLoaded");
+                method.setAccessible(true);
+                loadedFlag = (Boolean) method.invoke(((net.minecraft.client.player.LocalPlayer) entity).connection);
+            } catch (Exception ignored) {
+            }
+            boolean paused = false;
+            try {
+                var f = net.minecraft.client.Minecraft.class.getDeclaredField("pause");
+                f.setAccessible(true);
+                paused = f.getBoolean(net.minecraft.client.Minecraft.getInstance());
+            } catch (Exception ignored) {
+            }
+            com.elfmcys.ysm.YesSteveModel.LOGGER.warn("YSM DEBUG update: tick={} loaded={} paused={} immutable={} async={} geo={} lastCheck={}",
+                    entity.tickCount, loadedFlag, paused, context.immutable(), asyncTask != null,
+                    getLoadedGeoModel() != null, lastCheckUpdateTime);
+        }
         var resolvedContext = resolveRenderContext(context);
         if (resolvedContext.immutable() && asyncTask != null) {
             var result = awaitAsyncUpdate();

@@ -1,5 +1,6 @@
 package com.elfmcys.ysm.client.animation.predicate;
 
+import com.elfmcys.ysm.util.SwingCompat;
 import com.elfmcys.ysm.client.animation.EntityTickStates;
 import com.elfmcys.ysm.client.animation.condition.ConditionManager;
 import com.elfmcys.ysm.client.animation.condition.ConditionalSwing;
@@ -26,20 +27,21 @@ public class SwingPredicate implements IAnimationPredicate<CustomHumanoidEntity<
         int formatVer = event.getAnimatableEntity().getModelRenderTarget().info().formatVer();
 
         // 其他情况
-        if (entity.swinging && !entity.isSleeping()) {
-            if (entity.swingTime == 0 && event.getAnimatableEntity().getStateTracker().setEntityTickState(EntityTickStates.SWING)) {
+        if (entity.isSwinging() && !entity.isSleeping()) {
+            if (SwingCompat.elapsedSwingTicks(entity) == 0
+                    && event.getAnimatableEntity().getStateTracker().setEntityTickState(EntityTickStates.SWING)) {
                 // swing 开始时重置动画
                 event.getCodedController().indicateReload();
             }
             ConditionManager conditionManager = event.getAnimatableEntity().getConditionManager();
-            ConditionalSwing conditionalSwing = entity.swingingArm == InteractionHand.MAIN_HAND ? conditionManager.getSwingMainhand() : conditionManager.getSwingOffhand();
+            ConditionalSwing conditionalSwing = entity.getCurrentSwing().hand() == InteractionHand.MAIN_HAND ? conditionManager.getSwingMainhand() : conditionManager.getSwingOffhand();
             if (conditionalSwing != null) {
-                String name = conditionalSwing.doTest(entity, entity.swingingArm);
+                String name = conditionalSwing.doTest(entity, entity.getCurrentSwing().hand());
                 if (StringUtils.isNoneBlank(name)) {
                     return playCompatAnimation(event, name, LoopType.PLAY_ONCE, formatVer);
                 }
             }
-            String defaultSwing = (entity.swingingArm == InteractionHand.MAIN_HAND) ? "swing_hand" : "swing_offhand";
+            String defaultSwing = (entity.getCurrentSwing().hand() == InteractionHand.MAIN_HAND) ? "swing_hand" : "swing_offhand";
             return playCompatAnimation(event, defaultSwing, LoopType.PLAY_ONCE, formatVer);
         }
         return PlayState.CONTINUE;

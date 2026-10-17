@@ -62,7 +62,7 @@ public class OffhandPredicate implements IAnimationPredicate<CustomHumanoidEntit
     }
 
     private boolean checkSwingAndUse(LivingEntity entity, InteractionHand hand) {
-        if (entity.swinging && entity.swingingArm == hand) {
+        if (entity.isSwinging() && entity.getCurrentSwing().hand() == hand) {
             return false;
         }
         return !entity.isUsingItem() || entity.getUsedItemHand() != hand;

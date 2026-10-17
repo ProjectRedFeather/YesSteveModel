@@ -98,8 +98,8 @@ public class RenderFirstPlayerBackground {
         float bob = state.getInterpolatedBob(partialTick);
         poseStack.translate(Mth.sin(walk * (float) Math.PI) * bob * 0.5F,
                 -Math.abs(Mth.cos(walk * (float) Math.PI) * bob), 0.0F);
-        poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.sin(walk * (float) Math.PI) * bob * 3.0F));
-        poseStack.mulPose(Axis.XP.rotationDegrees(
+        poseStack.rotate(Axis.ZP.rotationDegrees(Mth.sin(walk * (float) Math.PI) * bob * 3.0F));
+        poseStack.rotate(Axis.XP.rotationDegrees(
                 Math.abs(Mth.cos(walk * (float) Math.PI - 0.2F) * bob) * 5.0F));
     }
 }

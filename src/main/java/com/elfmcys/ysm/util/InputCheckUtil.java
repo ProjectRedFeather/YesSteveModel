@@ -2,7 +2,6 @@ package com.elfmcys.ysm.util;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -10,6 +9,9 @@ import java.util.Map;
 /**
  * 输入工具。Fabric 无 KeyConflictContext / KeyModifier，这里用
  * 简单修饰键检查替代（consumeClick 轮询模式）。
+ *
+ * <p>MC 26.3 起输入后端换成 SDL3，{@code glfwGetKey} 已不可用，
+ * 修饰键判定改为查 vanilla 的 Alt 键位绑定。
  */
 public class InputCheckUtil {
     public enum Modifier {
@@ -42,9 +44,8 @@ public class InputCheckUtil {
         if (modifier == Modifier.NONE) {
             return true;
         }
-        long handle = Minecraft.getInstance().getWindow().handle();
-        return GLFW.glfwGetKey(handle, GLFW.GLFW_KEY_LEFT_ALT) == GLFW.GLFW_PRESS
-                || GLFW.glfwGetKey(handle, GLFW.GLFW_KEY_RIGHT_ALT) == GLFW.GLFW_PRESS;
+        return InputConstantsCompat.isKeyDown(InputConstantsCompat.keyLeftAlt())
+                || InputConstantsCompat.isKeyDown(InputConstantsCompat.keyRightAlt());
     }
 
     public static boolean isInGame() {

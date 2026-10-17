@@ -13,9 +13,9 @@ import com.elfmcys.ysm.config.ClientConfig;
 import com.elfmcys.ysm.model.domain.ModelHash;
 import com.elfmcys.ysm.task.TaskContext;
 import com.elfmcys.ysm.util.ModelIdUtil;
+import com.elfmcys.ysm.util.InputConstantsCompat;
 import com.elfmcys.ysm.util.RenderUtil;
 import com.mojang.blaze3d.platform.Window;
-import org.lwjgl.glfw.GLFW;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -86,7 +86,7 @@ public final class CatalogModelButton extends Button implements AutoCloseable {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         var renderTarget = state.renderTarget();
-        if (event.button() == 1 && isMouseOver(event.x(), event.y()) && renderTarget != null) {
+        if (event.button() == InputConstantsCompat.mouseMiddle() && isMouseOver(event.x(), event.y()) && renderTarget != null) {
             openRenderTarget.open(entry.modelHash(), metadata.path(), renderTarget);
             return true;
         }
@@ -191,9 +191,8 @@ public final class CatalogModelButton extends Button implements AutoCloseable {
     }
 
     private static boolean hasShiftDown() {
-        long handle = Minecraft.getInstance().getWindow().handle();
-        return GLFW.glfwGetKey(handle, GLFW.GLFW_KEY_LEFT_SHIFT) == GLFW.GLFW_PRESS
-                || GLFW.glfwGetKey(handle, GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
+        return InputConstantsCompat.isKeyDown(InputConstantsCompat.keyLeftShift())
+                || InputConstantsCompat.isKeyDown(InputConstantsCompat.keyRightShift());
     }
 
     private static Component name(CatalogModelMetadata metadata) {

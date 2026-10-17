@@ -122,10 +122,10 @@ public final class RenderUtil {
 //                }
         float rawVehicleYaw = Mth.lerp(partialTicks, vehicle.yRotO, vehicle.getYRot());
         float vehicleYaw = EntityRendererReplace.getYaw(vehicle, rawVehicleYaw, partialTicks);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180 - vehicleYaw));
+        poseStack.rotate(Axis.YP.rotationDegrees(180 - vehicleYaw));
         // TODO
        // RenderUtils.prepMatrixForLocator(poseStack, bone);
-        poseStack.mulPose(Axis.YN.rotationDegrees(180 - vehicleYaw));
+        poseStack.rotate(Axis.YN.rotationDegrees(180 - vehicleYaw));
 
         Vec3 ridingPosition = vehicle.getPassengerRidingPosition(entity);
         double yOffset = entity.getY() - ridingPosition.y;

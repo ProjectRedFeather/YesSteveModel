@@ -24,6 +24,8 @@ import com.elfmcys.ysm.network.forge.ClientProtocolGateway;
 import com.elfmcys.ysm.task.TaskScope;
 import com.elfmcys.ysm.fabric.FabricEnv;
 import com.elfmcys.ysm.util.ModelIdUtil;
+import com.elfmcys.ysm.util.InputConstantsCompat;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -42,7 +44,6 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import org.apache.commons.lang3.StringUtils;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -363,7 +364,7 @@ public class PlayerModelScreen extends Screen {
             textField.setFocused(false);
         }
         var handled = super.mouseClicked(event, doubleClick);
-        if (!handled && button == GLFW.GLFW_MOUSE_BUTTON_RIGHT && !browser.currentPack().isBlank()) {
+        if (!handled && button == InputConstantsCompat.mouseRight() && !browser.currentPack().isBlank()) {
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
             backToParent();
             return true;
@@ -399,7 +400,8 @@ public class PlayerModelScreen extends Screen {
             }
             return true;
         }
-        return textField.isFocused() && textField.isVisible() && keyCode != 256
+        return textField.isFocused() && textField.isVisible()
+                        && keyCode != InputConstantsCompat.keyEscape()
                 || super.keyPressed(event);
     }
 

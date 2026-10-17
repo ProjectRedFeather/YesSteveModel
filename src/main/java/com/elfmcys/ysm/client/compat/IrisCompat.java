@@ -5,7 +5,7 @@ import com.elfmcys.ysm.client.texture.CustomPBRTextureSet;
 import com.elfmcys.ysm.info.type.PBRTextureType;
 import com.elfmcys.ysm.natives.render.VertexFormatType;
 import com.elfmcys.ysm.fabric.FabricEnv;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
 
 import java.lang.reflect.Field;

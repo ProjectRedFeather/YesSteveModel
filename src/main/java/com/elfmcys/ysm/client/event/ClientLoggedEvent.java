@@ -3,6 +3,7 @@ package com.elfmcys.ysm.client.event;
 import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.client.model.ClientModelService;
 import com.elfmcys.ysm.network.NetworkHandler;
+import com.elfmcys.ysm.network.forge.ClientProtocolGateway;
 import com.elfmcys.ysm.network.forge.ClientSessionRuntime;
 import com.elfmcys.ysm.network.session.ActiveSessionMode;
 import com.elfmcys.ysm.network.session.SessionMode;
@@ -63,6 +64,12 @@ public class ClientLoggedEvent {
         }
         LOGGED_IN = true;
 
+        if (Boolean.getBoolean("ysm.debug.deathRespawnTest")) {
+            // 临时调试：窗口失焦时单人世界会自动暂停，干扰重生测试，先关掉
+            Minecraft.getInstance().options.pauseOnLostFocus = false;
+            maybeScheduleDeathRespawnTest();
+        }
+
         if (Minecraft.getInstance().isLocalServer()) {
             return;
         }
@@ -95,5 +102,96 @@ public class ClientLoggedEvent {
         if (YesSteveModel.isAvailable()) {
             ClientSessionRuntime.disconnect();
         }
+    }
+
+    // ==== 临时调试：死亡重生验证（验证后删除） ====
+    private static final java.util.concurrent.atomic.AtomicBoolean DEBUG_RESPAWN_SCHEDULED =
+            new java.util.concurrent.atomic.AtomicBoolean();
+
+    private static void maybeScheduleDeathRespawnTest() {
+        if (!DEBUG_RESPAWN_SCHEDULED.compareAndSet(false, true)) {
+            return;
+        }
+        var minecraft = Minecraft.getInstance();
+        YesSteveModel.LOGGER.warn("YSM DEBUG: death+respawn test scheduled");
+        CompletableFuture.runAsync(() -> {
+            try {
+                Thread.sleep(12000);
+            } catch (InterruptedException ignored) {
+                return;
+            }
+            minecraft.execute(() -> {
+                var player = minecraft.player;
+                if (player == null) {
+                    return;
+                }
+                var service = ClientModelService.instance();
+                service.catalog().models().values().stream()
+                        .filter(entry -> entry.builtin())
+                        .filter(entry -> !entry.displayPath().equals("default")
+                                && !entry.displayPath().equals("default.mxc"))
+                        .findFirst()
+                        .ifPresent(entry -> {
+                            var hash = entry.modelHash();
+                            var texture = entry.displayDescriptor().view().getPlayer()
+                                    .getTextureNames().stream().findFirst().orElse("");
+                            var cap = com.elfmcys.ysm.capability.ClientAnimatableCache.getOrCreate(player);
+                            cap.updateModelAndTexture(hash, texture);
+                            ClientProtocolGateway.selectModel(hash, texture);
+                            YesSteveModel.LOGGER.warn("YSM DEBUG: selected model {}", service.displayPath(hash));
+                        });
+            });
+            try {
+                Thread.sleep(4000);
+            } catch (InterruptedException ignored) {
+                return;
+            }
+            minecraft.execute(() -> {
+                YesSteveModel.LOGGER.warn("YSM DEBUG: killing player");
+                minecraft.getConnection().sendCommand("kill");
+            });
+            try {
+                Thread.sleep(2000);
+            } catch (InterruptedException ignored) {
+                return;
+            }
+            minecraft.execute(() -> {
+                YesSteveModel.LOGGER.warn("YSM DEBUG: sending respawn");
+                minecraft.getConnection().send(new net.minecraft.network.protocol.game
+                        .ServerboundClientCommandPacket(net.minecraft.network.protocol.game
+                        .ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
+            });
+            for (var sample = 0; sample < 10; sample++) {
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException ignored) {
+                    return;
+                }
+                minecraft.execute(() -> {
+                    var player = minecraft.player;
+                    if (player == null) {
+                        YesSteveModel.LOGGER.warn("YSM DEBUG: no local player");
+                        return;
+                    }
+                    var cap = com.elfmcys.ysm.capability.ClientAnimatableCache.getOrCreate(player);
+                    var loadedFlag = false;
+                    try {
+                        var method = net.minecraft.client.multiplayer.ClientPacketListener.class.getDeclaredMethod("hasClientLoaded");
+                        method.setAccessible(true);
+                        loadedFlag = (Boolean) method.invoke(player.connection);
+                    } catch (Exception ignored) {
+                    }
+                    YesSteveModel.LOGGER.warn("YSM DEBUG: state tick={} hurt={} death={} dead={} screen={} model={} present={} seek={} bone={} loaded={}",
+                            player.tickCount, player.hurtTime, player.deathTime, player.isDeadOrDying(),
+                            minecraft.gui.screen() == null ? "null" : minecraft.gui.screen().getClass().getSimpleName(),
+                            cap.getModelHash() == null ? "null" : cap.getModelHash().toString().substring(0, 8),
+                            cap.isModelPresent(), String.format(java.util.Locale.ROOT, "%.2f", cap.getSeekTime()),
+                            (cap.getLoadedGeoModel() == null ? "null" : "bone:" + String.format(java.util.Locale.ROOT, "%.2f/%.2f",
+                                    cap.getBone(com.elfmcys.ysm.geckolib3.core.molang.util.StringPool.computeIfAbsent("Head")) == null ? 0f : cap.getBone(com.elfmcys.ysm.geckolib3.core.molang.util.StringPool.computeIfAbsent("Head")).getRotationX(),
+                                    cap.getBone(com.elfmcys.ysm.geckolib3.core.molang.util.StringPool.computeIfAbsent("Head")) == null ? 0f : cap.getBone(com.elfmcys.ysm.geckolib3.core.molang.util.StringPool.computeIfAbsent("Head")).getRotationY())),
+                            loadedFlag);
+                });
+            }
+        });
     }
 }

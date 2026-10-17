@@ -5,6 +5,9 @@
 
   "compatibilityLevel": "JAVA_25",
   "refmap": "ysm.refmap.json",
+  "mixinextras": {
+    "minVersion": "0.5.5"
+  },
   "injectors": {
     "defaultRequire": 1
   },

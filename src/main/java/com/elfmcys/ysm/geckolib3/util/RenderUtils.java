@@ -18,7 +18,7 @@ public final class RenderUtils {
 //        if (bone.getRotationZ() != 0 || bone.getRotationX() != 0 || bone.getRotationY() != 0) {
 //            Quaternionf rot = new Quaternionf();
 //            rot.rotateZYX(bone.getRotationZ(), bone.getRotationY(), bone.getRotationX());
-//            poseStack.mulPose(rot);
+//            poseStack.rotate(rot);
 //        }
     }
 

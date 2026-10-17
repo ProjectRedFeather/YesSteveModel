@@ -96,7 +96,7 @@ public abstract class GeoReplacedEntityRenderer<TEntity extends LivingEntity, T 
                     var cap = ClientAnimatableCache.getOrCreate(animatableEntity.getEntity().getVehicle());
                     var rot = cap.getRotation();
                     if (rot != null) {
-                        poseStack.mulPose(new Quaternionf().rotateZYX(rot.z, 0, rot.x).invert());
+                        poseStack.rotate(new Quaternionf().rotateZYX(rot.z, 0, rot.x).invert());
                     }
                 }
 

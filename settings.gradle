@@ -1,5 +1,20 @@
 pluginManagement {
     repositories {
+        // 本地优先：部分网络下 maven.fabricmc.net 仅 ~10KB/s，会让 Gradle 反复超时重下。
+        // 这里指向本机可选的 file:// 镜像，目录不存在时静默跳过，不影响正常解析。
+        // 需要离线镜像时，把 YSM_LOCAL_MAVEN 指向一个标准 Maven 仓库目录即可。
+        def localMirror = System.getenv('YSM_LOCAL_MAVEN')
+                ?: "${System.getProperty('user.home')}/ysm-local-maven"
+        maven {
+            name = 'YsmLocalFabricMirror'
+            // Windows 路径不能直接 toURI()（反斜杠会当成 opaque part），
+            // 统一用 File 归一化后再转 file: URI。
+            url = new File(localMirror).toURI()
+            metadataSources {
+                mavenPom()
+                artifact()
+            }
+        }
         mavenCentral()
         gradlePluginPortal()
         maven { url = 'https://maven.fabricmc.net/' }

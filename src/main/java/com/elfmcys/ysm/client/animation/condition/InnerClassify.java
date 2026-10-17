@@ -1,6 +1,7 @@
 package com.elfmcys.ysm.client.animation.condition;
 
 import com.elfmcys.ysm.init.ModItemTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.*;
@@ -18,39 +19,41 @@ public class InnerClassify {
     }
 
     public static String getClassify(ItemStack itemInHand) {
-        Item item = itemInHand.getItem();
-        if (itemInHand.is(ModItemTags.SWORDS)) {
+        // 26.3 移除了 AxeItem / ShovelItem / HoeItem / ShieldItem / BowItem 等具体工具类，
+        // 工具身份改由 vanilla 的物品标签表达。这里统一改用 ItemTags 判定，
+        // 既覆盖原版工具，也天然兼容模组工具。
+        if (itemInHand.is(ItemTags.SWORDS) || itemInHand.is(ModItemTags.SWORDS)) {
             return "sword";
         }
-        if (item instanceof AxeItem || itemInHand.is(ModItemTags.AXES)) {
+        if (itemInHand.is(ItemTags.AXES) || itemInHand.is(ModItemTags.AXES)) {
             return "axe";
         }
-        if (itemInHand.is(ModItemTags.PICKAXES)) {
+        if (itemInHand.is(ItemTags.PICKAXES) || itemInHand.is(ModItemTags.PICKAXES)) {
             return "pickaxe";
         }
-        if (item instanceof ShovelItem || itemInHand.is(ModItemTags.SHOVELS)) {
+        if (itemInHand.is(ItemTags.SHOVELS) || itemInHand.is(ModItemTags.SHOVELS)) {
             return "shovel";
         }
-        if (item instanceof HoeItem || itemInHand.is(ModItemTags.HOES)) {
+        if (itemInHand.is(ItemTags.HOES) || itemInHand.is(ModItemTags.HOES)) {
             return "hoe";
         }
-        if (item instanceof ShieldItem || itemInHand.is(ModItemTags.SHIELDS)) {
+        if (itemInHand.is(ModItemTags.SHIELDS)) {
             return "shield";
         }
-        if (item instanceof CrossbowItem || itemInHand.is(ModItemTags.CROSSBOWS)) {
+        if (itemInHand.is(ModItemTags.CROSSBOWS)) {
             return "crossbow";
         }
-        if (item instanceof BowItem || itemInHand.is(ModItemTags.BOWS)) {
+        if (itemInHand.is(ModItemTags.BOWS)) {
             return "bow";
         }
-        if (item instanceof FishingRodItem || itemInHand.is(ModItemTags.FISHING_RODS)) {
+        if (itemInHand.is(ItemTags.FISHING_ENCHANTABLE) || itemInHand.is(ModItemTags.FISHING_RODS)) {
             return "fishing_rod";
         }
         // 对，就这个名字
-        if (item instanceof TridentItem || itemInHand.is(ModItemTags.TRIDENTS)) {
+        if (itemInHand.is(ItemTags.TRIDENT_ENCHANTABLE) || itemInHand.is(ModItemTags.TRIDENTS)) {
             return "spear";
         }
-        if (item instanceof ThrowablePotionItem || itemInHand.is(ModItemTags.THROWABLE_POTION)) {
+        if (itemInHand.is(ModItemTags.THROWABLE_POTION)) {
             return "throwable_potion";
         }
         return EMPTY;

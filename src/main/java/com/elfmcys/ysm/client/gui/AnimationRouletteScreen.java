@@ -24,6 +24,7 @@ import com.elfmcys.ysm.network.NetworkHandler;
 import com.elfmcys.ysm.network.forge.ClientProtocolGateway;
 import com.elfmcys.ysm.util.FifoHashMap;
 import com.google.common.collect.Lists;
+import com.elfmcys.ysm.util.InputConstantsCompat;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
@@ -547,7 +548,7 @@ public class AnimationRouletteScreen extends Screen {
             }
             if (listener.mouseClicked(new MouseButtonEvent(mouseX, mouseYOffset, event.buttonInfo()), doubleClick)) {
                 this.setFocused(listener);
-                if (button == 0) {
+                if (button == InputConstantsCompat.mouseLeft()) {
                     this.setDragging(true);
                 }
                 return true;

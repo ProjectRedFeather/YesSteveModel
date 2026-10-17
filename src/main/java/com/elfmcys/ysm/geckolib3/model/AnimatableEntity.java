@@ -362,6 +362,11 @@ public abstract class AnimatableEntity<TEntity extends Entity> {
             }
         }
         animationEvent.renderTicks = this.seekTime;
+        if (Boolean.getBoolean("ysm.debug.animClock")) {
+            com.elfmcys.ysm.YesSteveModel.LOGGER.warn("YSM DEBUG clock: frame={} lastFrame={} seek={} startTick={} lastTick={} shouldTick={}",
+                    frameTime, lastFrameTime, seekTime, manager.startTick, manager.lastTick,
+                    animationProcessor.isModelEmpty() ? "empty" : "ready");
+        }
 
         if (!animationProcessor.isModelEmpty()) {
             // 速率限制的时间基准必须是游戏时间（frameTime），而不是 seekTime：
@@ -372,6 +377,11 @@ public abstract class AnimatableEntity<TEntity extends Entity> {
             // 在受伤瞬间的姿态。frameTime 由实体 tickCount 驱动，停摆恢复后会
             // 继续前进，限速器不会锁死。
             currentFrameShouldTick |= rateLimiter.request(frameTime / 20);
+            if (Boolean.getBoolean("ysm.debug.animClock")) {
+                com.elfmcys.ysm.YesSteveModel.LOGGER.warn("YSM DEBUG limiter: current={} shouldTick={} rateLimit={}",
+                        currentFrameShouldTick, (currentFrameShouldTick && !currentFrameTicked) || lastMutableRender || mutableRender,
+                        rateLimiter.getInterval());
+            }
             var shouldUpdate = (currentFrameShouldTick && !currentFrameTicked) || lastMutableRender || mutableRender;
             var shouldTick = (!mutableRender || (seekTime == 0 && !currentFrameTicked)) && currentFrameShouldTick && !currentFrameTicked;
             recoverLastCodedAnimation(lastFrameUpdated);

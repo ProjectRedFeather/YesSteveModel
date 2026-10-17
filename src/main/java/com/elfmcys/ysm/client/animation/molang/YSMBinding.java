@@ -1,5 +1,6 @@
 package com.elfmcys.ysm.client.animation.molang;
 
+import com.elfmcys.ysm.util.SwingCompat;
 import com.elfmcys.ysm.api.IArrowExtraInfo;
 import com.elfmcys.ysm.capability.PlayerAnimatableCapability;
 import com.elfmcys.ysm.client.animation.molang.functions.*;
@@ -132,13 +133,21 @@ public class YSMBinding extends ContextBinding {
         livingEntityVar("offhand_charged_crossbow", ctx -> isChargedCrossbow(ctx, InteractionHand.OFF_HAND));
         livingEntityVar("is_fishing", YSMBinding::isFishing);
 
-        livingEntityVar("swinging", ctx -> ctx.entity().swinging);
-        livingEntityVar("swing_time", ctx -> ctx.entity().swingTime);
+        livingEntityVar("swinging", ctx -> ctx.entity().isSwinging());
+        livingEntityVar("swing_time", ctx -> SwingCompat.elapsedSwingTicks(ctx.entity()));
         livingEntityVar("swinging_arm", ctx -> {
-            InteractionHand hand = ctx.entity().swingingArm;
+            InteractionHand hand = ctx.entity().getCurrentSwing().hand();
             return hand == InteractionHand.MAIN_HAND ? 0 : 1;
         });
-        livingEntityVar("attack_time", ctx -> ctx.entity().getAttackAnim(ctx.animationEvent().getPartialTick()));
+        // 26.3 移除了 LivingEntity#getAttackAnim(float)，攻击进度改由
+        // Player#getCurrentItemAttackStrengthDelay() 提供（同样是 0~1 的归一化进度）。
+        livingEntityVar("attack_time", ctx -> {
+            var entity = ctx.entity();
+            if (entity instanceof net.minecraft.world.entity.player.Player player) {
+                return player.getCurrentItemAttackStrengthDelay();
+            }
+            return 0.0F;
+        });
 
         playerVar("texture_name", new TextureNameVariable());
         playerVar("first_person_mod_hide", new FirstPersonModHideVariable());

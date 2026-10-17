@@ -1,5 +1,6 @@
 package com.elfmcys.ysm.client.gui.button;
 
+import com.elfmcys.ysm.util.ExternalLinkUtil;
 import com.elfmcys.ysm.client.lang.LanguageManager;
 import com.elfmcys.ysm.client.model.ModelRenderTarget;
 import com.elfmcys.ysm.info.ModelAuthor;
@@ -157,12 +158,17 @@ public class AuthorButton extends Button {
         }
 
         if (value.startsWith("http://") || value.startsWith("https://")) {
+            var link = ExternalLinkUtil.parseUri(value);
+            if (link == null) {
+                Minecraft.getInstance().keyboardHandler.setClipboard(value);
+                return;
+            }
             Minecraft.getInstance().gui.setScreen(new ConfirmLinkScreen(yes -> {
                 if (yes) {
-                    Util.getPlatform().openUri(value);
+                    ExternalLinkUtil.openConfirmed(link);
                 }
                 Minecraft.getInstance().gui.setScreen(parent);
-            }, value, true));
+            }, link, true));
         } else {
             Minecraft.getInstance().keyboardHandler.setClipboard(value);
             if (selectedContactIndex == -1) {

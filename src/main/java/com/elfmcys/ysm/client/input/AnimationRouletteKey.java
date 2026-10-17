@@ -6,22 +6,22 @@ import com.elfmcys.ysm.client.gui.AnimationRouletteScreen;
 import com.elfmcys.ysm.config.ServerConfig;
 import com.elfmcys.ysm.network.NetworkHandler;
 import com.elfmcys.ysm.util.InputCheckUtil;
+import com.elfmcys.ysm.util.InputConstantsCompat;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
 
 public class AnimationRouletteKey {
     public static final KeyMapping ANIMATION_ROULETTE_KEY = new KeyMapping("key.yes_steve_model.animation_roulette.desc",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_Z,
+            InputConstantsCompat.keyType(),
+            InputConstantsCompat.keyZ(),
             YesSteveModel.keyCategory());
 
     public static final KeyMapping LOCK_ROULETTE_KEY = new KeyMapping("key.yes_steve_model.lock_roulette.desc",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_L,
+            InputConstantsCompat.keyType(),
+            InputConstantsCompat.keyL(),
             YesSteveModel.keyCategory());
 
     public static void register() {

@@ -30,7 +30,9 @@ public class ClientTickEvent {
         CustomTextureManager.tick();
         ClientModelService.current().ifPresent(ClientModelService::tick);
         DecoderManager.tick();
-        refreshRate = Minecraft.getInstance().getWindow().getRefreshRate();
+        // 26.3 移除了 Window#getRefreshRate()，改由当前显示模式提供。
+        var videoMode = Minecraft.getInstance().getWindow().getActiveVideoMode();
+        refreshRate = videoMode == null ? 60 : (int) Math.round(videoMode.getRefreshRate());
 
         var player = Minecraft.getInstance().player;
         if (player != null) {
