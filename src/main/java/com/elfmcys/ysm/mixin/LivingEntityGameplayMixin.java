@@ -25,7 +25,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class LivingEntityGameplayMixin {
     /** 物品格挡成功（原 LivingShieldBlockEvent）。 */
     @Inject(method = "blockedByItem", at = @At("HEAD"))
-    private void ysm$onShieldBlocked(LivingEntity attacker, DamageSource source, float amount, CallbackInfo ci) {
+    private void ysm$onShieldBlocked(LivingEntity attacker, DamageSource source, float amount, boolean blockedFully,
+                                      CallbackInfo ci) {
         if (!YesSteveModel.isAvailable()) {
             return;
         }

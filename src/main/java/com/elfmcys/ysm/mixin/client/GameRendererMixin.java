@@ -1,7 +1,6 @@
 package com.elfmcys.ysm.mixin.client;
 
 import com.elfmcys.ysm.client.event.RenderFirstPlayerBackground;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.renderer.GameRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -13,16 +12,19 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * CameraRenderState/ItemInHandRenderer，YSM 不再需要拦截（第一人称手臂由
  * AvatarRendererMixin + CustomFirstPersonArmRenderer 接管）。
  * 这里只保留 renderLevel 前后钩子，驱动动画并行 ticker 与 level 标记。
+ *
+ * <p>26.3：{@code renderLevel(DeltaTracker)} 改为无参的 {@code renderLevel()}，
+ * 注入签名同步更新。
  */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
-    @Inject(method = "renderLevel(Lnet/minecraft/client/DeltaTracker;)V", at = @At("HEAD"))
-    private void ysm$onLevelRenderStart(DeltaTracker deltaTracker, CallbackInfo ci) {
+    @Inject(method = "renderLevel()V", at = @At("HEAD"))
+    private void ysm$onLevelRenderStart(CallbackInfo ci) {
         RenderFirstPlayerBackground.onLevelRenderStart();
     }
 
-    @Inject(method = "renderLevel(Lnet/minecraft/client/DeltaTracker;)V", at = @At("RETURN"))
-    private void ysm$onLevelRenderEnd(DeltaTracker deltaTracker, CallbackInfo ci) {
+    @Inject(method = "renderLevel()V", at = @At("RETURN"))
+    private void ysm$onLevelRenderEnd(CallbackInfo ci) {
         RenderFirstPlayerBackground.onLevelRenderEnd();
     }
 }
