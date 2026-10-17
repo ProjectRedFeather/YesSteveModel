@@ -334,6 +334,11 @@ public abstract class AnimatableEntity<TEntity extends Entity> {
     }
 
     protected void tickAnimation(@NotNull AnimationEvent<AnimatableEntity<TEntity>> animationEvent) {
+        // 注意：这里 animEvent.renderTicks 在方法末尾会被写回 seekTime。
+        // 因为 AnimationEvent 每帧新建、且 entity 字段是 final（绑定重生前的旧
+        // 玩家实例），重生后 renderTicks 会一直读到那个已停止 tick 的旧实体的
+        // tickCount，动画时钟随之停摆。修复在 ClientAnimatableCache：
+        // 检测同 id 不同实例并把状态迁移到新能力上。
         var frameTime = animationEvent.renderTicks;
         var ctx = animationEvent.getRenderContext();
         var mutableRender = !ctx.immutable();
