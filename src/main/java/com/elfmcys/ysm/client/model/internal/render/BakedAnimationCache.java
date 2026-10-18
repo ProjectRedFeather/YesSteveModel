@@ -19,7 +19,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.function.Function;
 
@@ -113,19 +112,23 @@ public final class BakedAnimationCache {
 
     static ArrayList<AnimationOuterClass.Animation> flatten(
             Iterable<ModelDataOuterClass.ModelData.AnimationFilesEntry> animationFiles) throws IOException {
-        var result = new ArrayList<AnimationOuterClass.Animation>();
-        var names = new HashSet<String>();
+        // 同步上游 e028ad3d「移除 AnimationSet 查重」：同一个 animation set 内
+        // 多个文件声明同名动画时，不再直接判定为损坏，而是让后出现的覆盖先出现的。
+        // 之前只要有一个重名动画，整个模型的动画集就加载失败。
+        // 空名字仍然是硬错误——它无法作为有效标识符参与覆盖。
+        var result = new LinkedHashMap<String, AnimationOuterClass.Animation>();
         for (var file : animationFiles) {
             for (var animation : file.getValue().getAnimations()) {
-                if (animation.getName().isBlank() || !names.add(animation.getName())) {
-                    throw new IOException("Duplicate or empty animation name in animation set: "
+                if (animation.getName().isBlank()) {
+                    throw new IOException("Empty animation name in animation set: "
                             + animation.getName());
                 }
-                result.add(animation);
+                result.put(animation.getName(), animation);
             }
         }
-        result.sort(Comparator.comparing(AnimationOuterClass.Animation::getName));
-        return result;
+        var sorted = new ArrayList<>(result.values());
+        sorted.sort(Comparator.comparing(AnimationOuterClass.Animation::getName));
+        return sorted;
     }
 
     static ModelHash animationSetHash(ModelHash definitionHash, String animationSet) {
