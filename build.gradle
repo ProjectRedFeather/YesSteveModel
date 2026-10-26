@@ -140,8 +140,11 @@ dependencies {
     // 只保留在开发期 classpath，不打包避免重复类。
     implementation 'org.yaml:snakeyaml:2.2'
 
-    testImplementation platform('org.junit:junit-bom:5.11.4')
+    // Gradle 9 起 JUnit Platform 的 launcher 不再隐式提供，必须显式声明；
+    // 这里选 5.13.3 这一组（bom / jupiter / platform 均为同一批工件）。
+    testImplementation platform('org.junit:junit-bom:5.13.3')
     testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 tasks.withType(Test).configureEach {

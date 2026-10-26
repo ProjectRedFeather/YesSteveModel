@@ -37,7 +37,7 @@ public class NativeRenderer {
         }
 
         var result = nRender(bufferObj, bufferFlags, matBuffer.ptr(), modelState.get(),
-                lightAndOverlay, color, flags, IrisCompat.getEntityId());
+                lightAndOverlay, packColor(color), flags, IrisCompat.getEntityId());
         if (result) {
             if (isUnknownType || vb.region == null) {
                 FallbackVertexWriter.write(vertexConsumer, vertexCount, overlay);
@@ -45,6 +45,16 @@ public class NativeRenderer {
                 vb.accessor.ysm$advance(vertexCount);
             }
         }
+    }
+
+    /**
+     * ARGB（Java {@code Color} 的排列）转成 native 期望的 ABGR 排列。
+     */
+    static int packColor(int argb) {
+        return ((argb >>> 16) & 0xFF) |
+                (argb & 0xFF00) |
+                ((argb & 0xFF) << 16) |
+                (argb & 0xFF000000);
     }
 
     @SuppressWarnings("resource")

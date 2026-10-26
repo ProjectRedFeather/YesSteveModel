@@ -89,9 +89,20 @@ public final class BonePoseView {
     /**
      * @return 0..254 的发光等级；{@code -1} 表示该骨骼不发光
      */
-    public int getGlow(int boneIndex) {
-        var glow = Byte.toUnsignedInt(data.get(offset(boneIndex) + GLOW_OFFSET));
-        return glow == NO_GLOW ? -1 : glow;
+    public int getLightLevel(int boneIndex) {
+        var light = Byte.toUnsignedInt(data.get(offset(boneIndex) + GLOW_OFFSET));
+        return light == NO_GLOW ? -1 : light;
+    }
+
+    /**
+     * @return 打包后的 lightmap UV（block 光占低 16 位的 bit4-7，sky 光占 bit20-23）；
+     *         {@code -1} 表示使用默认光照
+     */
+    public int getLightmapUv(int boneIndex) {
+        var light = getLightLevel(boneIndex);
+        // 26.3 移除了 LightTexture，这里按原 pack(light, light) 的位移实现：
+        // level(0..15) 放在 block 通道的 bit4 和 sky 通道的 bit20。
+        return light == -1 ? -1 : (light << 4) | (light << 20);
     }
 
     private int offset(int boneIndex) {
