@@ -30,6 +30,15 @@ public class YsmSlider extends AbstractSliderButton {
         return min + (max - min) * this.value;
     }
 
+    /**
+     * 仅刷新显示值，不触发 {@link #applyValue()}（避免把观察到的值回写给 Molang）。
+     */
+    public void setDisplayedValue(double value) {
+        var normalized = max == min ? 0.0 : (value - min) / (max - min);
+        setValue(Math.max(0.0, Math.min(1.0, normalized)));
+        updateMessage();
+    }
+
     protected String getValueString() {
         return String.format(java.util.Locale.ROOT, "%." + decimals + "f", getValue());
     }

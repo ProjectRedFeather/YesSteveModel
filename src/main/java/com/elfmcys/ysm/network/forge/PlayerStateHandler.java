@@ -7,6 +7,7 @@ import com.elfmcys.ysm.capability.ModelSelectionService;
 import com.elfmcys.ysm.capability.PlayerAnimatableCapability;
 import com.elfmcys.ysm.init.ModAttachments;
 import net.minecraft.client.player.AbstractClientPlayer;
+import com.elfmcys.ysm.client.model.ClientModelService;
 import com.elfmcys.ysm.config.ServerConfig;
 import com.elfmcys.ysm.geckolib3.core.molang.util.StringPool;
 import com.elfmcys.ysm.model.domain.ModelHash;
@@ -23,6 +24,7 @@ import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import org.jetbrains.annotations.Nullable;
 import java.time.Duration;
 import java.util.HashSet;
 import java.util.Map;
@@ -331,13 +333,18 @@ public final class PlayerStateHandler {
         }
         PlayerAnimatableCapability capability = ClientAnimatableCache.getOrCreate((AbstractClientPlayer) player);
         var full = update.getMode() == CommonV0.StateWriteMode.STATE_WRITE_MODE_FULL;
+            var authoritativeModelHash = update.hasModel()
+                    ? ModelReferenceCodec.read(update.getModel().getModel()) : null;
+            var appliedModelHash = update.hasModel()
+                    ? appliedPlayerModelHash(authoritativeModelHash,
+                            ClientModelService.instance().defaultRenderTarget().modelHash())
+                    : null;
             if (full) {
                 capability.getStateTracker().reset();
             }
             if (update.hasModel()) {
                 var model = update.getModel();
-                ModelHash hash = ModelReferenceCodec.read(model.getModel());
-                capability.updateModelAndTexture(hash, model.getTextureId());
+                capability.updateModelAndTexture(appliedModelHash, model.getTextureId());
                 capability.setDisabled(model.getDisabled());
             }
             capability.getStateTracker().updateProtocolState(
@@ -366,10 +373,29 @@ public final class PlayerStateHandler {
             }
             CLIENT_REVISIONS.put(entityId, update.getRevision());
             if (full && player == Minecraft.getInstance().player) {
-                var modelHash = ModelReferenceCodec.read(update.getModel().getModel());
-                ClientProtocolGateway.acceptAuthoritativeFull(modelHash,
-                        update.hasRoaming() ? update.getRoaming().getModelKey() : null);
+                ClientProtocolGateway.acceptAuthoritativeFull(authoritativeModelHash,
+                        selfFullRoamingKey(update.hasRoaming() ? update.getRoaming().getModelKey() : null,
+                                appliedModelHash));
             }
+    }
+
+    static ModelHash appliedPlayerModelHash(@Nullable ModelHash authoritativeModelHash,
+                                            ModelHash builtinDefaultHash) {
+        return authoritativeModelHash == null ? builtinDefaultHash : authoritativeModelHash;
+    }
+
+    /**
+     * The roaming namespace an accepted self FULL binds. A FULL expresses its complete scope, so an
+     * absent roaming section is the empty state of the namespace named by that same model, not a
+     * reason to withhold the report authority. The wire compresses the builtin default model to a
+     * flag, and such a FULL leaves the namespace to the applied model.
+     */
+    static Integer selfFullRoamingKey(@Nullable Integer roamingModelKey,
+                                      @Nullable ModelHash modelHash) {
+        if (roamingModelKey != null) {
+            return roamingModelKey;
+        }
+        return modelHash == null ? null : modelHash.roamingHash();
     }
 
     private static java.util.Optional<PlayerStateV0.PlayerStateUpdate> buildAuthoritativeFull(
