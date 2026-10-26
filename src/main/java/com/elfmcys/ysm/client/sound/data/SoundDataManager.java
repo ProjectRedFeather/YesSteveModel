@@ -66,7 +66,8 @@ public class SoundDataManager {
 
             return switch (soundData.soundFormat()) {
                 case VORBIS -> new VorbisAudioStream(soundData.byteBuffer(), buildingCache);
-                case OPUS -> new OpusAudioStream(soundData.byteBuffer(), buildingCache);
+                case OPUS -> new OpusAudioStream(soundData.byteBuffer(),
+                        soundData.samples(), buildingCache);
                 default -> throw new UnsupportedAudioFileException();
             };
         }

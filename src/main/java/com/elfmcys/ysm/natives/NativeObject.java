@@ -17,15 +17,6 @@ public class NativeObject implements Closeable {
         return ptr;
     }
 
-    public NativeObject share() {
-        checkClosed();
-        var newPtr = nShare(ptr);
-        if (newPtr == 0) {
-            throw new RuntimeException("Failed to copy opaque ptr");
-        }
-        return new NativeObject(newPtr);
-    }
-
     private void checkClosed() {
         if (closed.getAcquire()) {
             throw new IllegalStateException("Native object has been closed");
@@ -39,6 +30,7 @@ public class NativeObject implements Closeable {
         }
     }
 
-    private static native long nShare(long ptr);
+    // 上游 native 取消了 nShare（不透明指针改为 shared_ptr，由 native 侧共享），
+    // Java 侧只用 nDestroy 释放。
     private static native void nDestroy(long ptr);
 }

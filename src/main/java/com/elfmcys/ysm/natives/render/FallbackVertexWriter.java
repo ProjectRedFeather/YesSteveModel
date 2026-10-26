@@ -1,5 +1,6 @@
 package com.elfmcys.ysm.natives.render;
 
+import com.elfmcys.ysm.natives.NativeProfiler;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import java.nio.ByteBuffer;
@@ -37,6 +38,12 @@ class FallbackVertexWriter {
     }
 
     static void write(VertexConsumer vertexBuffer, int vertexCount, int overlayUv) {
+        try (var ignored = NativeProfiler.beginFallbackVertexWrite()) {
+            writeVertices(vertexBuffer, vertexCount, overlayUv);
+        }
+    }
+
+    private static void writeVertices(VertexConsumer vertexBuffer, int vertexCount, int overlayUv) {
         var vertexData = VERTEX_DATA.asFloatBuffer();
         for (int i = 0; i < vertexCount; i++) {
             var offset = i * STRIDE;

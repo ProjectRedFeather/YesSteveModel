@@ -2,7 +2,7 @@ package com.elfmcys.ysm.util;
 
 import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.fabric.FabricEnv;
-import com.elfmcys.ysm.natives.NativeLogging;
+import com.elfmcys.ysm.natives.NativeRuntime;
 import com.sun.jna.NativeLibrary;
 import com.sun.jna.Platform;
 import net.minecraft.network.chat.Component;
@@ -140,7 +140,9 @@ public final class NativeLibUtil {
     private static boolean loadLibrary(String libPath) {
         try {
             System.load(libPath);
-            NativeLogging.syncLevel();
+            // 上游 native 用 NativeRuntime.nInitialize 一次性下发 Java 配置
+            // （日志级别 / tracy 开关），取代了旧的 NativeLogging.nSetLevel。
+            NativeRuntime.initialize(NativeRuntime.JavaConfig.fromLog4j(YesSteveModel.LOGGER.getLevel()));
             return true;
         } catch (Throwable e) {
             YesSteveModel.LOGGER.error("Failed to load native lib", e);

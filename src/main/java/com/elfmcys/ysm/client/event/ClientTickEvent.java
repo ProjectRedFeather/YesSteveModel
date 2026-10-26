@@ -3,7 +3,6 @@ package com.elfmcys.ysm.client.event;
 import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.capability.ClientAnimatableCache;
 import com.elfmcys.ysm.client.model.ClientModelService;
-import com.elfmcys.ysm.client.sound.decoder.DecoderManager;
 import com.elfmcys.ysm.client.texture.CustomTextureManager;
 import com.elfmcys.ysm.network.forge.ClientProtocolGateway;
 import com.elfmcys.ysm.network.forge.PlayerStateHandler;
@@ -29,7 +28,6 @@ public class ClientTickEvent {
         tickCount++;
         CustomTextureManager.tick();
         ClientModelService.current().ifPresent(ClientModelService::tick);
-        DecoderManager.tick();
         // 26.3 移除了 Window#getRefreshRate()，改由当前显示模式提供。
         var videoMode = Minecraft.getInstance().getWindow().getActiveVideoMode();
         refreshRate = videoMode == null ? 60 : (int) Math.round(videoMode.getRefreshRate());
