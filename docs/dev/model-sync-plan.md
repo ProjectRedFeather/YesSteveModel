@@ -218,7 +218,9 @@ OuterClass            340 处 / 38 文件
 | 事件总线 | ✅ 已补 | `event/bus`：`Event`/`@SubscribeEvent`/`@Cancelable`/`ModBusEvent`/`EventBus`，替代 NeoForge `IEventBus`；`YesSteveModel.registerEventHandler`/`postEvent` 与上游同名 API 对齐。 |
 | 渲染事件 API | 🟡 类型与发布点已接，注册类事件未接 | `RenderModelEvent`/`RenderLayerEvent` 已在 `GeoReplacedEntityRenderer` 发布（取消即跳过渲染/整层），签名按 26.3 适配（`SubmitNodeCollector`、`rendertype.RenderType`）。`RegisterRenderStateModifierEvent` 与 `RenderStateModifier` 已移植但还没有本地「渲染状态修改器」管线可挂。 |
 | 模型定位器事件 | ✅ `HUMANOID_FULL` 已接 | `PlayerLocator.init()` 冻结前发布 `RegisterModelLocatorEvent`。本地只有玩家定位器；`PROJECTILE`/`VEHICLE`/`HUMANOID_FIRST_PERSON` 没有对应实现。 |
-| `LegacyModelImporter` | ⏸ 未开始 | 依赖上游整套 `SupportedAudioProbe`（Ogg/Opus/Vorbis 校验，本地 `format/media` 包不存在）+ 新 track proto API 翻译。 |
+| Bone 渲染 molang 函数 | ✅ 已移植 | `bone_color` / `bone_transparency` / `bone_glow` 在 `YSMBinding` 注册，名称与上游一致；上游测试一并移植（2 个用例）。 |
+| Ogg 音频探测 | ✅ 已移植 | `format/media/SupportedAudioProbe`（18 KB，纯 JDK）：Ogg 容器 + Opus/Vorbis 头部/CRC/时间线校验。上游测试依赖外部契约 fixture，本地无 fixture 时按 `Assumptions` 跳过。 |
+| `LegacyModelImporter` | ⏸ 未开始（有明确前置） | 单纯翻译 proto 访问器不够：它调用上游 writer 的 `setManifestExact(Manifest, UniBuffer)` 与 `addImageBlob(Image) -> int`，这两个是**资产容器 blob 层**的能力，本地 `AssetFileWriter` 没有（本地只有 `addImage(type, image)`/`addBlob`，没有 `blobList`/`BlobEntry`/`packImageSize`）。要导入 V3 得先移植该 blob 层并确认不改动现有容器格式。 |
 
 
 
