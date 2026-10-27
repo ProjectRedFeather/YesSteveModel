@@ -51,7 +51,7 @@ public final class RawModelImporter {
         return !v3Importer.recognizes(source);
     }
 
-    public com.elfmcys.ysm.model.domain.ModelHash scanModelHash(Path source) {
+    public com.elfmcys.ysm.model.domain.Hash256 scanModelHash(Path source) {
         if (!supportsHashProbe(source)) {
             throw new IllegalArgumentException("Legacy model source does not support hash probing");
         }

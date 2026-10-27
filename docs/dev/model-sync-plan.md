@@ -5,7 +5,8 @@
 >
 > **进度**：L1（数据格式对齐）已落地——manifest 改为保存完整 `GeoModel`、chunk 名 `bake_hash`、
 > schema 版本 `0.2.0-unstable`、proto 死字段已移除，native 侧的兼容补丁（`cce3f75`）已回退。
-> L2、L3 尚未开始。
+> L2（`ModelHash` → `Hash256`）已落地，方法名 `getModelHash()`/`modelHash()` 与上游一致保持不变。
+> L3（codegen）尚未开始。
 
 ## 一、结论先行
 

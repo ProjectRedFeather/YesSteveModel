@@ -8,7 +8,7 @@ import com.elfmcys.ysm.model.catalog.CatalogModelLocation;
 import com.elfmcys.ysm.model.catalog.CatalogRootKind;
 import com.elfmcys.ysm.model.catalog.DefaultAnimationKey;
 import com.elfmcys.ysm.model.catalog.ModelSourceDiscovery;
-import com.elfmcys.ysm.model.domain.ModelHash;
+import com.elfmcys.ysm.model.domain.Hash256;
 import com.elfmcys.ysm.model.domain.ModelPath;
 import com.elfmcys.ysm.model.storage.ModelFileHandle;
 import com.elfmcys.ysm.model.storage.ModelHashing;
@@ -78,7 +78,7 @@ public final class BuiltinModelIndexTool {
         }
         Files.createDirectories(workDirectory);
 
-        final ModelHash scanned;
+        final Hash256 scanned;
         try (var vfs = new Directory(defaultRoot)) {
             scanned = ModelParser.scanModelHash(vfs);
         }
@@ -111,10 +111,10 @@ public final class BuiltinModelIndexTool {
             throws IOException {
         Files.deleteIfExists(indexFile);
         var discovery = discoverRawDirectories(builtinRoot);
-        var hashes = new LinkedHashMap<ModelPath, ModelHash>();
+        var hashes = new LinkedHashMap<ModelPath, Hash256>();
         for (var source : discovery.models()) {
             var path = ModelPath.relativeTo(builtinRoot, source);
-            final ModelHash scanned;
+            final Hash256 scanned;
             try (var vfs = new Directory(source)) {
                 scanned = ModelParser.scanModelHash(vfs);
             }
@@ -179,15 +179,15 @@ public final class BuiltinModelIndexTool {
     }
 
     static BuiltinModelIndex createDefaultContract(
-            ModelHash defaultHash, Map<DefaultAnimationKey, ModelHash> currentAnimations)
+            Hash256 defaultHash, Map<DefaultAnimationKey, Hash256> currentAnimations)
             throws IOException {
         return BuiltinModelIndex.of(Map.of(DEFAULT_PATH, defaultHash), currentAnimations, Map.of());
     }
 
     static BuiltinModelIndex createIndex(
-            Map<ModelPath, ModelHash> modelHashes,
+            Map<ModelPath, Hash256> modelHashes,
             BuiltinModelIndex defaultContract,
-            Map<DefaultAnimationKey, Set<ModelHash>> history) throws IOException {
+            Map<DefaultAnimationKey, Set<Hash256>> history) throws IOException {
         requireDefaultOnlyContract(defaultContract);
         var scannedDefault = modelHashes.get(DEFAULT_PATH);
         if (scannedDefault == null) {
@@ -217,7 +217,7 @@ public final class BuiltinModelIndexTool {
         }
     }
 
-    static String verificationReceipt(ModelHash indexHash, int modelCount) {
+    static String verificationReceipt(Hash256 indexHash, int modelCount) {
         if (modelCount < 1) {
             throw new IllegalArgumentException("Verified builtin model count must be positive");
         }
@@ -242,9 +242,9 @@ public final class BuiltinModelIndexTool {
         }
     }
 
-    private static Map<DefaultAnimationKey, ModelHash> currentAnimationHashes(
+    private static Map<DefaultAnimationKey, Hash256> currentAnimationHashes(
             BuiltinModelIndex index) {
-        var animations = new LinkedHashMap<DefaultAnimationKey, ModelHash>();
+        var animations = new LinkedHashMap<DefaultAnimationKey, Hash256>();
         index.animationEntries().forEach(entry ->
                 animations.put(entry.key(), entry.currentPayloadHash()));
         return Map.copyOf(animations);

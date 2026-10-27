@@ -1,6 +1,6 @@
 package com.elfmcys.ysm.capability;
 
-import com.elfmcys.ysm.model.domain.ModelHash;
+import com.elfmcys.ysm.model.domain.Hash256;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
 import net.minecraft.nbt.CompoundTag;
@@ -12,7 +12,7 @@ import java.util.function.Consumer;
 
 /** Persistent player model selection and synchronization state. */
 public final class ModelInfoCapability {
-    private ModelHash modelHash;
+    private Hash256 modelHash;
     private String selectTexture = "";
     private boolean mandatory;
     private boolean disabled;
@@ -22,7 +22,7 @@ public final class ModelInfoCapability {
     private ServerDrivenPlayerPropertiesTracker propertiesTracker =
             new ServerDrivenPlayerPropertiesTracker();
 
-    public void setModelAndTexture(ModelHash modelHash, String selectTexture) {
+    public void setModelAndTexture(Hash256 modelHash, String selectTexture) {
         if (Objects.equals(this.modelHash, modelHash)
                 && this.selectTexture.equals(selectTexture)) {
             return;
@@ -43,7 +43,7 @@ public final class ModelInfoCapability {
         markDirty();
     }
 
-    public ModelHash getModelHash() {
+    public Hash256 getModelHash() {
         return modelHash;
     }
 
@@ -158,7 +158,7 @@ public final class ModelInfoCapability {
     public void deserializeNBT(CompoundTag tag) {
         var storedHash = tag.getStringOr("model_hash", "");
         try {
-            modelHash = storedHash.isEmpty() ? null : ModelHash.parse(storedHash);
+            modelHash = storedHash.isEmpty() ? null : Hash256.parse(storedHash);
         } catch (IllegalArgumentException ignored) {
             modelHash = null;
         }

@@ -10,7 +10,7 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import com.elfmcys.ysm.client.model.ClientModelService;
 import com.elfmcys.ysm.config.ServerConfig;
 import com.elfmcys.ysm.geckolib3.core.molang.util.StringPool;
-import com.elfmcys.ysm.model.domain.ModelHash;
+import com.elfmcys.ysm.model.domain.Hash256;
 import com.elfmcys.ysm.network.protocol.ModelReferenceCodec;
 import com.elfmcys.ysm.model.server.ServerModelService;
 import com.elfmcys.ysm.network.NetworkHandler;
@@ -379,8 +379,8 @@ public final class PlayerStateHandler {
             }
     }
 
-    static ModelHash appliedPlayerModelHash(@Nullable ModelHash authoritativeModelHash,
-                                            ModelHash builtinDefaultHash) {
+    static Hash256 appliedPlayerModelHash(@Nullable Hash256 authoritativeModelHash,
+                                            Hash256 builtinDefaultHash) {
         return authoritativeModelHash == null ? builtinDefaultHash : authoritativeModelHash;
     }
 
@@ -391,7 +391,7 @@ public final class PlayerStateHandler {
      * flag, and such a FULL leaves the namespace to the applied model.
      */
     static Integer selfFullRoamingKey(@Nullable Integer roamingModelKey,
-                                      @Nullable ModelHash modelHash) {
+                                      @Nullable Hash256 modelHash) {
         if (roamingModelKey != null) {
             return roamingModelKey;
         }
