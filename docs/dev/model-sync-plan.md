@@ -2,6 +2,10 @@
 
 > 制定于 2026-10-27。基于 `dev/1.20`（本地 `08039b55`）与上游 `origin/dev/1.20`（`74c53b58`）的实际差异。
 > 本文只讨论**模型层**（asset protobuf / codegen / baked cache / 模型加载链路），不涉及渲染事件 API 与附属模组兼容性检查。
+>
+> **进度**：L1（数据格式对齐）已落地——manifest 改为保存完整 `GeoModel`、chunk 名 `bake_hash`、
+> schema 版本 `0.2.0-unstable`、proto 死字段已移除，native 侧的兼容补丁（`cce3f75`）已回退。
+> L2、L3 尚未开始。
 
 ## 一、结论先行
 

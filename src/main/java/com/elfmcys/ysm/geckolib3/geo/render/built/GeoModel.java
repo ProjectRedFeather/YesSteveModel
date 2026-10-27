@@ -26,14 +26,6 @@ public class GeoModel implements Closeable {
                 bakedModel.bakedModel());
     }
 
-    public GeoModel(String identity, GeoModelOuterClass.GeoModelIndex model,
-                    GeoLocatorType locatorType,
-                    NativeBakedModel.ReadResult bakedModel) {
-        this(identity, boneCount(model), index -> model.getBones().get(index),
-                bakedModel.sortedBoneIndices(), locatorType,
-                bakedModel.bakedModel());
-    }
-
     private GeoModel(String identity, int boneCount,
                      IntFunction<GeoModelOuterClass.Bone> boneByIndex,
                      short[] sortedBoneIndices, GeoLocatorType locatorType,
@@ -74,10 +66,6 @@ public class GeoModel implements Closeable {
 
     public String identity() {
         return identity;
-    }
-
-    private static int boneCount(GeoModelOuterClass.GeoModelIndex model) {
-        return model.hasBones() ? model.getBones().length() : 0;
     }
 
     public ReferenceList<GeoBone> sortedBones() {

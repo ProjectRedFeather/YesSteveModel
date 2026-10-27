@@ -51,14 +51,10 @@ public class GeoBuilder {
         if (src == null) {
             return dst;
         }
-        dst.setIdentifier(src.identifier)
-                .setTextureHeight(src.textureHeight)
-                .setTextureWidth(src.textureWidth)
-                .setVisibleBoundsHeight(src.visibleBoundsHeight)
-                .setVisibleBoundsWidth(src.visibleBoundsWidth);
-        if (src.visibleBoundsOffset != null) {
-            dst.addAllVisibleBoundsOffset(src.visibleBoundsHeight);
-        }
+        // 上游的 GeoProperties 只保留纹理尺寸；identifier 与 visible_bounds 在本地
+        // 一直没有读取方，已随模型格式对齐一并移除。
+        dst.setTextureHeight(src.textureHeight)
+                .setTextureWidth(src.textureWidth);
         return dst;
     }
 

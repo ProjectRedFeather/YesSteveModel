@@ -3,7 +3,8 @@ syntax = "proto3";
 
 package mixel.asset.model.data;
 
-// struct_pb 不支持 optional，并且要求所有 repeated scalar 为 packed
+// 与上游 origin/dev/1.20 保持一致：struct_pb 要求所有 repeated scalar 为 packed，
+// 并且 C++ 侧把 parent/debug/cubeCount 声明为 optional，这里同样声明为 optional。
 
 message CubeLegacy {
   uint32 faceCount = 1;
@@ -20,31 +21,20 @@ message Cubes {
 
 message Bone {
   string name = 1;
-  string parent = 2;
+  optional string parent = 2;
   repeated float pivot = 3 [packed = true];
   repeated float rotate = 4 [packed = true];
-  bool debug = 5;
-  uint32 cubeCount = 6;
+  optional bool debug = 5;
+  optional uint32 cubeCount = 6;
 }
 
 message GeoProperties {
-  string identifier = 1;
-  float texture_height = 2;
-  float texture_width = 3;
-  float visible_bounds_height = 4;
-  float visible_bounds_width = 5;
-  repeated float visible_bounds_offset = 6 [packed = true];
-}
-
-message GeoModelIndex {
-  repeated Bone bones = 1;
-  GeoProperties properties = 2;
-  bool legacy_format = 3;
+  float texture_height = 1;
+  float texture_width = 2;
 }
 
 message GeoModel {
   repeated Bone bones = 1;
   GeoProperties properties = 2;
-  bool legacy_format = 3;
-  bytes cubes = 4;
+  bytes cubes = 3;
 }

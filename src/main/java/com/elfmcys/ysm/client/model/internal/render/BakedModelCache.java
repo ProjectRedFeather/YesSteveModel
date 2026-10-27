@@ -87,7 +87,7 @@ public final class BakedModelCache {
     private static GeoModel read(Path file, ModelHash expected, GeoLocatorType locatorType) throws IOException {
         try (var channel = FileChannel.open(file, StandardOpenOption.READ)) {
             var view = new BakedModelView(channel);
-            if (!Arrays.equals(view.modelHash(), expected.bytes())) {
+            if (!Arrays.equals(view.bakeHash(), expected.bytes())) {
                 throw new IOException("Baked model cache key mismatch");
             }
             var data = view.readModelData(channel);
@@ -95,8 +95,9 @@ public final class BakedModelCache {
                 throw new IOException("Baked model cache has no native payload");
             }
             try (data) {
-                var nativeModel = NativeBakedModel.read(data, view.modelIndex().getBones().length());
-                return new GeoModel(expected.toString(), view.modelIndex(), locatorType, nativeModel);
+                var model = view.model();
+                var nativeModel = NativeBakedModel.read(data, model.getBones().length());
+                return new GeoModel(expected.toString(), model, locatorType, nativeModel);
             }
         }
     }
@@ -104,7 +105,7 @@ public final class BakedModelCache {
     private static boolean validate(Path file, ModelHash expected) {
         try (var channel = FileChannel.open(file, StandardOpenOption.READ)) {
             var view = new BakedModelView(channel);
-            if (!Arrays.equals(view.modelHash(), expected.bytes())) {
+            if (!Arrays.equals(view.bakeHash(), expected.bytes())) {
                 return false;
             }
             try (var data = view.readModelData(channel)) {

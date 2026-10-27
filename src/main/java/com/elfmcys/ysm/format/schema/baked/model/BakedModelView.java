@@ -19,8 +19,8 @@ import java.util.Objects;
 
 public class BakedModelView {
     private final AssetContainerView assetView;
-    private final GeoModelOuterClass.GeoModelIndex modelIndex;
-    private final byte[] modelHash;
+    private final GeoModelOuterClass.GeoModel model;
+    private final byte[] bakeHash;
 
     public BakedModelView(SeekableByteChannel file) throws IOException {
         assetView = AssetContainerReader.read(file);
@@ -43,39 +43,40 @@ public class BakedModelView {
 
         var manifestChunk = assetView.getChunkInfo(BakedModelConstant.MANIFEST_CHUNK_NAME);
         if (manifestChunk == null) {
-            throw new IOException("No model index found");
+            throw new IOException("No model manifest found");
         }
         try (var manifestData = InlineChunkReader.readPayload(file, manifestChunk, BufferType.ARRAY)) {
             if (manifestData.size() == 0) {
-                throw new IOException("No model index found");
+                throw new IOException("No model manifest found");
             }
             if (!(manifestData instanceof ArrayBuffer arrayBuffer)) {
                 throw new IOException("Baked model manifest is not array-backed");
             }
-            modelIndex = GeoModelOuterClass.GeoModelIndex.parseFrom(ProtoUtil.source(arrayBuffer));
+            // buffer-backed view：cubes 不拷贝，直接指向该 chunk 的数组。
+            model = GeoModelOuterClass.GeoModel.parseFrom(ProtoUtil.source(arrayBuffer));
         }
-        var hashChunk = assetView.getChunkInfo(BakedModelConstant.MODEL_HASH_CHUNK_NAME);
+        var hashChunk = assetView.getChunkInfo(BakedModelConstant.BAKE_HASH_CHUNK_NAME);
         if (hashChunk == null) {
-            throw new IOException("Invalid model hash");
+            throw new IOException("Invalid bake hash");
         }
         try (var hashData = InlineChunkReader.readPayload(file, hashChunk, BufferType.ARRAY)) {
             if (hashData.size() != Blake3.HASH_SIZE) {
-                throw new IOException("Invalid model hash");
+                throw new IOException("Invalid bake hash");
             }
-            modelHash = new byte[Blake3.HASH_SIZE];
+            bakeHash = new byte[Blake3.HASH_SIZE];
             if (!(hashData instanceof ArrayBuffer arrayBuffer)) {
-                throw new IOException("Baked model hash is not array-backed");
+                throw new IOException("Baked model bake hash is not array-backed");
             }
-            System.arraycopy(arrayBuffer.array(), arrayBuffer.arrayOffset(), modelHash, 0, modelHash.length);
+            System.arraycopy(arrayBuffer.array(), arrayBuffer.arrayOffset(), bakeHash, 0, bakeHash.length);
         }
     }
 
-    public GeoModelOuterClass.GeoModelIndex modelIndex() {
-        return modelIndex;
+    public GeoModelOuterClass.GeoModel model() {
+        return model;
     }
 
-    public byte[] modelHash() {
-        return modelHash.clone();
+    public byte[] bakeHash() {
+        return bakeHash.clone();
     }
 
     @Nullable
