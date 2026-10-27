@@ -50,6 +50,15 @@ public class YesSteveModel {
         com.elfmcys.ysm.event.bus.EventBus.YSM.register(handler);
     }
 
+    /**
+     * 在 YSM 自有总线上发布事件。
+     *
+     * @return 事件是否被监听器取消
+     */
+    public static boolean postEvent(com.elfmcys.ysm.event.bus.Event event) {
+        return com.elfmcys.ysm.event.bus.EventBus.YSM.post(event);
+    }
+
     public static boolean isMobilePlatform() {
         return NativeLibUtil.isMobilePlatform();
     }

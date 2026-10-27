@@ -32,7 +32,9 @@ public class PlayerLocator extends GeoLocatorType {
             synchronized (PlayerLocator.class) {
                 if (INSTANCE == null) {
                     INSTANCE = new PlayerLocator();
-                    // 外部注册插在这里
+                    // 外部注册插在这里：附属模组可往玩家定位器里加自己的 locator
+                    YesSteveModel.postEvent(new com.elfmcys.ysm.api.model.v0.event.RegisterModelLocatorEvent(
+                            com.elfmcys.ysm.api.model.v0.ModelKind.HUMANOID_FULL, INSTANCE::register));
                     INSTANCE.freeze();
                 }
             }

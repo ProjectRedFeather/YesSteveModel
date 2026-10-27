@@ -1,7 +1,7 @@
 package com.elfmcys.ysm.geckolib3.geo;
 
-import com.elfmcys.ysm.capability.ClientAnimatableCache;
-import com.elfmcys.ysm.client.entity.CustomHumanoidEntity;
+import com.elfmcys.ysm.YesSteveModel;
+import com.elfmcys.ysm.capability.ClientAnimatableCache;import com.elfmcys.ysm.client.entity.CustomHumanoidEntity;
 import com.elfmcys.ysm.geckolib3.core.util.Color;
 import com.elfmcys.ysm.geckolib3.util.EModelRenderCycle;
 import com.elfmcys.ysm.geckolib3.util.IRenderCycle;
@@ -118,8 +118,20 @@ public abstract class GeoReplacedEntityRenderer<TEntity extends LivingEntity, T 
                     renderLayer(poseStack, bufferSource, animatableEntity, data, packedLight, packedOverlay);
                 }
                 if (renderType != null) {
-                    render(data, animatableEntity, renderType, poseStack, bufferSource, null,
-                            packedLight, packedOverlay, Color.WHITE, projection);
+                    var event = new com.elfmcys.ysm.api.rendering.v0.event.RenderModelEvent(
+                            animatableEntity.getEntity(),
+                            com.elfmcys.ysm.api.rendering.v0.TargetKind.PLAYER,
+                            data,
+                            bufferSource,
+                            renderType,
+                            poseStack,
+                            packedLight,
+                            packedOverlay,
+                            Color.WHITE.getColor());
+                    if (!YesSteveModel.postEvent(event)) {
+                        render(data, animatableEntity, renderType, poseStack, bufferSource, null,
+                                packedLight, packedOverlay, Color.WHITE, projection);
+                    }
                 }
                 if (!renderLayersFirst && !entity.isSpectator()) {
                     renderLayer(poseStack, bufferSource, animatableEntity, data, packedLight, packedOverlay);
@@ -132,6 +144,17 @@ public abstract class GeoReplacedEntityRenderer<TEntity extends LivingEntity, T 
     }
 
     protected void renderLayer(PoseStack poseStack, SubmitNodeCollector buffer, T animatable, GeoRenderData renderData, int packedLight, int overlay) {
+        var event = new com.elfmcys.ysm.api.rendering.v0.event.RenderLayerEvent(
+                animatable.getEntity(),
+                com.elfmcys.ysm.api.rendering.v0.TargetKind.PLAYER,
+                renderData,
+                poseStack,
+                buffer,
+                packedLight,
+                overlay);
+        if (YesSteveModel.postEvent(event)) {
+            return;
+        }
         for (GeoLayerRenderer<T> layerRenderer : this.layerRenderers) {
             layerRenderer.render(poseStack, buffer, animatable, renderData, packedLight, overlay);
         }
