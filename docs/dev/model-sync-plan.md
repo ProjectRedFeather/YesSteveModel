@@ -214,8 +214,11 @@ OuterClass            340 处 / 38 文件
 | 特性 | 状态 | 说明 |
 |---|---|---|
 | 兼容性注解处理器 | ✅ 已移植 | `api/annotation/*`、`api/internal/processor/*`（11 个文件）、`api/internal/event/YsmEventHandlerRegistration`、`api/internal/annotation/*`、`META-INF/checker-template.java.txt`、`META-INF/services/javax.annotation.processing.Processor`，以及 `src/processorTest` 下的 3 个测试（11 个用例）。ASM 通过 `relocateProcessorAsm` 任务 relocate 到 `com.elfmcys.ysm.api.internal.processor.asm` 后随 jar 分发。 |
-| `YsmEventHandlerLoader` | ⚠️ 未移植 | 依赖 `net.minecraftforge.*`（`IEventBus`/`ModList`/`ModFileScanData`），Fabric 下需要重写事件扫描与注册入口。 |
-| 渲染事件 API | ⏸ 未开始 | `RenderModelEvent`/`RenderLayerEvent`/`RenderStateModifier`/`RegisterModelLocatorEvent`/`BoneRenderFunction`/`GameRendererMixin`。 |
-| `LegacyModelImporter` | ⏸ 未开始 | 346 行，需要用第五节的对照表把 proto 调用适配到 quickbuf。 |
+| `YsmEventHandlerLoader` | ✅ 已移植（Fabric 版） | 上游依赖 Forge scan metadata，这里改成用随包 ASM 读各模组根路径下的 class 文件做类级注解发现；时机对齐 `FMLLoadCompleteEvent`（服务端 `SERVER_STARTING`、客户端 `CLIENT_STARTED`）。 |
+| 事件总线 | ✅ 已补 | `event/bus`：`Event`/`@SubscribeEvent`/`@Cancelable`/`ModBusEvent`/`EventBus`，替代 NeoForge `IEventBus`；`YesSteveModel.registerEventHandler`/`postEvent` 与上游同名 API 对齐。 |
+| 渲染事件 API | 🟡 类型与发布点已接，注册类事件未接 | `RenderModelEvent`/`RenderLayerEvent` 已在 `GeoReplacedEntityRenderer` 发布（取消即跳过渲染/整层），签名按 26.3 适配（`SubmitNodeCollector`、`rendertype.RenderType`）。`RegisterRenderStateModifierEvent` 与 `RenderStateModifier` 已移植但还没有本地「渲染状态修改器」管线可挂。 |
+| 模型定位器事件 | ✅ `HUMANOID_FULL` 已接 | `PlayerLocator.init()` 冻结前发布 `RegisterModelLocatorEvent`。本地只有玩家定位器；`PROJECTILE`/`VEHICLE`/`HUMANOID_FIRST_PERSON` 没有对应实现。 |
+| `LegacyModelImporter` | ⏸ 未开始 | 依赖上游整套 `SupportedAudioProbe`（Ogg/Opus/Vorbis 校验，本地 `format/media` 包不存在）+ 新 track proto API 翻译。 |
+
 
 
