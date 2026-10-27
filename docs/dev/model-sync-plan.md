@@ -6,7 +6,8 @@
 > **进度**：L1（数据格式对齐）已落地——manifest 改为保存完整 `GeoModel`、chunk 名 `bake_hash`、
 > schema 版本 `0.2.0-unstable`、proto 死字段已移除，native 侧的兼容补丁（`cce3f75`）已回退。
 > L2（`ModelHash` → `Hash256`）已落地，方法名 `getModelHash()`/`modelHash()` 与上游一致保持不变。
-> L3（codegen）尚未开始。
+> L3（codegen）已完成试跑，结论是**不做**：上游 patched 运行时与 stock quickbuf 不兼容，切换需要重写
+> 缓冲区/工具层，收益仅是「可逐字拷贝上游代码」，风险却集中在无测试覆盖的模型解析路径。详见第六节。
 
 ## 一、结论先行
 
@@ -170,12 +171,41 @@ OuterClass            340 处 / 38 文件
 
 ## 五、附：proto API 对照表（L1/L2 阶段手工移植用）
 
-| 场景 | 本地 stock quickbuf | 上游 patched（protobuf-java 风格） |
+| 场景 | 本地 stock quickbuf | 上游 patched（OrmLite 风格不可变消息） |
 |---|---|---|
 | 构造 | `X.newInstance().setA(1).addB(2)` | `X.newBuilder().setA(1).addB(2).build()` |
-| 嵌套类型引用 | `GeoModelOuterClass.GeoModel` | `GeoModel`（顶层类） |
+| 嵌套类型引用 | `GeoModelOuterClass.GeoModel` | `GeoModel`（顶层类，无 `OuterClass`） |
 | 包名 | `mixel.asset.model.data` | `com.elfmcys.ysm.proto.mixel.asset.model.data` |
-| 解析 | `X.parseFrom(ProtoSource.newInstance(buf))` | 同上（`parseFrom` 仍在） |
-| bytes 字段写入 | `msg.getMutableCubes().setInternalArray(byte[])` | 待验证（可能 `setCubes(ByteString)`） |
-| 可选字段判断 | `msg.hasBones()` | 待验证 |
-| repeated 长度 | `msg.getPos().length()` | 待验证（可能 `getPosCount()`） |
+| 解析 | `X.parseFrom(ProtoSource.newInstance(buf))` | `X.parseFrom(ProtoSource)`（仍在） |
+| bytes 字段 | `getMutableCubes().setInternalArray(byte[])` / `getCubes().array()` | `cubes()` 返回 `java.nio.ByteBuffer`；写入 `setCubes(ByteBuffer)` |
+| 可选字段判断 | `hasParent()` + `getParent()` 返回可空 `String` | `hasParent()` + `parent()` 返回 `Optional<String>`；`debug()` 返回 `Optional<Boolean>`，`cubeCount()` 返回 `OptionalInt` |
+| repeated | `getBones().length()` / `getPivot().get(i)` | `bones()` 返回 `ObjectList<Bone>`、`pivot()` 返回 `FloatList`（同样是 `.length()`/`.get(i)`） |
+| 标量 | `getName()` | `name()`（无 `get` 前缀） |
+
+## 六、L3 试跑结论（2026-10-27，结论：不迁移）
+
+试跑方式：把上游两个 jar 从 git 取出放进 `libs/`，`schema.gradle` 同时注册 stock 与 patched 两个生成器
+（双轨），`build.gradle` 把运行时换成 `libs/quickbuf-runtime-1.4.1-ysm.jar`，然后 `generateProto` + `compileJava`。
+
+结果：
+
+1. **生成器可用**：`libs/protoc-gen-quickbuf-1.4.1-ysm-shaded.jar` 在本地 protoc 3.21.12 下正常出码，
+   产物 115 个 java 文件，包名与上游一致（`com.elfmcys.ysm.proto.mixel.*`），API 形态见第五节。
+2. **运行时不可替换**：`libs/quickbuf-runtime-1.4.1-ysm.jar` 只有 99 个类，
+   没有 `RepeatedByte` / 任何 `Repeated*` / `JsonSink` / `FieldName` / `Message`，
+   容器类（`ObjectList`、`FloatList`）改由生成器随每个包生成。
+   本地 `buffer/ArrayBuffer`、`util/ProtoUtil` 等 9 个文件依赖 `RepeatedByte`，
+   在 patched 运行时下直接编译失败。
+3. **双轨不可行**：两套生成代码都声明 `us.hebi.quickbuf` 包，同一 classpath 只能有一份运行时，
+   所以「新旧并存、逐包迁移」这条路走不通，只能一次性整体切换。
+
+结论：**不做 L3**。理由是不成比例的投入产出：
+
+- 功能零收益——wire 格式完全一致（L1 已经对齐），只是 Java 侧代码风格不同；
+- 切换代价不止 39 个 proto 使用文件（57 处访问器、152 处构造），还要重写缓冲区/工具层与
+  `getMutable*`（45 处）相关代码；
+- 风险集中在没有测试覆盖的路径（动画解析、控制器、网络包），收益只是「以后能逐字拷贝上游代码」。
+
+如果将来确实需要逐字拷贝上游模型代码（例如移植 `LegacyModelImporter`），正确做法是
+按第五节的对照表做**针对性适配**，而不是整体换生成器。
+
