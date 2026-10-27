@@ -1,0 +1,176 @@
+# 模型层与上游同步方案
+
+> 制定于 2026-10-27。基于 `dev/1.20`（本地 `08039b55`）与上游 `origin/dev/1.20`（`74c53b58`）的实际差异。
+> 本文只讨论**模型层**（asset protobuf / codegen / baked cache / 模型加载链路），不涉及渲染事件 API 与附属模组兼容性检查。
+
+## 一、结论先行
+
+模型层的差异可以拆成三层，三层互相独立、可以分别提交与回退：
+
+| 层 | 差异 | 影响面 | 建议 |
+|---|---|---|---|
+| L1 数据格式 | 本地 baked cache manifest 存 `GeoModelIndex`（不含 cubes），上游存整份 `GeoModel`（含 cubes bytes）；chunk 名 `model_hash` vs `bake_hash`；schema 版本 `0.1.0` vs `0.2.0` | Java 4 文件 + native 3 文件 | **先做**（半天，低风险） |
+| L2 命名 | 本地 `ModelHash`，上游 `Hash256` | 105 文件 / 701 处，纯机械 | 其次（1 小时） |
+| L3 codegen | 本地 stock quickbuf 1.4（`*OuterClass` + `newInstance()` + `mixel.*`），上游 patched quickbuf-ysm（顶层类 + `newBuilder()` + `com.elfmcys.ysm.proto.mixel.*`） | 38 文件 / 340 处 `OuterClass` / 152 处 `newInstance()` | 最后（1~2 个专注会话） |
+
+**推荐顺序：L1 → L2 → L3。** L1 能让 Java 与 C++ 两侧的 proto 差异同时清零（并且可以回退本轮给 C++ 加的兼容补丁）；L3 才解决「每次同步上游模型代码都要手工翻译」的根因，做完之后上游代码（含 `src/test`）可以逐字拷贝。
+
+如果只想用最小成本换取「不再天天手工翻译」的一部分收益：只做 L1 + L2（约 1 天，低风险），接受后续移植仍需按第 5 节的对照表人工适配。
+
+## 二、现状（可复核）
+
+### 2.1 codegen
+
+| 项 | 本地 | 上游 |
+|---|---|---|
+| 生成器 | `us.hebi.quickbuf:protoc-gen-quickbuf:1.4`（`gradle/schema.gradle`） | `libs/protoc-gen-quickbuf-1.4.1-ysm-shaded.jar`，1,517,547 B，已提交进仓库 |
+| 运行时 | `us.hebi.quickbuf:quickbuf-runtime:1.4` | `libs/quickbuf-runtime-1.4.1-ysm.jar`，138,628 B；`ysmImplementation files(...)` |
+| 本地仓库 | 无 `libs` | `flatDir { dir 'libs' }` |
+| 包名改写 | `replace_package=ysm=com.elfmcys.ysm.proto` | 同上 **+** `replace_package=^mixel=com.elfmcys.ysm.proto.mixel` |
+| 产物形态 | `mixel.asset.model.data.GeoModelOuterClass.GeoModel` | `com.elfmcys.ysm.proto.mixel.asset.model.data.GeoModel`（顶层类） |
+| 构造 API | `X.newInstance()`，链式 setter | `X.newBuilder()...build()`；上游 `src/main` 里 `newBuilder()` 142 次、`newInstance()` 1 次 |
+
+本地需要迁移的调用点（用 `grep` 复核）：
+
+```
+OuterClass            340 处 / 38 文件
+.newInstance()        152 处
+.getMutable*()         45 处
+.hasXxx()             404 处
+```
+
+### 2.2 数据格式（baked cache）
+
+本地（`BakedModelWriter` / `BakedModelView` / `BakedModelConstant`）：
+
+- manifest chunk 写 `GeoModelIndex`：bones + properties + legacy_format，**不含 cubes**；
+- chunk 名 `model_hash`，schema 版本 `0.1.0-unstable`；
+- `BakedModelView` 用 `GeoModelOuterClass.GeoModelIndex.parseFrom(ProtoUtil.source(arrayBuffer))`。
+
+上游：
+
+- manifest chunk 直接写整份 `GeoModel`（含 `cubes` bytes 字段）；
+- chunk 名 `bake_hash`，schema 版本 `0.2.0-unstable`；
+- 上游文档 `docs/architecture/rendering/bake-and-partition.md` 明确写了方向：
+  「Serialized cache 的私有 manifest 直接保存完整 `GeoModel`，包括 cubes。Java 通过 QuickBuffers 的
+  buffer-backed view 读取该消息，**不再**为避免 cubes 拷贝维护独立 `GeoModelIndex`」。
+
+本地 proto 相对上游多出的字段及实际使用情况：
+
+| 字段 | 写入方 | 读取方 | 结论 |
+|---|---|---|---|
+| `GeoModel.cubes`（本地为 field 4，上游 field 3） | `GeoBuilder` | native bake | 需保持，只是字段号要回到 3 |
+| `GeoModel.legacy_format`（field 3） | `BakedModelWriter` | 无 | 死字段 |
+| `GeoModelIndex`（本地新增 message） | `BakedModelWriter` | `BakedModelView` / `BakedModelCache` / `GeoModel` | 用上游「整份 GeoModel」方案后可删 |
+| `GeoProperties.identifier` | `GeoBuilder` | 无（`GeoModel.identity` 是 Java 构造参数，见 `fb25a938`） | 死字段 |
+| `GeoProperties.visible_bounds_*` | `GeoBuilder` | 无 | 死字段 |
+
+### 2.3 命名
+
+`com.elfmcys.ysm.model.domain.ModelHash`（701 处 / 105 文件）对应上游 `Hash256`。上游在 `ab6eb99e` 里
+把 `ModelHash.java` 重命名为 `Hash256.java`，语义不变。
+
+### 2.4 双侧耦合（本轮产生）
+
+为了让 C++ 能读本地这套「legacy_format + cubes bytes」格式，本轮在 native 仓库提交了 `cce3f75`，改了：
+
+- `modules/proto/include/proto/asset/model/data/geo_model.proto.h`（`GeoProperties`/`GeoModel` 结构）
+- `modules/gfx/src/bake/baked_model.cc`（先解析 cubes 字节）
+- `modules/legacy/src/v3/conversion/projector.cc`（写 cubes 字节 + 标 legacy_format）
+
+**若采纳 L1 的上游格式，这三处可以整体回退**（`git revert cce3f75`），native 侧只剩 cryptopp 与
+`YSM_JNI_ENTRY` 两个构建修复，与上游的差异降到接近零。
+
+## 三、分阶段方案
+
+### L1 数据格式对齐（半天，低风险）
+
+1. `src/main/proto/asset/model/data/geo_model.proto` 回到上游字段：删 `GeoModelIndex`、`GeoModel.legacy_format`，
+   `cubes` 回到 field 3，`GeoProperties` 只留 `texture_height = 1` / `texture_width = 2`。
+2. `GeoBuilder`：停止 `setIdentifier` / `setVisibleBounds*` / `addAllVisibleBoundsOffset`
+   （`GeometryDescription` 的字段保留，json 解析不受影响）。
+3. `BakedModelWriter.setData(...)`：`addProtoChunk(MANIFEST_CHUNK_NAME, sourceModel, 0)`，删掉 `createIndex`。
+4. `BakedModelView`：改存整份 `GeoModel`（`ProtoSource` buffer-backed，零拷贝），
+   `modelIndex()` → `model()`；`BakedModelCache` 改用 `view.model().getBones().length()`；
+   `GeoModel` 的 index 构造重载改为接收整份 `GeoModel`。
+5. `BakedModelConstant`：`BAKE_HASH_CHUNK_NAME = "bake_hash"`、`CURRENT_VERSION = "0.2.0-unstable"`。
+6. native：`git -C YesSteveModel-Native revert cce3f75`，`bootstrap.cmd build native` 重建 dll，
+   装回 `src/main/resources/META-INF/native/ysm.dll`。
+
+验收：
+
+```
+.\gradlew.bat build --offline        # 含 10 个 native 测试
+.\gradlew.bat generateBuiltinDefaultContract --offline
+```
+
+风险与说明：
+
+- 旧 baked cache 因 schema 版本 bump 自动失效（这是预期行为，不是回归）；
+- `GeoModel.identity`（`fb25a938` 的 Java 侧 cache identity）不受影响，仍是构造参数。
+
+### L2 命名对齐（1 小时，纯机械）
+
+`ModelHash` → `Hash256`（105 文件 / 701 处），同名文件重命名
+`src/main/java/com/elfmcys/ysm/model/domain/ModelHash.java` → `Hash256.java`。
+
+验收：编译 + 测试。建议单独一个提交，便于回退。
+
+### L3 codegen 对齐（1~2 个专注会话，中高风险）
+
+这是根因项：做完后上游模型/网络层代码与测试可逐字拷贝，`ab6eb99e` 剩余部分
+（渲染事件 API、附属模组兼容性注解处理器、`LegacyModelImporter`）的移植成本从「逐行翻译」降到「拷文件 + 接线」。
+
+1. **取出上游工件（无需联网）**：
+
+   ```
+   git cat-file blob origin/dev/1.20:libs/protoc-gen-quickbuf-1.4.1-ysm-shaded.jar > libs/protoc-gen-quickbuf-1.4.1-ysm-shaded.jar
+   git cat-file blob origin/dev/1.20:libs/quickbuf-runtime-1.4.1-ysm.jar          > libs/quickbuf-runtime-1.4.1-ysm.jar
+   ```
+
+2. `build.gradle`：加 `flatDir { dir 'libs' }`；`ysmImplementation files('libs/quickbuf-runtime-1.4.1-ysm.jar')`。
+3. `gradle/schema.gradle`：插件换 `libs:protoc-gen-quickbuf:1.4.1-ysm:shaded@jar`，
+   加 `replace_package=^mixel=com.elfmcys.ysm.proto.mixel` 与 `indent=4`。
+4. **双轨期**：先让新旧两套生成物并存（旧的 `*OuterClass` 仍可用），按包逐个迁移：
+   `common` → `asset/model` → `manifest` → `strings` → `baked` → `network`。
+   每迁一个包跑一次 `compileJava`，通过后立即提交。
+5. 收尾：删旧轨（去掉 `us.hebi.quickbuf` 依赖与相关 `excludeGroup`），全量 `build` + 测试。
+
+风险点（**未验证，需在第 1 步先确认**）：patched 生成器输出的是 protobuf-java 风格的 API
+（`newBuilder()` / `build()` 已由上游 `src/main`、`src/test` 的用法证实），但以下细节必须先用一个**小 proto**
+（如 `common/image.proto`）生成一次对照确认，再决定迁移写法：
+
+- repeated 访问：`getXCount()` / `getX(int)` / `addAllX(...)` 是否与 protobuf-java 一致；
+- 可选字段判断：`hasXxx()` 是否保留；
+- `getMutableX().setInternalArray(byte[])` 这类 quickbuf 特有写法在新生成物下如何替代（bytes 字段可能要改 `setX(ByteString)`）；
+- `RepeatedByte` / `ProtoSource` / `ProtoSink` 的 API 是否与现有 `ProtoUtil` 兼容。
+
+## 四、阶段划分与提交策略
+
+| 阶段 | 内容 | 预计 | 风险 | 提交粒度 |
+|---|---|---|---|---|
+| L1 | proto 字段回退 + writer/view/cache 改造 + native 回退 | 半天 | 低 | 1 个提交 |
+| L2 | `ModelHash` → `Hash256` | 1 小时 | 低 | 1 个提交 |
+| L3 | codegen 双轨 + 逐包迁移 | 1~2 会话 | 中高 | 每包 1 个提交 |
+| L4 | `ab6eb99e` 剩余特性（渲染事件、注解处理器、`LegacyModelImporter`） | 依赖 L3 | 中 | 按特性拆分 |
+
+统一验收命令：
+
+```
+.\gradlew.bat build --offline                                   # 不要 -x test
+.\gradlew.bat generateBuiltinDefaultContract --offline          # 内置模型烘焙（走真 dll）
+```
+
+必要时 `.\gradlew.bat runClient` 实测模型加载、骨骼颜色/发光、轮盘 UI、音效。
+
+## 五、附：proto API 对照表（L1/L2 阶段手工移植用）
+
+| 场景 | 本地 stock quickbuf | 上游 patched（protobuf-java 风格） |
+|---|---|---|
+| 构造 | `X.newInstance().setA(1).addB(2)` | `X.newBuilder().setA(1).addB(2).build()` |
+| 嵌套类型引用 | `GeoModelOuterClass.GeoModel` | `GeoModel`（顶层类） |
+| 包名 | `mixel.asset.model.data` | `com.elfmcys.ysm.proto.mixel.asset.model.data` |
+| 解析 | `X.parseFrom(ProtoSource.newInstance(buf))` | 同上（`parseFrom` 仍在） |
+| bytes 字段写入 | `msg.getMutableCubes().setInternalArray(byte[])` | 待验证（可能 `setCubes(ByteString)`） |
+| 可选字段判断 | `msg.hasBones()` | 待验证 |
+| repeated 长度 | `msg.getPos().length()` | 待验证（可能 `getPosCount()`） |
