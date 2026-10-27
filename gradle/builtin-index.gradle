@@ -94,6 +94,10 @@ tasks.named('check') {
     dependsOn tasks.named('verifyBuiltinModelIndex')
 }
 
-tasks.withType(Jar).configureEach {
-    dependsOn tasks.named('verifyBuiltinModelIndex')
+// 打包前先验证内置模型索引；relocateProcessorAsm 只是注解处理器的 ASM 预处理，
+// 与内置模型无关，排除它可以避免 verify -> compileJava -> generateProto 的循环依赖。
+tasks.withType(Jar).configureEach { task ->
+    if (task.name != 'relocateProcessorAsm') {
+        task.dependsOn tasks.named('verifyBuiltinModelIndex')
+    }
 }

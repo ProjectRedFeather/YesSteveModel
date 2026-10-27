@@ -209,3 +209,13 @@ OuterClass            340 处 / 38 文件
 如果将来确实需要逐字拷贝上游模型代码（例如移植 `LegacyModelImporter`），正确做法是
 按第五节的对照表做**针对性适配**，而不是整体换生成器。
 
+## 七、L4 进度（`ab6eb99e` 的剩余特性）
+
+| 特性 | 状态 | 说明 |
+|---|---|---|
+| 兼容性注解处理器 | ✅ 已移植 | `api/annotation/*`、`api/internal/processor/*`（11 个文件）、`api/internal/event/YsmEventHandlerRegistration`、`api/internal/annotation/*`、`META-INF/checker-template.java.txt`、`META-INF/services/javax.annotation.processing.Processor`，以及 `src/processorTest` 下的 3 个测试（11 个用例）。ASM 通过 `relocateProcessorAsm` 任务 relocate 到 `com.elfmcys.ysm.api.internal.processor.asm` 后随 jar 分发。 |
+| `YsmEventHandlerLoader` | ⚠️ 未移植 | 依赖 `net.minecraftforge.*`（`IEventBus`/`ModList`/`ModFileScanData`），Fabric 下需要重写事件扫描与注册入口。 |
+| 渲染事件 API | ⏸ 未开始 | `RenderModelEvent`/`RenderLayerEvent`/`RenderStateModifier`/`RegisterModelLocatorEvent`/`BoneRenderFunction`/`GameRendererMixin`。 |
+| `LegacyModelImporter` | ⏸ 未开始 | 346 行，需要用第五节的对照表把 proto 调用适配到 quickbuf。 |
+
+
