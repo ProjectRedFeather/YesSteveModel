@@ -220,7 +220,10 @@ OuterClass            340 处 / 38 文件
 | 模型定位器事件 | ✅ `HUMANOID_FULL` 已接 | `PlayerLocator.init()` 冻结前发布 `RegisterModelLocatorEvent`。本地只有玩家定位器；`PROJECTILE`/`VEHICLE`/`HUMANOID_FIRST_PERSON` 没有对应实现。 |
 | Bone 渲染 molang 函数 | ✅ 已移植 | `bone_color` / `bone_transparency` / `bone_glow` 在 `YSMBinding` 注册，名称与上游一致；上游测试一并移植（2 个用例）。 |
 | Ogg 音频探测 | ✅ 已移植 | `format/media/SupportedAudioProbe`（18 KB，纯 JDK）：Ogg 容器 + Opus/Vorbis 头部/CRC/时间线校验。上游测试依赖外部契约 fixture，本地无 fixture 时按 `Assumptions` 跳过。 |
-| `LegacyModelImporter` | ⏸ 未开始（有明确前置） | 单纯翻译 proto 访问器不够：它调用上游 writer 的 `setManifestExact(Manifest, UniBuffer)` 与 `addImageBlob(Image) -> int`，这两个是**资产容器 blob 层**的能力，本地 `AssetFileWriter` 没有（本地只有 `addImage(type, image)`/`addBlob`，没有 `blobList`/`BlobEntry`/`packImageSize`）。要导入 V3 得先移植该 blob 层并确认不改动现有容器格式。 |
+| 资产容器 blob 层 | ✅ 已移植 | `AssetContainerWriter.addStoredChunk`（保留源逻辑哈希）、`AssetFileWriter` 的 `BlobEntry`（压缩级别 + 编码 + 解码尺寸）、`addImageBlob`、`storedList`、`ModelFileWriter.setManifestExact` 与 `PROP_MODEL_ID`。wire 格式未变，只是写出了原先省略的 encoding/decodeSize。 |
+| `LegacyModelImporter` | ✅ 已移植 | 346 行全部就位：校验原生描述符/记录，重建 manifest（原样字节）、`StringData`、`ModelData`、图片 blob、缩略图/图标与音频流。proto 访问器按 quickbuf 适配（`getInfo()`/`getProperties()`/`getHashId()`/`getCommonBehavior()`/`getSounds()`/`getStreamId()`），逻辑未改。`model/importer/LegacyImporter` 不再抛「不可用」，改为委派 `stage(...)`，`PROFILE_VERSION` 升为 `:v3` 让旧缓存失效。 |
+| 旧模型相关测试 | ✅ 已移植 | `NativeLegacyProtocolTest`（14）、`NativeLegacyImporterTest`（1）、`LegacySoundProjectionTest`（1，无 fixture 时跳过）、`SupportedAudioProbeTest`（2，同上），以及新增的 `AssetFileWriterTest`（4，覆盖 blob 层）。`LegacyModelImporterCorpusTest` 未移植：它依赖本地不存在的 `model.catalog.RawModelImporter`/`ModelSourceResolver` 结构与外部语料。 |
+
 
 
 
