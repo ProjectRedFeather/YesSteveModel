@@ -111,6 +111,44 @@ public class AssetContainerWriter implements AutoCloseable {
         }
     }
 
+    /**
+     * 写入一个「已编码」的 chunk：数据与逻辑哈希都来自源容器，不做压缩也不重算哈希。
+     *
+     * <p>用于资产容器之间的原样搬运（例如导入旧模型时复制已验证的 chunk），
+     * 哈希代表的是解码后逻辑内容的哈希，重算会与源容器不一致。</p>
+     */
+    public void addStoredChunk(String type, String encoding, int decodeSize, int alignmentShift,
+                               int flags, UniBuffer buffer, byte[] hash) {
+        if (chunkTypes.size() == AssetContainerConstant.MAX_CHUNK_COUNT) {
+            throw new IllegalArgumentException("Too many chunks");
+        }
+        if (chunkTypes.contains(type)) {
+            throw new IllegalArgumentException("Duplicated chunk");
+        }
+        if (alignmentShift < 0 || alignmentShift > AssetContainerConstant.MAX_CHUNK_ALIGN_SHIFT) {
+            throw new IllegalArgumentException("AlignmentShift out of range");
+        }
+        if (hash == null || hash.length != Blake3.HASH_SIZE) {
+            throw new IllegalArgumentException("Stored chunk requires a logical hash");
+        }
+        if (decodeSize != 0 && StringUtil.isNullOrEmpty(encoding)) {
+            throw new IllegalArgumentException("Decoded size requires an encoding");
+        }
+        var storedBuffer = buffer.acquire();
+        try {
+            if (chunkDataSize + storedBuffer.size() > Integer.MAX_VALUE) {
+                throw new IllegalArgumentException("Chunk data too large");
+            }
+            chunkTypes.add(type);
+            chunkList.add(new Chunk(type, encoding, decodeSize, alignmentShift, flags,
+                    storedBuffer, hash.clone()));
+            chunkDataSize += storedBuffer.size();
+        } catch (Throwable error) {
+            storedBuffer.close();
+            throw error;
+        }
+    }
+
     @Override
     public void close() {
         for (var chunk : chunkList) {

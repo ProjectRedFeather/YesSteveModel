@@ -1,12 +1,16 @@
 package com.elfmcys.ysm.format.schema.model;
 
 import com.elfmcys.ysm.YesSteveModel;
-import com.elfmcys.ysm.natives.image.Image;
+import com.elfmcys.ysm.buffer.UniBuffer;
 import com.elfmcys.ysm.format.schema.file.AssetFileWriter;
+import com.elfmcys.ysm.model.domain.Hash256;
+import com.elfmcys.ysm.natives.image.Image;
+import com.elfmcys.ysm.util.ProtoBytes;
 import mixel.manifest.ManifestOuterClass;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
+import java.util.Objects;
 
 public class ModelFileWriter extends AssetFileWriter {
     public ModelFileWriter() {
@@ -26,12 +30,35 @@ public class ModelFileWriter extends AssetFileWriter {
     }
 
     public void setManifest(ManifestOuterClass.Manifest manifest) throws IOException {
+        setManifestProperties(manifest);
         addProtoChunk(ModelFileConstant.MANIFEST_CHUNK_NAME, manifest, 0);
+    }
+
+    /**
+     * 原样写入 manifest 逻辑字节（不重新序列化），用于保留旧模型 manifest 的原始字节。
+     */
+    public void setManifestExact(ManifestOuterClass.Manifest manifest,
+                                 UniBuffer logicalBytes) throws IOException {
+        setManifestProperties(manifest);
+        addRawChunk(ModelFileConstant.MANIFEST_CHUNK_NAME,
+                Objects.requireNonNull(logicalBytes, "logicalBytes"), 0);
+    }
+
+    private void setManifestProperties(ManifestOuterClass.Manifest manifest) throws IOException {
+        if (manifest.hasInfo() && manifest.getInfo().hasProperties()) {
+            // 本地 schema 里模型哈希字段叫 hash_id（上游改名为 model_id，语义相同）
+            var modelId = manifest.getInfo().getProperties().getHashId();
+            if (modelId.length() == Hash256.SIZE) {
+                setProperty(ModelFileConstant.PROP_MODEL_ID,
+                        new Hash256(ProtoBytes.copy(modelId)).toString());
+            }
+        }
         generateSummary(manifest);
     }
 
     private void generateSummary(ManifestOuterClass.Manifest manifest) {
-        if (manifest.hasInfo() && manifest.getInfo().hasMetadata() && manifest.getInfo().getMetadata().hasName()) {
+        if (manifest.hasInfo() && manifest.getInfo().hasMetadata()
+                && manifest.getInfo().getMetadata().hasName()) {
             setSummary(manifest.getInfo().getMetadata().getName());
         } else {
             setSummary("");
