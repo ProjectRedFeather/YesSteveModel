@@ -40,6 +40,16 @@ public class YesSteveModel {
         return NativeLibUtil.isAvailable();
     }
 
+    /**
+     * 把事件处理对象注册进 YSM 自有总线（{@code @SubscribeEvent} 方法生效）。
+     *
+     * <p>与上游同名 API 对齐：附属模组可以直接调用，也可以改用 {@code @YsmEventHandler}
+     * 让 YSM 在启动期自动完成兼容性检查与注册。</p>
+     */
+    public static void registerEventHandler(Object handler) {
+        com.elfmcys.ysm.event.bus.EventBus.YSM.register(handler);
+    }
+
     public static boolean isMobilePlatform() {
         return NativeLibUtil.isMobilePlatform();
     }

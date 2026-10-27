@@ -42,5 +42,9 @@ public final class YsmFabric implements ModInitializer {
         LoginEvent.register();
         LoggedOutEvent.register();
         CapabilityEvent.register();
+
+        // 所有模组初始化完成后再发现 @YsmEventHandler，与上游 FMLLoadCompleteEvent 的时机对齐
+        ServerLifecycleEvents.SERVER_STARTING.register(server ->
+                com.elfmcys.ysm.api.internal.event.YsmEventHandlerLoader.load());
     }
 }

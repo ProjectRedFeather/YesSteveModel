@@ -30,5 +30,9 @@ public final class YsmFabricClient implements ClientModInitializer {
         VanillaPlayerRenderEvent.register();
 
         ClientSetupEvent.onClientSetup();
+
+        // 所有模组初始化完成后再发现 @YsmEventHandler，与上游 FMLLoadCompleteEvent 的时机对齐
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED
+                .register(client -> com.elfmcys.ysm.api.internal.event.YsmEventHandlerLoader.load());
     }
 }
