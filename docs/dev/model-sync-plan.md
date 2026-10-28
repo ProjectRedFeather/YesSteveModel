@@ -223,6 +223,52 @@ OuterClass            340 处 / 38 文件
 | 资产容器 blob 层 | ✅ 已移植 | `AssetContainerWriter.addStoredChunk`（保留源逻辑哈希）、`AssetFileWriter` 的 `BlobEntry`（压缩级别 + 编码 + 解码尺寸）、`addImageBlob`、`storedList`、`ModelFileWriter.setManifestExact` 与 `PROP_MODEL_ID`。wire 格式未变，只是写出了原先省略的 encoding/decodeSize。 |
 | `LegacyModelImporter` | ✅ 已移植 | 346 行全部就位：校验原生描述符/记录，重建 manifest（原样字节）、`StringData`、`ModelData`、图片 blob、缩略图/图标与音频流。proto 访问器按 quickbuf 适配（`getInfo()`/`getProperties()`/`getHashId()`/`getCommonBehavior()`/`getSounds()`/`getStreamId()`），逻辑未改。`model/importer/LegacyImporter` 不再抛「不可用」，改为委派 `stage(...)`，`PROFILE_VERSION` 升为 `:v3` 让旧缓存失效。 |
 | 旧模型相关测试 | ✅ 已移植 | `NativeLegacyProtocolTest`（14）、`NativeLegacyImporterTest`（1）、`LegacySoundProjectionTest`（1，无 fixture 时跳过）、`SupportedAudioProbeTest`（2，同上），以及新增的 `AssetFileWriterTest`（4，覆盖 blob 层）。`LegacyModelImporterCorpusTest` 未移植：它依赖本地不存在的 `model.catalog.RawModelImporter`/`ModelSourceResolver` 结构与外部语料。 |
+| V3 导入接线 | ✅ 已验证 | `LegacyImporterTest`（3 个用例）：伪 V3 头识别、走完整 JNI 链路后的**有类型失败**（状态码非 0、失败不留产物）、`PROFILE_VERSION` 锁值。成功路径仍需真实语料。 |
+
+## 八、L3 最终复核与对齐现状（2026-10-28）
+
+### 8.1 L3 复核证据
+
+从 `origin/dev/1.20` 取出 `libs/quickbuf-runtime-1.4.1-ysm.jar`（138,628 B）逐项核对：
+
+| 检查项 | 结果 |
+|---|---|
+| 类总数 | 99 |
+| `RepeatedByte` / 任何 `Repeated*` | **0** |
+| `JsonSink` / `FieldName` / `quickbuf/Message` | **0** |
+
+本地对 stock quickbuf 的依赖面（`src/main/java`）：
+
+| 指标 | 数量 |
+|---|---|
+| 引入 `us.hebi.quickbuf.*` 的文件 | 23 |
+| 使用 `RepeatedByte` 的文件 / 出现次数 | 9 / 21 |
+| `newInstance()` 调用 | 144 |
+| `getMutable*` 调用 | 43 |
+
+结论不变（维持第六节）：**不迁移**。原因不是工作量，而是 patched 运行时把 quickbuf 的容器层
+（`Repeated*`、`JsonSink`、`FieldName`、`Message`）整体去掉、改为按包生成 `ObjectList`/`FloatList`，
+要让旧代码跑在它上面，等于自己重写一整套 quickbuf 容器 + JSON 层去适配新接口；
+而两套生成代码同处 `us.hebi.quickbuf`，双轨并存也不可能。要逐字拷贝上游模型代码，
+仍按第五节的对照表做**逐文件适配**（本轮 `LegacyModelImporter` 就是这样完成的）。
+
+### 8.2 文件级对齐现状
+
+以路径比对 `origin/dev/1.20`（958 个 java 文件）与本地（1091 个）：
+
+- 298 个上游路径在本地没有同名文件，其中平台层占绝大多数
+  （`client` 103、`network` 21、`mixin` 20、`capability` 10、`accessor` 4、`event` 2）；
+- `model`/`format`/`geckolib3` 下按类名缺失 72 个，抽样核对多为**本地重命名或重写**而非漏移植
+  （例：上游 `format/schema/model/views/SoundStreamView` ↔ 本地 `SoundStream`；
+  上游 `model/catalog/snapshot/*` 在本地已重组为 `CatalogState` 等）。
+
+### 8.3 仍然存在的真实分歧（需单独决策）
+
+| 分歧 | 影响 | 为什么本轮不动 |
+|---|---|---|
+| manifest proto 字段号不同（本地 `Info.settings=2/metadata=3/properties=4`，上游 `properties=2/settings=3/metadata=4`；本地 `properties.hash_id`，上游 `properties.model_id`） | 两侧 manifest 字节不互通 | 改字段号会与本地内置模型数据、原生 struct_pb 侧同时失配，属于格式迁移而非代码移植 |
+| 网络协议整体重组（上游 `network/protocol/v0/{handshake,asset_transfer,control,minecraft_state,player_state}`，本地仍在 `network/model_session.proto` 238 行） | 两侧网络层不兼容 | 需要 Java + 原生 + 协议语义同步改，属于 L5 级别 |
+
 
 
 
