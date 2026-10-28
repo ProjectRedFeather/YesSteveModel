@@ -311,3 +311,23 @@ OuterClass            340 处 / 38 文件
 
 
 
+
+### 8.5 上游未合并提交审计（`origin/dev/1.20` 之外的 10 个提交）
+
+`git log origin/dev/1.20 ^dev/1.20` 显示本地落后 10 个提交，逐个核对结果：
+
+| 上游提交 | 内容 | 本地状态 |
+|---|---|---|
+| `74c53b58` | 同步文档 | 无代码，跳过 |
+| `3e7b2f80` | 轮盘配置 UI 刷新方案 | ✅ 主实现已在（`refreshConfigValues()`，行号与上游一致）；❌ 两个 UI 测试未移植（上游用 1.20.1 Forge 屏幕 API，26.3 下要重写） |
+| `d6bc33a6` | `Selection` 显式区分 default/fallback | ✅ 已在（`appliedPlayerModelHash` + `hasModel()` 守卫） |
+| `e028ad3d` | 移除 AnimationSet 查重 | ✅ 已在（`flatten` 用 `LinkedHashMap`，重名后者覆盖、空名仍报错） |
+| `d6f0eb71` | 修复 RenderContext 异常缓存 | ✅ 已在（`hasRenderableModel()`、`renderData.ctx = context`、ticker 改用新方法） |
+| `80bbbdcf` | 同步 native 文档 | 无代码，跳过 |
+| `2b4bed46` | README 贡献说明 | 无代码，跳过 |
+| `97154784` | 合并 `dev/1.20_local` | 合并提交，内容已分散在各 `ab6eb99e` 移植里 |
+| `fb25a938` | `GeoModel` identifier + `NativeBakedModel` uv | ✅ 已在（`identity()`、`CUBE_DATA_FLOAT_COUNT=133`、`QUAD_DATA_FLOAT_COUNT=18`、`BakedModelCache` 传 identity、集成测试已有） |
+| `ab6eb99e` | L4 特性 | 部分落地，逐项见第七节 |
+
+结论：**上游代码提交已全部落地**，剩余差异只有第八节 8.3 的两处格式/协议分歧，
+以及 `3e7b2f80` 的两个 UI 测试（需要按 26.3 屏幕 API 重写，不是直接搬运）。
