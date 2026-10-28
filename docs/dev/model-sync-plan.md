@@ -331,3 +331,40 @@ OuterClass            340 处 / 38 文件
 
 结论：**上游代码提交已全部落地**，剩余差异只有第八节 8.3 的两处格式/协议分歧，
 以及 `3e7b2f80` 的两个 UI 测试（需要按 26.3 屏幕 API 重写，不是直接搬运）。
+### 8.6 L3 第二轮实测（`l3-spike` 434687f7，结论：不建议合并）
+
+在第一轮机械改名基础上，本轮继续核对 patched API 形态并再修一批：
+
+patched 生成器的 API 与 stock 的差异（不是 bug，是设计）：
+
+| 项 | stock (`*OuterClass`) | patched (`com.elfmcys.ysm.proto.mixel.*`) |
+|---|---|---|
+| message 字段 | `getInfo()`，可空 | `info()`，`@NotNull`（默认实例），只有 `optional` 字段才有 `hasX()` |
+| 枚举 | `getLoop()` / `getLoopValue()` | `loop()` / `loopValue()` |
+| 字节字段 | `RepeatedByte`（`.length()`/`.array()`） | `ByteBuffer`（`.remaining()`） |
+| map 字段 | `repeated *Entry` 条目 + `getXxxList()` | `Object2ObjectMap<K,V>` |
+| oneof | `getValueCase()` | `value_Case()` |
+| 构造 | `newInstance()` + 可变 | `newBuilder()` … `build()`（不可变） |
+
+误差收敛：612 块（修复 `length()` 53 处后）→ 599 块、69 个文件。剩余画像：
+
+| 类别 | 数量 | 性质 |
+|---|---|---|
+| `cannot find symbol` | 343 | 逐处适配（map/oneof/hasX/builder） |
+| `reference to T is ambiguous` | 51 | **本地域类与 proto 类同名冲突** |
+| `package X does not exist` | 28 | 残留 import |
+| `OptionalInt` → `int` | 11 | 本地 `java8_optional=true` 与上游生成策略不同 |
+| `Builder` → 消息 | 14 | 调用点补 `.build()` |
+| `byte[]` → `ByteBuffer` | 7 | 缓冲区层 |
+| 其它 | ~145 | 网络协议、for-each 等 |
+
+**为什么停在这里**：`reference to T is ambiguous` 无法脚本消除。本地有一批与上游同名的域类
+（`Animation`、`GeoModel`、`Image`、`Manifest`、`Texture`、`UserFunc`），patched 生成器不再产出
+`*OuterClass` 后缀后，两者必然在同一简单名下冲突。要消掉它只有两条路：
+
+1. 把本地域类改名（波及远超 88 个文件，且会让本地源码与上游源码进一步分叉）；
+2. 在每个使用点写全限定名（可读性差）。
+
+再加上缓冲区层重写（`RepeatedByte` → `ByteBuffer`）与网络协议部分不可测，这次迁移的性价比不成立：
+它不改 wire 格式、零功能收益，却要动 69 个仍报错的文件与一批核心类名。
+**建议：`l3-spike` 仅作实验记录保留，不合并；对齐工作转向 8.3 的两处真实分歧。**
