@@ -75,14 +75,16 @@ public final class ClientProtocolGateway {
     }
 
     public static void selectModel(Hash256 hash, String textureId) {
-        var reference = com.elfmcys.ysm.proto.network.protocol.v0.CommonV0
-                .ModelReference.newInstance();
         var defaultHash = ClientModelService.current()
                 .map(service -> service.defaultRenderTarget().modelHash()).orElse(null);
-        ModelReferenceCodec.write(reference, hash, defaultHash);
+        var request = ControlV0.SelectModelRequest.newInstance().setTextureId(textureId);
+        if (hash == null || hash.equals(defaultHash)) {
+            request.setIntrinsicDefault(true);
+        } else {
+            request.setModelId(hash.bytes());
+        }
         var generation = STATE_REPORTER.awaitAuthoritativeFull(true);
-        send(ProtocolMessages.SELECT_MODEL_REQUEST_ID, ControlV0.SelectModelRequest.newInstance()
-                .setModel(reference).setTextureId(textureId)).whenComplete((ignored, error) -> {
+        send(ProtocolMessages.SELECT_MODEL_REQUEST_ID, request).whenComplete((ignored, error) -> {
                     if (error != null) {
                         STATE_REPORTER.resumeAfterRequestFailure(generation);
                     }

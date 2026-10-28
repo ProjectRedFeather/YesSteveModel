@@ -584,3 +584,35 @@ proto3 读者会跳过未知字段，因此保持 wire 兼容，同时不丢本�
 （`CORRUPT_SUPPORTED`，诊断 `Opus granule precedes decoded packets`）。它会按上游规则被跳过，
 不会让模型转换失败，但这个内置音效在游戏里不会有声音；要修得重新编码该资源（上游仓库里的同一文件
 也是坏的）。其余 54 个均可播放，包括 0 帧占位的 `sounds/empty.ogg`。
+### 9.12 协议字段号也拉齐（`PlayerState*` / `SelectModelRequest` / 星标快照）
+
+模型格式对齐后，我又用脚本按「同名消息 + 字段号 + 字段名」逐条比对了本地 `network/protocol/v0` 与上游
+`network/*.proto`，24 个同名消息里有 5 个编号对不上，其中 3 个是可以直接修的：
+
+| 消息 | 之前 | 现在 |
+| --- | --- | --- |
+| `PlayerStateReport` | 本地 `sequence=1` 占位，把 `subject/mode/gameplay…` 整体挤到 2..7 | 共享字段回到上游编号（1..6），本地 `sequence` 挪到 **15** |
+| `PlayerStateUpdate` | 本地 `revision=2`，共享字段被挤到 3..8 | 共享字段回到 1..7，本地 `revision` 挪到 **15** |
+| `SelectModelRequest` | `ModelReference model=1; texture_id=2`（多包一层） | 上游的扁平 `oneof selection { bytes model_id=1; bool intrinsic_default=2; }` + `texture_id=3` |
+| `StarredModelsSnapshot` | `revision=1; model_hashes=2` | `model_hashes=1`（上游编号）+ `revision=15` |
+| `AuthorizedModelsSnapshot` | 同上（本地独有消息，为对称一起改） | `model_hashes=1; revision=15` |
+
+`SelectModelRequest` 的 Java 侧同步改了两处：`ClientProtocolGateway.selectModel` 直接写扁平 oneof，
+`ControlHandler.handleSelectModel` 读 `model_id`（要求 32 字节）或 `intrinsic_default`；`ModelReferenceCodec`
+仍服务于状态同步里的 `ModelReference`，没有改动。
+
+**协议版本号升到 `0.2.0-unstable`**（`ProtocolVersion.CURRENT`）。wire 变了就必须让旧对端在握手阶段被拒，
+而不是按新布局误读——这正是 9.7 节说的 `HandshakeHandler` 的严格版本比较在起作用。
+
+对齐后 24 个同名消息的差异只剩三类：
+
+- **20 个完全一致**（`EntityRef`、`MolangVariable`、`ModelReference`、`GameplayState`、`AnimationState`、
+  `RoamingState`、`ProjectileModelState`、`VehicleModelState`、`RouletteAnimationSelection`…）；
+- **2 个只多一个 15 号本地字段**（`PlayerStateReport.sequence`、`PlayerStateUpdate.revision`），上游作为
+  未知字段跳过；
+- **`ServerHello` 是有意不同的**：本地是设计过的握手（`protocol_version` + 特性位 + 各类策略/限制），
+  上游只有 `protocol_version` + `sync_roaming`。这一条不打算改——要改等于放弃版本协商和特性门控。
+
+验证：`ProtocolWireLayoutTest` 扩到 6 个用例，逐个用「解码字段号」的方式锁住
+`SelectModelRequest`（0x0A/0x10/0x1A）、`PlayerStateReport`/`Update`（1,2,3 + 15）与两个快照（1 + 15）；
+`gradlew build` 通过，56 个测试 0 失败 3 跳过。

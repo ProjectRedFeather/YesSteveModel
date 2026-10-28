@@ -6,19 +6,26 @@ import "network/protocol/v0/common.proto";
 
 option java_outer_classname = "ControlV0";
 
+// Wire-identical to upstream's SelectModelRequest (network/model_session.proto):
+// the selection oneof is flat here as well, so both sides agree on tags 1/2/3.
 message SelectModelRequest {
-  ModelReference model = 1;
-  string texture_id = 2;
+  oneof selection {
+    bytes model_id = 1;
+    bool intrinsic_default = 2;
+  }
+  string texture_id = 3;
 }
 
 message AuthorizedModelsSnapshot {
-  uint64 revision = 1;
-  repeated bytes model_hashes = 2;
+  repeated bytes model_hashes = 1;
+  uint64 revision = 15;
 }
 
+// model_hashes keeps upstream's field number (network/control.proto); the local revision
+// counter is parked at 15 so an upstream peer still reads the hash list correctly.
 message StarredModelsSnapshot {
-  uint64 revision = 1;
-  repeated bytes model_hashes = 2;
+  repeated bytes model_hashes = 1;
+  uint64 revision = 15;
 }
 
 message UpdateStarredModelRequest {

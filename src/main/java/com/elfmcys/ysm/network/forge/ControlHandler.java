@@ -60,12 +60,24 @@ public final class ControlHandler {
                                          Supplier<ForgePayloadContext> contextSupplier) {
         var context = contextSupplier.get();
         var sender = context.getSender();
-        if (sender != null && message.hasModel()
-                && ModelReferenceCodec.valid(message.getModel())
-                && message.getTextureId().length() <= 256) {
-            var hash = ModelReferenceCodec.read(message.getModel());
-            context.enqueueWork(() -> applyModelSelection(sender, hash,
-                    message.getTextureId()));
+        if (sender != null && message.getTextureId().length() <= 256) {
+            final Hash256 selected;
+            final boolean usable;
+            if (message.hasModelId()) {
+                var raw = message.getModelId();
+                usable = raw.length() == Hash256.SIZE;
+                selected = usable ? new Hash256(raw.array(), 0, Hash256.SIZE) : null;
+            } else if (message.hasIntrinsicDefault()) {
+                usable = message.getIntrinsicDefault();
+                selected = null;
+            } else {
+                usable = false;
+                selected = null;
+            }
+            if (usable) {
+                context.enqueueWork(() -> applyModelSelection(sender, selected,
+                        message.getTextureId()));
+            }
         }
         context.setPacketHandled(true);
     }
