@@ -391,3 +391,32 @@ patched 生成器的 API 与 stock 的差异（不是 bug，是设计）：
 且方向相反。
 
 **结论（三轮实测后）：不建议继续。** `l3-spike` 保留为实验记录，不合并。
+### 8.8 第四轮实测：模型层不是「API 差异」，是「结构差异」
+
+统计 69 个仍报错的文件后发现，报错最多的前 7 个里有 5 个**在上游根本不存在**：
+
+| 文件 | 报错数 | 上游对应 |
+|---|---|---|
+| `format/parser/RawModelAssembler.java` | 43 | 有（264 行差异） |
+| `client/model/internal/render/AnimationProtoMapper.java` | 38 | **无（本地独有）** |
+| `network/forge/PlayerStateHandler.java` | 36 | 有 |
+| `client/model/internal/render/ModelRenderTargetLoader.java` | 23 | **无（本地独有）** |
+| `model/catalog/BuiltinModelMaterializer.java` | 19 | **无（本地独有）** |
+| `client/model/internal/metadata/ManifestModelInfoMapper.java` | 19 | **无（本地独有）** |
+| `client/model/internal/render/BakedModelCache.java` | — | **无（本地独有）** |
+
+反方向同样成立：上游 `format/parser` 下有 4 个类在本地没有对应——
+`CaptureData`、`CapturedModel`、`RawModelDiagnostic`、`SourcePrograms`，它们是上游的
+「抓取流水线」；本地用 `RawCompileResult` + `ModelParser` 另一套结构代替。
+
+也就是说本地模型层是**结构性重写**，不是「同一批文件换了 API 写法」。这解释了为什么
+8.4–8.7 每推进一轮都会冒出新的一层差异：每修完 API 差异，底下露出来的是设计差异。
+
+**对目标的影响**：目标的前提是「迁移后可以逐字拷贝上游模型代码」。但本地一半的模型层文件
+（`AnimationProtoMapper`、`ModelRenderTargetLoader`、`BuiltinModelMaterializer`、
+`ManifestModelInfoMapper`、`BakedModelCache` …）在上游没有对应物，没有「逐字拷贝」的对象；
+而 `ModelFileView`/`RenderTargetView` 这类有对应的文件，本地又重做过异步 API（`TaskContext`）。
+
+因此 L3 迁移无法在「保留 26.3 移植成果」的前提下完成，只能二选一：
+要么接受回退本地结构（等于重做一遍 26.3 移植，且收益消失），要么维持现状。
+这是范围决策，需要项目所有者拍板，不是继续排错的工程量问题。
