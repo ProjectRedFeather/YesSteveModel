@@ -484,6 +484,11 @@ proto3 读者会跳过未知字段，因此保持 wire 兼容，同时不丢本�
 
 `gradlew build` 通过；内置模型在构建期用新 schema 重新生成成功。
 
+最终态（本节所有改动提交后）：测试 **50 个、0 失败、3 跳过**（跳过项为缺外部 fixture 的
+`SupportedAudioProbeTest`、`LegacySoundProjectionTest` 等），内置模型生成 27 个并通过材质化校验；
+`build/proto-wire-audit.ps1` 报告 `model-format wire issues: 1`，就是 9.4 节那个有意保留的
+`descriptor_hash` 扩展。
+
 ### 9.7 协议对齐现状
 
 `network/protocol/v0` 与上游 `network` 的关系是**版本化演进**，不是改名：
