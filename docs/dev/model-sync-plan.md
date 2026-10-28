@@ -542,3 +542,24 @@ proto3 读者会跳过未知字段，因此保持 wire 兼容，同时不丢本�
 `src/test/resources/audio/` 契约样本包。
 
 验证：`gradlew build` 通过；50 个测试 0 失败 3 跳过；内置模型生成 27 个、材质化校验通过。
+### 9.10 容器版本号：有意与上游不同，属于本地缓存策略
+
+对齐 proto 之后还剩一个「看起来对不上」的地方，需要说明清楚：
+
+| 常量 | 上游 | 本地 | 读侧校验 |
+| --- | --- | --- | --- |
+| `AssetContainerConstant` | `0.1.0-unstable` / minor 1 | `0.2.0-unstable` / minor 2 | `AssetContainerReader` 要求 minor 相等 |
+| `ModelFileConstant` | `0.1.0-unstable` | `0.2.0-unstable` | `ModelFileView` 要求版本相等 |
+| `BakedAssetConstant` | `0.1.0-unstable` | `0.2.0-unstable` | `BakedAssetView` 要求版本相等 |
+| `BakedModelConstant` | `0.2.0-unstable` | `0.3.0-unstable` | `BakedModelView` 要求版本相等 |
+
+这些都是**本地缓存/中间产物**的版本戳，不是交换格式的一部分：玩家拿到的是源包（`.yml`/`.json`/`.geo`/
+`.molang`），跨端交换的是源包与网络协议；`.mxc` 由本模组自己写自己读。
+
+之所以必须抬高而不是照抄上游的 `0.1.0`：对齐前本地写的容器同样自称 `0.1.0-unstable`，但 `Info` 字段号不同
+（`properties` 在 4 号位）。若照抄上游版本号，磁盘上那些**旧本地缓存**会通过版本校验，然后被按新 schema
+误读。抬高版本让它们被明确拒绝并重烘焙，代价是上游产出的二进制容器也不能直接打开——这在实践中不构成
+互通问题（见上：容器不对外交换），但需要知道。
+
+如果将来确实要读上游容器，正确做法不是放宽版本比较，而是**先按结构判定布局**（例如 `Info.properties`
+里是否有 32 字节 `model_id`），再决定用哪套编号解析；仅放宽版本号会引入误读风险。
