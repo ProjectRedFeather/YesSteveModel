@@ -11,8 +11,12 @@ import com.elfmcys.ysm.format.parser.pojo.model.GeoModel;
 import com.elfmcys.ysm.format.schema.model.ModelFileConstant;
 import com.elfmcys.ysm.format.schema.model.ModelFileWriter;
 import com.elfmcys.ysm.model.domain.Hash256;
+import com.elfmcys.ysm.format.media.SupportedAudioProbe;
+import com.elfmcys.ysm.format.media.SupportedAudioProbe;
 import com.elfmcys.ysm.natives.image.Image;
 import mixel.common.ImageOuterClass;
+import mixel.common.SoundOuterClass;
+import mixel.common.SoundOuterClass;
 import mixel.common.StringPairOuterClass;
 import mixel.asset.model.ModelDataOuterClass;
 import mixel.asset.model.data.AnimationControllerOuterClass;
@@ -301,20 +305,23 @@ final class RawModelAssembler implements Closeable {
     private void writeCommonAssets(@Nullable ManifestOuterClass.Manifest manifest,
                                    ModelManifest sourceManifest) throws IOException {
         var files = sourceManifest.files;
+        final java.util.List<SoundOuterClass.Sound> sounds;
         if (!StringUtils.isBlank(files.soundPath)) {
-            writeSounds(files.soundPath);
+            sounds = writeSounds(files.soundPath);
         } else if (files.player != null && !StringUtils.isBlank(files.player.soundPath)) {
-            writeSounds(files.player.soundPath);
+            sounds = writeSounds(files.player.soundPath);
         } else {
-            writeSounds("sounds");
+            sounds = writeSounds("sounds");
         }
-
         var strings = dryRun ? null : StringDataOuterClass.StringData.newInstance();
         writeFunctions(strings, StringUtils.isBlank(files.functionPath) ? "functions" : files.functionPath);
         writeLanguageFiles(manifest, StringUtils.isBlank(files.languagePath) ? "lang" : files.languagePath);
         if (!dryRun) {
-            Objects.requireNonNull(manifest, "manifest").getMutableCommonAssets()
-                    .setStringsBlobId(writer().addProtoBlob(Objects.requireNonNull(strings, "strings"), 16));
+            var common = Objects.requireNonNull(manifest, "manifest").getMutableCommonAssets();
+            common.setStringsBlobId(writer().addProtoBlob(Objects.requireNonNull(strings, "strings"), 16));
+            for (var sound : sounds) {
+                common.addSounds(sound);
+            }
         }
     }
 
@@ -423,11 +430,37 @@ final class RawModelAssembler implements Closeable {
         return true;
     }
 
-    private void writeSounds(String path) {
-        // TODO
-//        collectFiles(path, ".ogg", "sound", true, (name, buf) -> {
-//
-//        });
+    private java.util.List<SoundOuterClass.Sound> writeSounds(String path) throws IOException {
+        var sounds = new java.util.ArrayList<SoundOuterClass.Sound>();
+        var names = new java.util.HashSet<String>();
+        var failure = new IOException[1];
+        source.collectFiles(path, "", "sound", true, (name, data) -> {
+            if (failure[0] != null) {
+                return;
+            }
+            var inspection = SupportedAudioProbe.inspect(data.nio());
+            if (inspection.disposition() == SupportedAudioProbe.Disposition.UNKNOWN
+                    || !inspection.playable()) {
+                return;
+            }
+            if (!names.add(name)) {
+                failure[0] = new IOException("Duplicate raw sound name: " + name);
+                return;
+            }
+            var media = inspection.media();
+            var streamId = dryRun ? sounds.size() + 1 : writer().addStream(data);
+            sounds.add(SoundOuterClass.Sound.newInstance()
+                    .setName(name)
+                    .setEncoding(media.encoding().name())
+                    .setChannels(media.channels())
+                    .setSampleRate((int) media.sampleRate())
+                    .setSamples(media.frames())
+                    .setStreamId(streamId));
+        });
+        if (failure[0] != null) {
+            throw failure[0];
+        }
+        return java.util.List.copyOf(sounds);
     }
 
     private void writeFunctions(@Nullable StringDataOuterClass.StringData strings, String path) {

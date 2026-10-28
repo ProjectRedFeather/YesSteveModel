@@ -520,3 +520,25 @@ proto3 读者会跳过未知字段，因此保持 wire 兼容，同时不丢本�
    不匹配的对端直接拒绝——与第 9.7 节的说法一致。
 
 验证：`gradlew build` 通过；测试 50 个、0 失败、3 跳过（跳过项仍为缺外部 fixture）。
+### 9.9 声音描述符：补上原来是 TODO 的 `writeSounds`
+
+`RawModelAssembler.writeSounds` 一直是空实现（`// TODO` + 注释掉的代码），结果是：**Java 转换路径产出的模型
+里 `common_assets.sounds` 永远为空**，而上游会为每个音频写一条描述符。上游读者（含本地 `CommonAssetView`、
+`BuiltinModelMaterializer`、`LegacyModelImporter`）都靠这张表按名字找流，所以缺了它本地转换的模型等于没有声音。
+
+已按上游实现补齐：
+
+- 收集 `sounds/`（或清单里的 `soundPath` / `files.player.soundPath`）下的所有文件，用已有的
+  `SupportedAudioProbe.inspect` 判定；`UNKNOWN` 与非 `playable` 的跳过；
+- 同名文件报错（与上游一致的 `Duplicate raw sound name`）；
+- 每个音频 `writer().addStream(data)` 拿到流号，写 `common.Sound{name, encoding, channels,
+  sample_rate, samples, stream_id}`，再 `addSounds` 进 `common_assets`；
+- `dryRun` 时用递增假流号，不写流。
+
+字段语义与上游逐字段一致（`encoding` 取 `OGG_OPUS`/`OGG_VORBIS` 枚举名，`samples` 为帧数）。
+
+**覆盖缺口**：没有音频 fixture，`SupportedAudioProbeTest` 因缺 `manifest.json`/样本仍跳过，因此
+`writeSounds` 目前只有编译期与构建期（内置模型生成）保证，没有断言测试。想要真断言，需要一个
+`src/test/resources/audio/` 契约样本包。
+
+验证：`gradlew build` 通过；50 个测试 0 失败 3 跳过；内置模型生成 27 个、材质化校验通过。
