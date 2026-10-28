@@ -13,9 +13,9 @@ public class AssetContainerConstant {
     public static final int MAX_CHUNK_COUNT = Short.MAX_VALUE;
     public static final int MAX_CHUNK_ALIGN_SHIFT = 8;
 
-    public static final String CURRENT_VERSION = "0.1.0-unstable";
+    public static final String CURRENT_VERSION = "0.2.0-unstable";
     public static final int CURRENT_MAJOR_VER = 0;
-    public static final int CURRENT_MINOR_VER = 1;
+    public static final int CURRENT_MINOR_VER = 2;
     public static final int CURRENT_PATCH_VER = 0;
     public static final String CURRENT_QUALIFIER_VER = "unstable";
 

@@ -80,7 +80,7 @@ public class ModelFileView {
 
         this.fileView = new AssetFileView(assetView);
         metadataView = new ModelInfoView(manifest.getInfo(), this.fileView);
-        commonView = new CommonAssetView(manifest.getCommonBehavior(), this.fileView);
+        commonView = new CommonAssetView(manifest.getCommonAssets(), this.fileView);
         validateThumbnailSource(thumbnailPreviewSource,
                 assetView.getChunkInfo(ModelFileConstant.THUMB_BUTTON_CHUNK_NAME) != null);
         validatePlayerRenderTarget(manifest);
@@ -246,10 +246,10 @@ public class ModelFileView {
 
     public Hash256 getModelHash() throws IOException {
         var properties = manifest.getInfo().getProperties();
-        if (!properties.hasHashId() || properties.getHashId().length() != Hash256.SIZE) {
+        if (!properties.hasModelId() || properties.getModelId().length() != Hash256.SIZE) {
             throw new IOException("Manifest contains no valid full model hash");
         }
-        var hash = properties.getHashId();
+        var hash = properties.getModelId();
         return new Hash256(hash.array(), 0, hash.length());
     }
 

@@ -94,7 +94,7 @@ final class RawModelAssembler implements Closeable {
             }
             var hashId = modelHash.toString();
             Objects.requireNonNull(manifest, "manifest")
-                    .getMutableInfo().getMutableProperties().setHashId(modelHash.bytes());
+                    .getMutableInfo().getMutableProperties().setModelId(modelHash.bytes());
 
             writer().setManifest(manifest);
             Files.createDirectories(Objects.requireNonNull(dstDir, "dstDir"));
@@ -313,7 +313,7 @@ final class RawModelAssembler implements Closeable {
         writeFunctions(strings, StringUtils.isBlank(files.functionPath) ? "functions" : files.functionPath);
         writeLanguageFiles(manifest, StringUtils.isBlank(files.languagePath) ? "lang" : files.languagePath);
         if (!dryRun) {
-            Objects.requireNonNull(manifest, "manifest").getMutableCommonBehavior()
+            Objects.requireNonNull(manifest, "manifest").getMutableCommonAssets()
                     .setStringsBlobId(writer().addProtoBlob(Objects.requireNonNull(strings, "strings"), 16));
         }
     }
@@ -433,7 +433,7 @@ final class RawModelAssembler implements Closeable {
                 Objects.requireNonNull(strings, "strings")
                         .addUserFunctions(UserFunc.UserFunction.newInstance()
                                 .setName(name)
-                                .setContent(RawModelSource.readUtf8(buf)));
+                                .setBody(SourcePrograms.of(RawModelSource.readUtf8(buf))));
             }
         });
     }
@@ -446,7 +446,9 @@ final class RawModelAssembler implements Closeable {
                         .setLocale(name);
                 for (var entry : object.entrySet()) {
                     if (entry.getValue().isJsonPrimitive() && entry.getValue().getAsJsonPrimitive().isString()) {
-                        language.addEntries(stringPair(entry.getKey(), entry.getValue().getAsString()));
+                        language.addEntries(LanguageFileOuterClass.LanguageFile.EntriesEntry.newInstance()
+                                .setKey(entry.getKey())
+                                .setValue(entry.getValue().getAsString()));
                     }
                 }
                 Objects.requireNonNull(manifest, "manifest").getMutableInfo().addLanguageFiles(language);

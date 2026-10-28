@@ -168,8 +168,8 @@ public final class LegacyModelImporter {
     private static void validateManifestIdentity(
             Manifest manifest, Hash256 modelId) {
         var properties = manifest.getInfo().getProperties();
-        if (properties.getHashId().length() != Hash256.SIZE
-                || !ProtoBytes.equals(modelId, properties.getHashId())) {
+        if (properties.getModelId().length() != Hash256.SIZE
+                || !ProtoBytes.equals(modelId, properties.getModelId())) {
             throw new NativeLegacyProtocol.ProtocolException(
                     "Legacy manifest identity does not match the descriptor");
         }
@@ -202,7 +202,7 @@ public final class LegacyModelImporter {
     private static Map<Integer, Sound> soundDescriptors(
             Manifest manifest) {
         var result = new HashMap<Integer, Sound>();
-        for (var sound : manifest.getCommonBehavior().getSounds()) {
+        for (var sound : manifest.getCommonAssets().getSounds()) {
             if (sound.getStreamId() == 0 || result.putIfAbsent(sound.getStreamId(), sound) != null) {
                 throw new NativeLegacyProtocol.ProtocolException(
                         "Legacy manifest has duplicate or zero sound stream id");

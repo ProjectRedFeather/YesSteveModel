@@ -23,9 +23,9 @@ public final class BakedAssetWriter extends AssetFileWriter {
             throws IOException {
         var manifest = AssetManifest.BakedAssetManifest.newInstance()
                 .setRenderTargetId(renderTargetId);
-        ProtoBytes.set(manifest.getMutableModelHash(), modelHash);
+        ProtoBytes.set(manifest.getMutableContainerId(), modelHash);
         ProtoBytes.set(manifest.getMutableDescriptorHash(), descriptorHash);
-        ProtoBytes.set(manifest.getMutableDefinitionHash(), definitionHash);
+        ProtoBytes.set(manifest.getMutableInputHash(), definitionHash);
         var names = new HashSet<String>();
         var index = 0;
         for (var animation : animations) {

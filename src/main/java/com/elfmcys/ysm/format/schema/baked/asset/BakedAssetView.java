@@ -55,9 +55,9 @@ public final class BakedAssetView {
             }
             manifest = AssetManifest.BakedAssetManifest.parseFrom(ProtoUtil.source(arrayBuffer));
         }
-        validateHash(manifest.getModelHash(), "model hash");
+        validateHash(manifest.getContainerId(), "model hash");
         validateHash(manifest.getDescriptorHash(), "descriptor hash");
-        validateHash(manifest.getDefinitionHash(), "definition hash");
+        validateHash(manifest.getInputHash(), "definition hash");
         if (manifest.getRenderTargetId().isBlank()) {
             throw new IOException("Baked asset contains no render target id");
         }
@@ -75,10 +75,10 @@ public final class BakedAssetView {
 
     public boolean matches(Hash256 modelHash, Hash256 descriptorHash, String targetId,
                            Hash256 definitionHash) {
-        return ProtoBytes.equals(modelHash, manifest.getModelHash())
+        return ProtoBytes.equals(modelHash, manifest.getContainerId())
                 && ProtoBytes.equals(descriptorHash, manifest.getDescriptorHash())
                 && targetId.equals(manifest.getRenderTargetId())
-                && ProtoBytes.equals(definitionHash, manifest.getDefinitionHash());
+                && ProtoBytes.equals(definitionHash, manifest.getInputHash());
     }
 
     @Nullable

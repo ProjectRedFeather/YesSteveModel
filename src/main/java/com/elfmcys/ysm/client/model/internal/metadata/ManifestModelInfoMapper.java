@@ -20,6 +20,7 @@ import mixel.common.StringPairOuterClass;
 import mixel.manifest.ManifestOuterClass;
 import mixel.manifest.info.InfoOuterClass;
 import mixel.manifest.info.SettingsOuterClass;
+import com.elfmcys.ysm.format.parser.SourcePrograms;
 import com.elfmcys.ysm.util.FifoHashMap;
 
 import java.util.ArrayList;
@@ -84,10 +85,10 @@ public final class ManifestModelInfoMapper {
 
     private static ConfigForms form(SettingsOuterClass.ConfigForms source) {
         return switch (source.getType()) {
-            case CheckboxForms.TYPE -> new CheckboxForms(source.getTitle(), source.getDescription(), source.getValue());
-            case RadioForms.TYPE -> new RadioForms(source.getTitle(), source.getDescription(), source.getValue(),
-                    source.hasLabels() ? fifo(source.getLabels()) : fifo());
-            case RangeForms.TYPE -> new RangeForms(source.getTitle(), source.getDescription(), source.getValue(),
+            case CheckboxForms.TYPE -> new CheckboxForms(source.getTitle(), source.getDescription(), SourcePrograms.text(source.getReadProgram()));
+            case RadioForms.TYPE -> new RadioForms(source.getTitle(), source.getDescription(), SourcePrograms.text(source.getReadProgram()),
+                    source.hasLabels() ? labelFifo(source.getLabels()) : fifo());
+            case RangeForms.TYPE -> new RangeForms(source.getTitle(), source.getDescription(), SourcePrograms.text(source.getReadProgram()),
                     source.getStep(), source.getMin(), source.getMax());
             default -> throw new IllegalArgumentException("Unknown extra-animation form type: " + source.getType());
         };
@@ -116,6 +117,16 @@ public final class ManifestModelInfoMapper {
         return new FifoHashMap<>(keys.toArray(String[]::new), items.toArray(String[]::new));
     }
 
+    private static FifoHashMap<String, String> labelFifo(
+            Iterable<SettingsOuterClass.ConfigLabel> values) {
+        var keys = new ArrayList<String>();
+        var items = new ArrayList<String>();
+        for (var entry : values) {
+            keys.add(entry.getName());
+            items.add(SourcePrograms.text(entry.getActionProgram()));
+        }
+        return new FifoHashMap<>(keys.toArray(String[]::new), items.toArray(String[]::new));
+    }
     private static FifoHashMap<String, String> fifo() {
         return new FifoHashMap<>(new String[0], new String[0]);
     }

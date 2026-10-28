@@ -17,6 +17,7 @@ import com.elfmcys.ysm.geckolib3.core.keyframe.event.EventKeyFrame;
 import com.elfmcys.ysm.geckolib3.core.molang.MolangParser;
 import com.elfmcys.ysm.geckolib3.core.molang.value.IValue;
 import com.elfmcys.ysm.geckolib3.file.AnimationControllerFile;
+import com.elfmcys.ysm.format.parser.SourcePrograms;
 import mixel.asset.model.data.AnimationControllerOuterClass;
 import mixel.asset.model.data.AnimationOuterClass;
 import it.unimi.dsi.fastutil.objects.Object2ReferenceOpenHashMap;
@@ -82,9 +83,10 @@ public final class AnimationProtoMapper {
                 sourceInstructions != null ? sourceInstructions.length() : 0);
         if (sourceInstructions != null) {
             for (var sourceFrame : sourceInstructions) {
-                var values = new IValue[sourceFrame.hasExpr() ? sourceFrame.getExpr().length() : 0];
+                var statements = SourcePrograms.split(sourceFrame.getPrograms());
+                var values = new IValue[statements.size()];
                 for (var index = 0; index < values.length; index++) {
-                    values[index] = parser.parseExpression(sourceFrame.getExpr().get(index), false);
+                    values[index] = parser.parseExpression(statements.get(index), false);
                 }
                 instructions.add(new EventKeyFrame<>(sourceFrame.getStartTick(), values));
             }
@@ -117,7 +119,7 @@ public final class AnimationProtoMapper {
         return BoneKeyFrameProcessor.process(raw, rotation);
     }
 
-    private static void assign(RepeatedMessage<AnimationOuterClass.MolangValue> source,
+    private static void assign(RepeatedMessage<AnimationOuterClass.ExpressionValue> source,
                                MolangParser parser, RawBoneKeyFrame target, boolean post) {
         if (source.length() == 0) {
             return;
@@ -136,39 +138,47 @@ public final class AnimationProtoMapper {
         }
     }
 
-    private static IValue value(AnimationOuterClass.MolangValue source, MolangParser parser) {
+    private static IValue value(AnimationOuterClass.ExpressionValue source, MolangParser parser) {
         if (source.hasNum()) {
             return parser.getConstant(source.getNum());
         }
-        if (source.hasStr()) {
-            return parser.parseExpression(source.getStr(), false);
+        if (source.hasProgram()) {
+            var text = SourcePrograms.text(source.getProgram());
+            if (!StringUtils.isBlank(text)) {
+                return parser.parseExpression(text, false);
+            }
         }
         return parser.getConstant(0);
     }
 
     @SuppressWarnings("unchecked")
     private static AnimationControllerState state(AnimationControllerOuterClass.State source, MolangParser parser) {
-        var animations = new Pair[source.hasAnimations() ? source.getAnimations().length() : 0];
+        var animations = new Pair[source.getAnimations().length()];
         for (var index = 0; index < animations.length; index++) {
             var animation = source.getAnimations().get(index);
-            animations[index] = Pair.of(animation.getKey(), StringUtils.isBlank(animation.getValue())
-                    ? null : parser.parseExpression(animation.getValue(), false));
+            var condition = SourcePrograms.text(animation.getCondition());
+            animations[index] = Pair.of(animation.getName(), StringUtils.isBlank(condition)
+                    ? null : parser.parseExpression(condition, false));
         }
-        var transitions = new Pair[source.hasTransitions() ? source.getTransitions().length() : 0];
+        var transitions = new Pair[source.getTransitions().length()];
         for (var index = 0; index < transitions.length; index++) {
             var transition = source.getTransitions().get(index);
-            transitions[index] = Pair.of(transition.getDst(), parser.parseExpression(transition.getCondition(), false));
+            transitions[index] = Pair.of(transition.getDst(),
+                    parser.parseExpression(SourcePrograms.text(transition.getCondition()), false));
         }
-        var onEntry = new IValue[source.hasOnEntry() ? source.getOnEntry().length() : 0];
-        for (var index = 0; index < onEntry.length; index++) {
-            onEntry[index] = parser.parseExpression(source.getOnEntry().get(index), false);
-        }
-        var onExit = new IValue[source.hasOnExit() ? source.getOnExit().length() : 0];
-        for (var index = 0; index < onExit.length; index++) {
-            onExit[index] = parser.parseExpression(source.getOnExit().get(index), false);
-        }
+        var onEntry = statements(source.hasOnEntry() ? source.getOnEntry() : null, parser);
+        var onExit = statements(source.hasOnExit() ? source.getOnExit() : null, parser);
         return new AnimationControllerState(source.getName(), animations, transitions, new String[0],
-                onEntry, onExit, blend(source), source.getBlendViaShortestPath());
+                onEntry, onExit, blend(source), false);
+    }
+
+    private static IValue[] statements(mixel.common.ProgramOuterClass.Program program, MolangParser parser) {
+        var statements = SourcePrograms.split(program);
+        var values = new IValue[statements.size()];
+        for (var index = 0; index < values.length; index++) {
+            values[index] = parser.parseExpression(statements.get(index), false);
+        }
+        return values;
     }
 
     private static IBlendTransition blend(AnimationControllerOuterClass.State source) {

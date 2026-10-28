@@ -3,8 +3,7 @@ syntax = "proto3";
 
 package mixel.asset.model.data;
 
-// 与上游 origin/dev/1.20 保持一致：struct_pb 要求所有 repeated scalar 为 packed，
-// 并且 C++ 侧把 parent/debug/cubeCount 声明为 optional，这里同样声明为 optional。
+// struct_pb 要求所有 repeated scalar 为 packed
 
 message CubeLegacy {
   uint32 faceCount = 1;

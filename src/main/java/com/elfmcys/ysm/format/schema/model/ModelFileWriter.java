@@ -47,7 +47,7 @@ public class ModelFileWriter extends AssetFileWriter {
     private void setManifestProperties(ManifestOuterClass.Manifest manifest) throws IOException {
         if (manifest.hasInfo() && manifest.getInfo().hasProperties()) {
             // 本地 schema 里模型哈希字段叫 hash_id（上游改名为 model_id，语义相同）
-            var modelId = manifest.getInfo().getProperties().getHashId();
+            var modelId = manifest.getInfo().getProperties().getModelId();
             if (modelId.length() == Hash256.SIZE) {
                 setProperty(ModelFileConstant.PROP_MODEL_ID,
                         new Hash256(ProtoBytes.copy(modelId)).toString());

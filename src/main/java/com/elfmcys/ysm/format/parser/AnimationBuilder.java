@@ -38,10 +38,8 @@ public class AnimationBuilder {
         }
         for (var instruction : src.customInstructionKeyframes) {
             var frame = AnimationOuterClass.InstructionKeyFrame.newInstance()
-                    .setStartTick(instruction.startTick);
-            for (var expr : instruction.eventData) {
-                frame.addExpr(expr);
-            }
+                    .setStartTick(instruction.startTick)
+                    .setPrograms(SourcePrograms.statements(instruction.eventData));
             dst.addInstructionKeyframes(frame);
         }
         return dst;
@@ -77,12 +75,12 @@ public class AnimationBuilder {
         return dst;
     }
 
-    private static AnimationOuterClass.MolangValue toProto(UnionValue src) {
-        var dst = AnimationOuterClass.MolangValue.newInstance();
+    private static AnimationOuterClass.ExpressionValue toProto(UnionValue src) {
+        var dst = AnimationOuterClass.ExpressionValue.newInstance();
         if (src.type == UnionValue.ValueType.FLOAT) {
             dst.setNum(src.floatValue);
         } else if (src.type == UnionValue.ValueType.STRING) {
-            dst.setStr(src.stringValue);
+            dst.setProgram(SourcePrograms.of(src.stringValue));
         }
         return dst;
     }

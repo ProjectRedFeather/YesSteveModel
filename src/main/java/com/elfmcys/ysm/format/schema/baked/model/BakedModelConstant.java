@@ -7,6 +7,6 @@ public class BakedModelConstant {
     public static String MANIFEST_CHUNK_NAME = "manifest";
     public static String BAKE_HASH_CHUNK_NAME = "bake_hash";
     public static String MODEL_CHUNK_NAME = "model";
-    public static DefaultArtifactVersion CURRENT_VERSION = new DefaultArtifactVersion("0.2.0-unstable");
+    public static DefaultArtifactVersion CURRENT_VERSION = new DefaultArtifactVersion("0.3.0-unstable");
     public static short PROP_VERSION = 0;
 }

@@ -82,8 +82,8 @@ public final class ModelAssetPlan {
                 case TEXTURE_SET -> addTexture(chunks,
                         texture(target, selector.textureName()));
                 case COMMON_BEHAVIOR -> {
-                    if (manifest.hasCommonBehavior() && manifest.getCommonBehavior().hasStringsBlobId()) {
-                        addBlob(chunks, manifest.getCommonBehavior().getStringsBlobId());
+                    if (manifest.hasCommonAssets() && manifest.getCommonAssets().hasStringsBlobId()) {
+                        addBlob(chunks, manifest.getCommonAssets().getStringsBlobId());
                     }
                 }
                 default -> throw new IllegalArgumentException("Unsupported render target component: " + component);

@@ -1,5 +1,6 @@
 package com.elfmcys.ysm.client.model.internal.render;
 
+import com.elfmcys.ysm.format.parser.SourcePrograms;
 import com.elfmcys.ysm.client.animation.molang.CustomMolangParser;
 import com.elfmcys.ysm.client.model.AnimationStore;
 import com.elfmcys.ysm.client.model.ModelResourceFailures;
@@ -120,7 +121,7 @@ public final class ModelRenderTargetLoader {
 
     private static CompletableFuture<StringDataOuterClass.StringData> readCommonStrings(
             TaskContext context, ModelFileView view, ChunkDataSource chunks) {
-        var common = view.getManifest().getCommonBehavior();
+        var common = view.getManifest().getCommonAssets();
         if (common.hasStringsBlobId() && common.getStringsBlobId() > 0) {
             return view.getCommon().readStringData(context, chunks);
         }
@@ -245,7 +246,7 @@ public final class ModelRenderTargetLoader {
                 var parser = CustomMolangParser.rentInstance();
                 try {
                     for (var function : source.getUserFunctions()) {
-                        functions.put(function.getName(), parser.parseExpression(function.getContent(), false));
+                        functions.put(function.getName(), parser.parseExpression(SourcePrograms.text(function.getBody()), false));
                     }
                 } finally {
                     CustomMolangParser.returnInstance(parser);

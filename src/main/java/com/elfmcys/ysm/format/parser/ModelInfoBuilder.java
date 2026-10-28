@@ -133,15 +133,30 @@ final class ModelInfoBuilder {
     }
 
     private static SettingsOuterClass.ConfigForms toProto(ConfigForms src) {
+        var source = Objects.requireNonNullElse(src.value, "");
+        var actionOnlyRadio = source.isBlank() && "radio".equals(src.type)
+                && src.labels != null && !src.labels.isEmpty();
+        if (source.isBlank() && !actionOnlyRadio) {
+            throw new IllegalArgumentException("Config expression is empty");
+        }
         var dst = SettingsOuterClass.ConfigForms.newInstance()
                 .setType(Objects.requireNonNullElse(src.type, ""))
                 .setTitle(Objects.requireNonNullElse(src.title, ""))
                 .setDescription(Objects.requireNonNullElse(src.description, ""))
-                .setValue(Objects.requireNonNullElse(src.value, ""))
+                .setReadProgram(SourcePrograms.of(actionOnlyRadio ? "0" : source))
+                .setWriteProgram(SourcePrograms.of(actionOnlyRadio ? "return;" : source + "=t.value"))
                 .setStep((float) src.step)
                 .setMin((float) src.min)
                 .setMax((float) src.max);
-        addStringPairs(dst::getMutableLabels, src.labels);
+        if (src.labels != null) {
+            var labels = new java.util.ArrayList<>(src.labels.entrySet());
+            labels.sort(Map.Entry.comparingByKey());
+            for (var entry : labels) {
+                dst.addLabels(SettingsOuterClass.ConfigLabel.newInstance()
+                        .setName(entry.getKey())
+                        .setActionProgram(SourcePrograms.of(entry.getValue())));
+            }
+        }
         return dst;
     }
 

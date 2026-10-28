@@ -100,7 +100,7 @@ class AssetFileWriterTest {
         Arrays.fill(modelHash, (byte) 3);
 
         var properties = PropertiesOuterClass.Properties.newInstance();
-        properties.getMutableHashId().setInternalArray(modelHash);
+        properties.getMutableModelId().setInternalArray(modelHash);
         var info = InfoOuterClass.Info.newInstance().setProperties(properties);
         var manifest = ManifestOuterClass.Manifest.newInstance().setInfo(info);
         byte[] raw = manifest.toByteArray();

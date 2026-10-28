@@ -1,5 +1,6 @@
 package com.elfmcys.ysm.model.catalog;
 
+import com.elfmcys.ysm.format.parser.SourcePrograms;
 import com.elfmcys.ysm.buffer.BufferType;
 import com.elfmcys.ysm.buffer.ArrayBuffer;
 import com.elfmcys.ysm.client.animation.molang.CustomMolangParser;
@@ -167,7 +168,7 @@ public final class BuiltinModelMaterializer {
 
     private static void bindCommonStrings(ModelFileView view, ChunkDataSource chunks)
             throws IOException {
-        var common = view.getManifest().getCommonBehavior();
+        var common = view.getManifest().getCommonAssets();
         if (!common.hasStringsBlobId() || common.getStringsBlobId() == 0) {
             return;
         }
@@ -183,7 +184,7 @@ public final class BuiltinModelMaterializer {
                 var parser = CustomMolangParser.rentInstance();
                 try {
                     strings.getUserFunctions().forEach(function ->
-                            parser.parseExpression(function.getContent(), false));
+                            parser.parseExpression(SourcePrograms.text(function.getBody()), false));
                 } finally {
                     CustomMolangParser.returnInstance(parser);
                 }
@@ -193,7 +194,7 @@ public final class BuiltinModelMaterializer {
 
     private static void verifyStreams(ModelFileView view, ChunkDataSource chunks)
             throws IOException {
-        var common = view.getManifest().getCommonBehavior();
+        var common = view.getManifest().getCommonAssets();
         if (!common.hasSounds()) {
             return;
         }

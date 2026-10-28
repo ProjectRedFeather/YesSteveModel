@@ -420,3 +420,83 @@ patched 生成器的 API 与 stock 的差异（不是 bug，是设计）：
 因此 L3 迁移无法在「保留 26.3 移植成果」的前提下完成，只能二选一：
 要么接受回退本地结构（等于重做一遍 26.3 移植，且收益消失），要么维持现状。
 这是范围决策，需要项目所有者拍板，不是继续排错的工程量问题。
+## 9. 模型格式与协议对齐（wire 兼容，已落地）
+
+上一阶段（第 8 节）得出的结论是「L3 codegen 迁移不值得做」。改为直接对齐**线格式**：
+目标是让本仓库产出的模型容器能被上游 `origin/dev/1.20` 读取，反之亦然。
+
+### 9.1 做法：模型格式 proto 以上游为准
+
+`src/main/proto` 下**非 network** 的 24 个文件全部取自上游（13 个替换、1 个新增）：
+
+- 新增 `common/program.proto`：上游的 `Program` 信封
+  （`uint32 format = 1; oneof payload { bytes bytecode = 2; string source = 3; }`）；
+- 替换 `manifest/{manifest,info/info,info/metadata,info/settings,info/properties,info/language_file,asset/common,asset/texture}.proto`
+  与 `asset/model/data/{animation,animation_controller,geo_model}.proto`、`asset/strings/data/user_func.proto`、
+  `baked/asset_manifest.proto`。
+
+### 9.2 修掉的三类真实差异
+
+| 类别 | 具体项 |
+|---|---|
+| **字段号** | `Info`：`properties = 2`、`settings = 3`、`metadata = 4`（本地曾是 4/2/3） |
+| **字段名** | `Properties.model_id`（原 `hash_id`）、`Manifest.common_assets`（原 `common_behavior`）、`UserFunction.body`（原 `content`）、`ConfigForms.read_program/write_program`（原 `value`）、`BakedAssetManifest.container_id/input_hash`（原 `model_hash/definition_hash`） |
+| **消息类型** | 动画/控制器的表达式从 `MolangValue{num\|str}` 换成 `ExpressionValue{num\|program}`；控制器 `transition.condition`、`state.on_entry/on_exit`、`AnimationReference.condition`、`ConfigForms` 读写式、`ConfigLabel.action_program` 全部改为 `common.Program`；`LanguageFile.entries` 改为 `map<string,string>`（wire 上与 `repeated StringPair` 完全等价） |
+
+### 9.3 Java 侧适配
+
+- 新增 `format/parser/SourcePrograms`：把 Molang 文本包进 `Program{source=…}`，
+  并提供 `statements(...)`（多条语句按上游的 `;\n` 拼接）与 `split(...)`（反向拆分）；
+- `AnimationBuilder`：`InstructionKeyFrame.programs` 装拼接后的语句；`ExpressionValue` 按 `num/program` 分支；
+- `AnimationControllerBuilder`：按上游语义写 `AnimationReference`/`Transition`/`on_entry`/`on_exit`，
+  空条件写成字面量 `true`，`blend_transition` 写成可选消息；
+- `ModelInfoBuilder`：`ConfigForms` 依上游规则生成读写两个 program，
+  `radio` 且表达式为空时读式写 `0`、写式写 `return;`，`labels` 改成 `ConfigLabel{name, action_program}`；
+- `RawModelAssembler`：语言文件走 `map` 语义、`UserFunction.body` 包 `Program`；
+- 读取侧 `AnimationProtoMapper`、`ManifestModelInfoMapper`、`ModelRenderTargetLoader`、
+  `BuiltinModelMaterializer` 相应改读 program 信封（`SourcePrograms.text/split`）。
+
+### 9.4 有意保留的本地扩展
+
+`BakedAssetManifest` 保留本地字段 `descriptor_hash = 2`（上游没有 2 号字段）。
+proto3 读者会跳过未知字段，因此保持 wire 兼容，同时不丢本地「描述符变化后让烘焙产物失效」的保护。
+
+### 9.5 版本与缓存失效
+
+格式变了，旧容器必须被拒绝而不是误读，因此统一提升：
+
+| 常量 | 旧值 | 新值 |
+|---|---|---|
+| `AssetContainerConstant.CURRENT_VERSION` / `CURRENT_MINOR_VER` | `0.1.0-unstable` / 1 | `0.2.0-unstable` / 2 |
+| `ModelFileConstant.CURRENT_VERSION` | `0.1.0-unstable` | `0.2.0-unstable` |
+| `BakedAssetConstant.CURRENT_VERSION` | `0.1.0-unstable` | `0.2.0-unstable` |
+| `BakedModelConstant.CURRENT_VERSION` | `0.2.0-unstable` | `0.3.0-unstable` |
+| `ModelParser.PARSER_PROFILE_VERSION` | `1` | `2` |
+
+### 9.6 验证
+
+新增两个按字节断言线格式的测试（不依赖生成器的访问器，改号会直接失败）：
+
+- `format/schema/model/ManifestWireLayoutTest`：`Manifest.info=3 → Info.properties=2 → Properties.model_id=1`
+  的 tag 依次是 `0x1A / 0x12 / 0x0A`；
+- `network/protocol/ProtocolWireLayoutTest`：协议 v0 与上游共享的 `EntityRef`、`ModelReference`
+  字段号一致。
+
+`gradlew build` 通过；内置模型在构建期用新 schema 重新生成成功。
+
+### 9.7 协议对齐现状
+
+`network/protocol/v0` 与上游 `network` 的关系是**版本化演进**，不是改名：
+
+| 消息 | 与上游 |
+|---|---|
+| `EntityRef`、`MolangVariable`、`StateWriteMode`、`ModelReference` | **wire 一致**（仅包名不同） |
+| `ProjectileModelState`、`VehicleModelState` | **wire 一致** |
+| `PlayerStateReport/Update` | 本地加了 `sequence`/`revision` 并重排字段号 |
+| `AuthorizedModels` | 本地加了 `revision` 并重排字段号 |
+| `model_session.proto`（上游 27 个消息） | 本地拆成 `handshake` + `network/model/*` + `asset_transfer` |
+
+因此：模型**文件**已经互通；协议只有共享消息那一段互通，会话/目录/传输是新版本。
+`ClientHello/ServerHello` 带 `protocol_version`，版本不一致的对端会在握手阶段被拒绝，
+不会误解析。若要和 1.20.1 的 `model_session` 协议真正互通，需要回退整套目录/传输子系统，
+那是另一个规模的项目，不在本次范围。
