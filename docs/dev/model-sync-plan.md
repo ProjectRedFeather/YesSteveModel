@@ -568,3 +568,19 @@ proto3 读者会跳过未知字段，因此保持 wire 兼容，同时不丢本�
 
 如果将来确实要读上游容器，正确做法不是放宽版本比较，而是**先按结构判定布局**（例如 `Info.properties`
 里是否有 32 字节 `model_id`），再决定用哪套编号解析；仅放宽版本号会引入误读风险。
+### 9.11 声音描述符补测试，顺带发现一个坏内置音频
+
+`SoundDescriptorTest`（新增，用仓库里自带的 ogg 作 fixture，不需要外部样本包）：
+
+- `writesOneDescriptorPerPlayableFileAndSkipsEverythingElse`：临时目录里放一个真 ogg 和一个 `.txt`，
+  断言只产出 1 条描述符、`name`/`encoding`/`channels`/`sample_rate`/`samples` 均来自探测结果、
+  dry run 的流号为 1；
+- `missingSoundDirectoryYieldsNoDescriptors`：没有 `sounds/` 目录时返回空表，转换不报错。
+
+为此把 `writeSounds` 从 `private` 放宽到包内可见。
+
+**附带发现**：把 `src/main/resources/assets/ysm` 下 55 个 ogg 全部过了一遍 `SupportedAudioProbe`，
+**1 个不可播放**：`builtin/wine_fox/14_momo/sounds/fly_on.ogg`
+（`CORRUPT_SUPPORTED`，诊断 `Opus granule precedes decoded packets`）。它会按上游规则被跳过，
+不会让模型转换失败，但这个内置音效在游戏里不会有声音；要修得重新编码该资源（上游仓库里的同一文件
+也是坏的）。其余 54 个均可播放，包括 0 帧占位的 `sounds/empty.ogg`。

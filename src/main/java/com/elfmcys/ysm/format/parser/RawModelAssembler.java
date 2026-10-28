@@ -430,7 +430,7 @@ final class RawModelAssembler implements Closeable {
         return true;
     }
 
-    private java.util.List<SoundOuterClass.Sound> writeSounds(String path) throws IOException {
+    java.util.List<SoundOuterClass.Sound> writeSounds(String path) throws IOException {
         var sounds = new java.util.ArrayList<SoundOuterClass.Sound>();
         var names = new java.util.HashSet<String>();
         var failure = new IOException[1];
