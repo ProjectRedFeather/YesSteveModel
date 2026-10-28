@@ -500,3 +500,23 @@ proto3 读者会跳过未知字段，因此保持 wire 兼容，同时不丢本�
 `ClientHello/ServerHello` 带 `protocol_version`，版本不一致的对端会在握手阶段被拒绝，
 不会误解析。若要和 1.20.1 的 `model_session` 协议真正互通，需要回退整套目录/传输子系统，
 那是另一个规模的项目，不在本次范围。
+### 9.8 第二轮收尾：往返测试、缩略图/图标来源、握手校验
+
+补三件事，把「对齐」从「schema 一样」推进到「两侧读写一致」：
+
+1. **Program 信封往返测试**（`format/parser/ProgramEnvelopeTest`）
+   - 动画：`blend_weight` 里是 `ExpressionValue{program}`，其 `source` 与写入的 Molang 文本一致；
+     指令关键帧两条语句按上游规则拼成 `"v.a = 1;\nv.b = 2;\n"`；
+     再把消息喂回 `AnimationProtoMapper`，读侧按 `;\n` 拆回 **2** 条语句、起始帧 5.0；
+   - 控制器：`on_entry`/`on_exit` 为 `Program` 信封（两条 `on_entry` → `"v.x = 1;\nv.y = 2;\n"`），
+     空条件写成字面量 `true`，`transition.condition` 保留原文；
+     读侧拆回 2/1 条语句、动画引用条件非空；
+   - 线格式：`State.on_entry` 仍是字段 4（tag `0x22`）。
+2. **`icon_source` 补齐**（`RawModelAssembler`）：上游在写入原始图标/缩略图时会把
+   `Info.icon_source` / `Info.thumbnail_source` 置为 `PREVIEW_SOURCE_RAW`，本地此前只设了缩略图，
+   现在两者都设，产出与上游一致。
+3. **握手校验确认**（读代码核对，无需改动）：`ProtocolVersion.CURRENT = "0.1.0-unstable"`，
+   `HandshakeHandler` 第 73/144 行严格要求对端版本相等、第 89/160 行校验必需特性，
+   不匹配的对端直接拒绝——与第 9.7 节的说法一致。
+
+验证：`gradlew build` 通过；测试 50 个、0 失败、3 跳过（跳过项仍为缺外部 fixture）。

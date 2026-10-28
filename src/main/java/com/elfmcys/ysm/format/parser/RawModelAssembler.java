@@ -321,8 +321,11 @@ final class RawModelAssembler implements Closeable {
     private void writeContainerImages(@Nullable ManifestOuterClass.Manifest manifest,
                                       ModelProperties properties)
             throws IOException {
-        readImage(properties.icon, "icon", false, RawImageCompressor.MODEL_ICON,
-                dryRun ? null : writer()::setIcon);
+        if (readImage(properties.icon, "icon", false, RawImageCompressor.MODEL_ICON,
+                dryRun ? null : writer()::setIcon) && !dryRun) {
+            Objects.requireNonNull(manifest, "manifest").getMutableInfo()
+                    .setIconSource(InfoOuterClass.PreviewSource.PREVIEW_SOURCE_RAW);
+        }
         if (readImage(properties.thumbnail, "thumbnail", false,
                 RawImageCompressor.MODEL_THUMBNAIL, dryRun ? null : writer()::setThumbnail) && !dryRun) {
             Objects.requireNonNull(manifest, "manifest").getMutableInfo()
