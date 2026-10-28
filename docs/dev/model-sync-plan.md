@@ -269,6 +269,44 @@ OuterClass            340 处 / 38 文件
 | manifest proto 字段号不同（本地 `Info.settings=2/metadata=3/properties=4`，上游 `properties=2/settings=3/metadata=4`；本地 `properties.hash_id`，上游 `properties.model_id`） | 两侧 manifest 字节不互通 | 改字段号会与本地内置模型数据、原生 struct_pb 侧同时失配，属于格式迁移而非代码移植 |
 | 网络协议整体重组（上游 `network/protocol/v0/{handshake,asset_transfer,control,minecraft_state,player_state}`，本地仍在 `network/model_session.proto` 238 行） | 两侧网络层不兼容 | 需要 Java + 原生 + 协议语义同步改，属于 L5 级别 |
 
+### 8.4 L3 迁移实验（分支 `l3-spike`，未合并）
+
+为量化「真的迁移要付多少」，在分支 `l3-spike` 上做了一次完整实验（`dev/1.20` 未受影响）：
+
+已完成且已验证：
+
+| 步骤 | 结果 |
+|---|---|
+| 引入 patched 生成器 + 运行时（`libs/` 两个 jar） | ✅ |
+| `gradle/schema.gradle` 改用 patched 插件 + `replace_package=^mixel=com.elfmcys.ysm.proto.mixel` | ✅ 生成 115 个文件 |
+| 生成代码单独编译（patched 运行时 + fastutil 8.5.15） | ✅ 237 个 class，0 错误 |
+| 机械改名（`*OuterClass`/`*Proto`/`*V0` 包装类 → 具体类，约 1300 处） | ✅ |
+| 按编译错误定位自动改 `getX()`→`x()`、`newInstance()`→`newBuilder()`（约 820 处） | ✅ |
+
+迁移前误差与当前误差（`javac -Xmaxerrs 100000`，仅 `src/main/java`）：
+
+| 阶段 | 包不存在 | 找不到符号 | 其它 | 涉及文件 |
+|---|---|---|---|---|
+| 仅切换生成器/运行时 | 754 | 102 | 0 | 88 |
+| 包装类改名后 | 28 | 718 | 0 | 88 |
+| 自动方法改名两轮后 | 28 | 356 | 228 | 88 |
+
+剩余误差的分类（结构性，需要逐个人工判断）：
+
+| 类别 | 数量 | 说明 |
+|---|---|---|
+| proto 字节字段 `.length()` | 53 | patched 返回 `ByteBuffer`，应为 `.remaining()` |
+| `RepeatedByte` | 21 | 缓冲区层（`ArrayBuffer`/`UniBuffer`/`ProtoUtil`）需要改成 `ByteBuffer` 语义 |
+| `hasX()` | ~40 | proto3 非 `optional` 字段 patched 不生成 `hasX()`，要改成 `x() != null` |
+| `mutableX()` | 6 | stock 的 `getMutableX()` 被自动改名误伤，要改成 builder 的 `setX(...)` |
+| oneof 条目类型（`AnimationFilesEntry` 等） | 14 | patched 的 oneof 生成形式与 stock 不同 |
+| 类型不匹配（`Builder` vs 消息） | 228 | 需要在赋值/传参处补 `.build()` |
+
+结论：迁移**可行但体量大**——88 个文件、约 850 个初始误差，机械部分（改名、方法名）可脚本化，
+剩余约 350 处需要逐处判断，其中缓冲区层（`RepeatedByte` → `ByteBuffer`）是唯一的真实改造点。
+迁移不改动 wire 格式，因此可以用现有 56 个测试 + 内置模型索引校验做回归。
+
+
 
 
 
