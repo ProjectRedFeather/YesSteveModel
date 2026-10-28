@@ -9,7 +9,7 @@ import java.util.Objects;
 /** Coordinates raw source access and model assembly. The caller retains ownership of the VFS. */
 public final class ModelParser {
     public static final String CANONICALIZER_PROFILE_VERSION = "1";
-    public static final String PARSER_PROFILE_VERSION = "2";
+    public static final String PARSER_PROFILE_VERSION = "3";
     public static final String IMAGE_POLICY_PROFILE_VERSION = "1";
 
     private ModelParser() {

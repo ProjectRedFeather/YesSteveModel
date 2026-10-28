@@ -216,7 +216,7 @@ OuterClass            340 处 / 38 文件
 | 兼容性注解处理器 | ✅ 已移植 | `api/annotation/*`、`api/internal/processor/*`（11 个文件）、`api/internal/event/YsmEventHandlerRegistration`、`api/internal/annotation/*`、`META-INF/checker-template.java.txt`、`META-INF/services/javax.annotation.processing.Processor`，以及 `src/processorTest` 下的 3 个测试（11 个用例）。ASM 通过 `relocateProcessorAsm` 任务 relocate 到 `com.elfmcys.ysm.api.internal.processor.asm` 后随 jar 分发。 |
 | `YsmEventHandlerLoader` | ✅ 已移植（Fabric 版） | 上游依赖 Forge scan metadata，这里改成用随包 ASM 读各模组根路径下的 class 文件做类级注解发现；时机对齐 `FMLLoadCompleteEvent`（服务端 `SERVER_STARTING`、客户端 `CLIENT_STARTED`）。 |
 | 事件总线 | ✅ 已补 | `event/bus`：`Event`/`@SubscribeEvent`/`@Cancelable`/`ModBusEvent`/`EventBus`，替代 NeoForge `IEventBus`；`YesSteveModel.registerEventHandler`/`postEvent` 与上游同名 API 对齐。 |
-| 渲染事件 API | 🟡 类型与发布点已接，注册类事件未接 | `RenderModelEvent`/`RenderLayerEvent` 已在 `GeoReplacedEntityRenderer` 发布（取消即跳过渲染/整层），签名按 26.3 适配（`SubmitNodeCollector`、`rendertype.RenderType`）。`RegisterRenderStateModifierEvent` 与 `RenderStateModifier` 已移植但还没有本地「渲染状态修改器」管线可挂。 |
+| 渲染事件 API | ✅ 与上游一致 | `RenderModelEvent`/`RenderLayerEvent` 已在 `GeoReplacedEntityRenderer` 发布（取消即跳过渲染/整层），签名按 26.3 适配（`SubmitNodeCollector`、`rendertype.RenderType`）。`RegisterRenderStateModifierEvent`/`RenderStateModifier` 只是对外 API：全量 grep 上游 `dev/1.20` 主源码，除这两个定义文件外**没有任何发布点**，所以本地「定义了但没人发布」与上游行为相同，不是缺口（后续若上游接入，本地跟着接）。 |
 | 模型定位器事件 | ✅ `HUMANOID_FULL` 已接 | `PlayerLocator.init()` 冻结前发布 `RegisterModelLocatorEvent`。本地只有玩家定位器；`PROJECTILE`/`VEHICLE`/`HUMANOID_FIRST_PERSON` 没有对应实现。 |
 | Bone 渲染 molang 函数 | ✅ 已移植 | `bone_color` / `bone_transparency` / `bone_glow` 在 `YSMBinding` 注册，名称与上游一致；上游测试一并移植（2 个用例）。 |
 | Ogg 音频探测 | ✅ 已移植 | `format/media/SupportedAudioProbe`（18 KB，纯 JDK）：Ogg 容器 + Opus/Vorbis 头部/CRC/时间线校验。上游测试依赖外部契约 fixture，本地无 fixture 时按 `Assumptions` 跳过。 |
@@ -616,3 +616,13 @@ proto3 读者会跳过未知字段，因此保持 wire 兼容，同时不丢本�
 验证：`ProtocolWireLayoutTest` 扩到 6 个用例，逐个用「解码字段号」的方式锁住
 `SelectModelRequest`（0x0A/0x10/0x1A）、`PlayerStateReport`/`Update`（1,2,3 + 15）与两个快照（1 + 15）；
 `gradlew build` 通过，56 个测试 0 失败 3 跳过。
+### 9.13 写入音频会改变模型哈希，顺手把 profile 版本推到 3
+
+`RawModelSource.readFile` 每读一个文件都会把它喂给 `ModelHashCanonicalizer`，所以 9.9 节补上音频收集之后，
+**带声音的模型其 `model_hash` 会变**（多出 `sound|...` 条目）——这本身是对的，因为上游也是这么算的，
+但它会让旧的转换产物（按旧哈希命名的容器、星标/授权列表里的哈希）对不上。因此把
+`ModelParser.PARSER_PROFILE_VERSION` 从 `2` 提到 `3`：`ConversionProfileInputs` 带着它参与
+`ConversionProfileId`，缓存目录随之换新，旧产物不会被错误复用。
+
+另外修正 §七 表里的一处判断：`RegisterRenderStateModifierEvent` 不是「本地没接」，而是**上游自己也没有发布点**
+（对 `dev/1.20` 主源码全量 grep，除定义文件外无任何引用）。所以本地的状态与上游一致，该项由 🟡 改为 ✅。
