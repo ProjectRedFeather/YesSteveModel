@@ -368,3 +368,26 @@ patched 生成器的 API 与 stock 的差异（不是 bug，是设计）：
 再加上缓冲区层重写（`RepeatedByte` → `ByteBuffer`）与网络协议部分不可测，这次迁移的性价比不成立：
 它不改 wire 格式、零功能收益，却要动 69 个仍报错的文件与一批核心类名。
 **建议：`l3-spike` 仅作实验记录保留，不合并；对齐工作转向 8.3 的两处真实分歧。**
+### 8.7 第三轮实测：整文件「照抄上游」也不是捷径（`l3-spike` f6d55df7）
+
+本来以为剩下的活可以靠「本地文件基本是上游的移植版，直接照抄上游文件」来加速——实测否掉了这条捷径。
+
+先做了两个纯 proto-API 差异的文件（`GeoBone` 19 行差、`GeoModel` 20 行差），照抄上游后正确：
+上游用的是 patched API 的写法（`bone.nameNullOrBlank()`、`bone.rotate().size()`、`getFloat(i)`），
+本地那份是 stock 写法（`hasName()`、`remaining()`、`get(i)`）。这类文件照抄确实更快。
+
+但再看 `RenderTargetView`（46 行差）就不行了：
+
+| 项 | 上游 | 本地 |
+|---|---|---|
+| 贴图描述符 | `PBRTextureSet`（顶层类） | `Texture.PBRTextureSet`（stock 外层类） |
+| 读取定义 | `readDefinition(BooleanSupplier, …)` | `readDefinition(TaskContext, …) → CompletableFuture` |
+
+也就是说本地在 26.3 移植时**自己重做了一批异步 API**（`TaskContext` + `CompletableFuture` 取代上游的
+`BooleanSupplier` + 同步返回）。这类文件照抄上游会把本地的异步改造整个回退，接着所有调用方都要改回去。
+
+于是迁移的真实成本 = proto-API 适配（约 600 处）**加上**保留本地已经重做的 API 形状
+（`TaskContext`、`CatalogState` 等）。这不是「照抄几轮」能做到的，而是要把 26.3 移植时做过的重构再做一遍、
+且方向相反。
+
+**结论（三轮实测后）：不建议继续。** `l3-spike` 保留为实验记录，不合并。
