@@ -11,7 +11,9 @@ import com.elfmcys.ysm.format.parser.pojo.model.GeoModel;
 import com.elfmcys.ysm.format.schema.model.ModelFileConstant;
 import com.elfmcys.ysm.format.schema.model.ModelFileWriter;
 import com.elfmcys.ysm.model.domain.Hash256;
+import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.format.media.SupportedAudioProbe;
+import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.format.media.SupportedAudioProbe;
 import com.elfmcys.ysm.natives.image.Image;
 import mixel.common.ImageOuterClass;
@@ -439,8 +441,14 @@ final class RawModelAssembler implements Closeable {
                 return;
             }
             var inspection = SupportedAudioProbe.inspect(data.nio());
-            if (inspection.disposition() == SupportedAudioProbe.Disposition.UNKNOWN
-                    || !inspection.playable()) {
+            if (inspection.disposition() == SupportedAudioProbe.Disposition.UNKNOWN) {
+                YesSteveModel.LOGGER.warn("Skipping unrecognized file {}/{}: not a supported audio stream",
+                        path, name);
+                return;
+            }
+            if (!inspection.playable()) {
+                YesSteveModel.LOGGER.warn("Skipping unplayable audio {}/{}: {}", path, name,
+                        inspection.diagnostic());
                 return;
             }
             if (!names.add(name)) {

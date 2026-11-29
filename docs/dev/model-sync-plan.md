@@ -650,3 +650,65 @@ proto3 读者会跳过未知字段，因此保持 wire 兼容，同时不丢本�
 拒绝，所以 minor 版本的接受用单元测试而不是字节补丁验证。
 
 验证：`gradlew build` 通过，62 个测试 0 失败 3 跳过。
+### 10.2 `/ysm export`：上游同样禁用，不存在功能缺口
+
+之前把「本地 export 被禁用」列为缺口是误判。证据（`origin/dev/1.20:src/main/java/com/elfmcys/ysm/command/sub/ExportCommand.java`）：
+
+```java
+private static int export(CommandContext<CommandSourceStack> context, String extra) {
+    context.getSource().sendFailure(Component.literal("当前模型格式尚未稳定，禁止导出"));
+//  var source = context.getSource();
+//  var model = StringArgumentType.getString(context, MODEL_ID);
+//  ModelExportService.export(model, extra) ...
+```
+
+上游的 `export` 命令体同样是直接失败，真正的导出调用（`ModelExportService.export(...)`）整段被注释；
+参数 `model_id`/`extra` 的子命令也注释掉了。`ModelExporter`/`ModelExportService` 在上游只被**测试**引用
+（`ModelExporterTest`、`ModelExportServiceTest` 等），生产路径没有活着的调用方。
+
+所以本地 `ExportCommand.reject()` 回 `commands.yes_steve_model.export.unstable` 与上游行为一致，
+不需要为了「对齐」去移植 `ModelExporter` 及其 `ManagedContainer`/`PreviewStore` 依赖——那属于超出上游的新功能。
+若以后要开放导出，再按上游 `ModelExporter` 的思路做（重写 Info.export、按 offset 顺序搬运 chunk、原子提交）。
+
+### 10.3 坏内置音频：不做二进制修补，改为显式告警
+
+`builtin/wine_fox/14_momo/sounds/fly_on.ogg` 的结构（自写 Ogg 页解析器 dump）：
+
+```
+page 0 off=0   seq=0 type=02 granule=0     OpusHead  (19 字节)
+page 1 off=47  seq=1 type=00 granule=0     OpusTags  (52 字节)
+page 2 off=127 seq=2 type=04 granule=32439 单页 34 个 Opus 包，6399 字节，EOS
+```
+
+整段音频挤在一个 EOS 页里，末页 granule（32439）与 34 个包应解出的采样数对不上，探测器的结论是
+`Opus granule precedes decoded packets`。要在容器层"修"就得按 Opus TOC 重算 granule，等于替这段音频
+**编造时序**（还可能改变可听长度），没有编码器、也没有参考副本可校对——仓库里的 `YesSteveModel.zip`
+只是 `build/resources/main` 的打包，内容同源同坏。系统里也没有 ffmpeg/opusenc/sox 可用。
+
+因此选择安全的处理：**不改动资源本身**，但让被跳过的音频不再静默丢失。
+`RawModelAssembler.writeSounds` 现在对两种情况各打一条 WARN：
+`Skipping unrecognized file <dir>/<name>`（探测器不认识的文件）与
+`Skipping unplayable audio <dir>/<name>: <诊断>`（认识但不可播放，比如这个文件）。
+上游对应的做法是记录 `RawModelDiagnostic`（`UNKNOWN_AUDIO`/`INVALID_AUDIO`），本地没有诊断汇总通道，
+用日志达到同样的「作者能发现」效果。
+
+要真正恢复 `fly_on` 音效，需要用 opusenc/ffmpeg 重新编码该资源后替换（上游仓库里的同一文件也是坏的）。
+
+### 10.4 会话/目录/传输协议：与上游互通在原理上就不成立，保留握手拒绝
+
+`gradle.properties` 两侧对照：
+
+| | 上游 `dev/1.20` | 本地 |
+| --- | --- | --- |
+| `mod_version` | `3.0-dev-forge+mc1.20.1` | `3.0-dev-fabric+mc26.3` |
+| 加载器 | Forge/NeoForge | Fabric（`fabric_loader_version=0.19.5`） |
+
+上游跑在 **MC 1.20.1 + Forge**，本地跑在 **MC 26.3 + Fabric**。两者不在同一个 Minecraft 协议世代，
+1.20.1 的客户端根本连不上 26.3 的服务端（连 Vanilla 握手都过不了），所以「和上游 1.20.1 的
+`model_session` 握手成功」没有可实现的对象——不是工作量大，是没有意义。为此回退本地的目录/传输子系统
+只会白白丢掉 26.3 的移植成果。
+
+对齐落在**线格式**层面（已完成，见 9.12）：24 个同名消息里 20 个字节级一致、2 个只多一个 15 号本地字段、
+`ServerHello` 因版本协商/特性门控有意不同。运行时安全由 `HandshakeHandler` 保证：
+`protocol_version` 不等于 `ProtocolVersion.CURRENT`（当前 `0.2.0-unstable`）或缺必需特性即拒绝，
+不会按错误布局误解析对端数据。
