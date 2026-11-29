@@ -15,7 +15,9 @@ message ClientHello {
 
 message ServerHello {
   string protocol_version = 1;
-  reserved 2;
+  // Same field number and meaning as upstream's ServerHello (network/model_session.proto):
+  // true when the server asks the client to stream roaming (position/velocity) state.
+  bool sync_roaming = 2;
   repeated uint32 enabled_feature_ids = 3;
   ProtocolLimits receive_limits = 5;
   PlayerStateReportPolicy state_report_policy = 6;

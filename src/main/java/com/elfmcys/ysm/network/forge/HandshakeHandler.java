@@ -38,6 +38,7 @@ public final class HandshakeHandler {
         }
         var result = HandshakeV0.ServerHello.newInstance()
                 .setProtocolVersion(ProtocolVersion.CURRENT)
+                .setSyncRoaming(!ServerConfig.LOW_BANDWIDTH_USAGE.get())
                 .addEnabledFeatureIds(ProtocolVersion.ASSET_TRANSFER_RELEASE_FEATURE_ID)
                 .setImplementationVersion(implementationVersion())
                 .setReceiveLimits(createLimits())

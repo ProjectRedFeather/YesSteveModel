@@ -712,3 +712,32 @@ page 2 off=127 seq=2 type=04 granule=32439 单页 34 个 Opus 包，6399 字节�
 `ServerHello` 因版本协商/特性门控有意不同。运行时安全由 `HandshakeHandler` 保证：
 `protocol_version` 不等于 `ProtocolVersion.CURRENT`（当前 `0.2.0-unstable`）或缺必需特性即拒绝，
 不会按错误布局误解析对端数据。
+### 10.5 会话层：`ServerHello` 补回上游 `sync_roaming = 2`，并列出消息映射
+
+按「同 MC 版本下与上游格式一致」的要求，先把能直接对齐的字段补上：上游 `ServerHello` 是
+`{string protocol_version = 1; bool sync_roaming = 2;}`，本地一直把 2 号位 `reserved`（预留兼容位），
+现在改为 `bool sync_roaming = 2`，由 `HandshakeHandler.createServerHello` 写入
+`!ServerConfig.LOW_BANDWIDTH_USAGE.get()`——与 `PlayerStateReportPolicy` 里是否请求 `ROAMING` 段是同一个条件，
+所以该标志与实际漫游同步行为一致。`ProtocolWireLayoutTest` 新增用例锁住 1、2 号字段。
+
+上游 `model_session.proto` 与本地协议的消息对应关系（同名或同语义）：
+
+| 上游消息 | 本地对应 | 关系 |
+| --- | --- | --- |
+| `ServerHello{protocol_version, sync_roaming}` | `HandshakeV0.ServerHello` | **字段号一致**（1、2），本地扩展在 3、5、6、7、8、9 |
+| `SessionResponse` / `SessionDecision` | 无 | 本地用版本/特性校验 + disconnect 表达拒绝，没有单独的接受/拒绝消息 |
+| `SessionFullFragment` / `SessionDeltaFragment` | `ModelList` / `CatalogDelta` + `AssetFragment`（`TRANSFER_KIND_CATALOG_FULL/DELTA`） | 都是「全量/增量目录 + 分片」，但字段与分包单位不同 |
+| `CatalogPublication` | `ModelEntry` | 语义对应（模型 id、层级路径、访问策略），本地另带 `descriptor_hash`、`container_preamble`、`schema_manifest` |
+| `GrantCollectionOperation` | `AuthorizedModelsSnapshot` | 都是授权模型哈希集合，本地另带 `revision=15` |
+| `PackPresentation` / `PackPresentationCollectionOperation` | `ModelPackEntry` / `CatalogDelta.packs` | 对应；本地多 `translations`、`access_policy` |
+| `DefaultAnimation` / `DefaultAnimationCollectionOperation` | `HandshakeV0.AnimationName` + 默认动画协商（`DefaultAnimationNegotiation`） | 本地把默认动画放在握手契约里，没有独立的集合操作消息 |
+| `MetadataPrefixRequest` / `MetadataPrefixFragment` | `ModelAssetManifest.container_preamble` / `schema_manifest` + `AssetFragment` | 对应「先拿容器前导与 manifest」 |
+| `ModelChunkRequest` / `ChunkMember` / `ChunkFragment` | `AssetResourceRequest` / `ModelChunk` / `AssetFragment` | 对应「按 chunk 请求与分片下发」，本地带编码/对齐/哈希等更多元数据 |
+| `PresentationPageRequest` / `PreviewFragment` / `IconFragment` / `PackCoverFragment` | `AssetSelector`（`model_preview`/`presentation`/`pack_cover`）+ `AssetFragment` | 上游按 slot 分页，本地按 selector 批量 |
+| `ResourceTransferCancel` / `ResourceTransferFailure` | `ModelAssetBatchCancel` / `ModelAssetBatchFailure` | 对应，错误码集合不同 |
+| `SelectModelRequest` | `ControlV0.SelectModelRequest` | **完全一致**（9.12 已对齐） |
+| `SelectModelResult` | 无 | 本地用状态同步/授权快照体现选择结果，没有单独回执 |
+
+结论：会话层的**共享字段编号已对齐**，但目录/传输的**消息集是重新设计的**（epoch/revision 增量目录、
+selector 批量资源请求、zstd 分片）。要让这些消息也与上游逐字段一致，只能按上游消息集重写该子系统，
+属于另立项目（见 10.4：跨 MC 版本本来也不存在可对讲的对端）。

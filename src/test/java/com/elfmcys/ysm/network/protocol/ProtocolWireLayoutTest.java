@@ -2,6 +2,7 @@ package com.elfmcys.ysm.network.protocol;
 
 import com.elfmcys.ysm.proto.network.protocol.v0.CommonV0;
 import com.elfmcys.ysm.proto.network.protocol.v0.ControlV0;
+import com.elfmcys.ysm.proto.network.protocol.v0.HandshakeV0;
 import com.elfmcys.ysm.proto.network.protocol.v0.PlayerStateV0;
 import org.junit.jupiter.api.Test;
 
@@ -104,6 +105,17 @@ class ProtocolWireLayoutTest {
                 .toByteArray();
         assertEquals(List.of(1, 15), sorted(fieldNumbers(authorized)),
                 "the local-only snapshot follows the same layout");
+    }
+
+    @Test
+    void serverHelloKeepsUpstreamSyncRoamingField() {
+        var hello = HandshakeV0.ServerHello.newInstance()
+                .setProtocolVersion(ProtocolVersion.CURRENT)
+                .setSyncRoaming(true)
+                .toByteArray();
+
+        assertEquals(List.of(1, 2), sorted(fieldNumbers(hello)),
+                "protocol_version = 1 and sync_roaming = 2 match upstream's ServerHello");
     }
 
     private static List<Integer> sorted(List<Integer> fields) {
