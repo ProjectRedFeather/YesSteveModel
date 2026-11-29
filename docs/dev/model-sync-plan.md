@@ -780,3 +780,26 @@ java.lang.UnsatisfiedLinkError: unsupported JNI version 0xFFFFFFFF ...
 
 要启用新 dll，只有两条路：为上述类补齐 Java 绑定（上游 dev/1.20 没有可参照的实现，需要自行编写），
 或在 native 构建里裁掉这些没有 Java 对应类的模块。这属于后续工作，不在本次同步范围内。
+### 11.3 启用新 dll 的进一步结论（同日补充）
+
+尝试过「补声明 / 整体移植 natives 包」两条路，结论是需要一次更大的 Java 侧同步，而不是补几个类：
+
+1. **上游 Java 有两个来源**：本地 `origin` 是 fork `ProjectRedFeather/YesSteveModel`（`dev/1.20` = `74c53b58`），
+   官方 `YesSteveModel/YesSteveModel` 的 `dev/1.20` 已到 **`3ec70681`**。之前所有「上游没有这些类」的判断
+   都是基于 fork；官方分支里 `natives/storage/Native*`、`natives/sound/AudioNormalizer` 等**都已存在**，
+   另有 `CacheStorageTypes`/`StorageResult`/`StorageProbe` 等配套类。已把官方仓库加为 `upstream` 远程。
+2. **新 native 不只是新增入口**：描述符逐项比对（`build/debug-signatures.ps1` 的思路）发现 6 个已有 API 变了：
+   `NativeHeapBuffer.nAlloc`（`(II)J` → `(II)Ljava/nio/ByteBuffer;`）、`NativeRenderer.nRender`
+   （参数表整体变为 `([IJIJJIJIJJ)I`）、`Zstd.nZstd`（参数变为 `J[BIII`）、`NativeBakedModel.nBake`
+   （返回 `ByteBuffer` → `long`）、`OpusDecoder.nFeed`（返回 `boolean` → `int`）、
+   `NativeLegacyImporter.nImport`（返回外层类 → `NativeLegacyImportResult$Output`）。
+   这些都要连调用点一起改，光补声明无法让 `RegisterNatives` 通过。
+3. **整体移植 `natives/` 包不可行**：直接 `git checkout upstream/dev/1.20 -- .../natives` 后编译出现约 100 个
+   缺失符号——它还依赖上游更新的 proto/util/geckolib 层。要启用新 dll，得按官方上游同步这些层，
+   属于一次独立的大版本升级，而不是「补 Java 绑定类」。
+
+因此当前状态保持：**Java 侧继续用合并前构建的 dll（12140032 字节），`gradlew build --rerun-tasks` 全绿
+（63 测试 0 失败，native 正常初始化 `Simd type: AVX2`）**；native 源码则已完成上游同步并能独立构建。
+若之后要启用新 native，应以官方 `upstream/dev/1.20`（`3ec70681`）为基准做 Java 侧分层同步，
+第一步就是 `natives/buffer`、`natives/render`、`natives/compress`（Zstd）、`natives/legacy`、`natives/sound`
+这几个包及其调用点。
