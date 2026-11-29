@@ -626,3 +626,27 @@ proto3 读者会跳过未知字段，因此保持 wire 兼容，同时不丢本�
 
 另外修正 §七 表里的一处判断：`RegisterRenderStateModifierEvent` 不是「本地没接」，而是**上游自己也没有发布点**
 （对 `dev/1.20` 主源码全量 grep，除定义文件外无任何引用）。所以本地的状态与上游一致，该项由 🟡 改为 ✅。
+## 10. 后续收尾（2026-11-29）
+
+### 10.1 读上游容器：按结构判定布局（已落地，取代 9.10 的限制）
+
+9.10 节留下的「上游产出的 `.mxc` 打不开」已经解决，做法不是放宽版本比较，而是**让内容自己证明布局**：
+
+- 容器层（`AssetContainerConstant` / `AssetContainerReader` / `AssetContainerView`）：preamble、header、TLV 属性、
+  chunk 表在 0.1.x 与 0.2.x 之间没有变化（常量逐项比对一致），因此 minor 版本接受区间
+  `[MIN_READABLE_MINOR_VER=1, CURRENT_MINOR_VER=2]`，major/patch/qualifier 仍然严格相等，区间外照旧拒绝；
+- 模型层（`ModelFileView`）：schema 版本等于当前 `0.2.0-unstable` 直接放行；等于上游 `0.1.0-unstable` 时，
+  必须满足 `hasAlignedManifestLayout`——manifest 里 `Info.properties.model_id` 为 32 字节，且与容器属性
+  `PROP_MODEL_ID` 完全一致。
+
+为什么这样能区分「上游文件」和「对齐前的本地旧缓存」：两者都自称 `0.1.0-unstable`，但旧本地文件把
+`Info.properties` 写在 4 号位，新读者在 2 号位读到的是别的消息（settings/metadata），解出来的 `model_id`
+要么长度不对、要么与容器属性里的模型哈希对不上；而 `PROP_MODEL_ID` 是两代写入器都会从模型哈希写出的属性，
+巧合相等的概率可以忽略。于是旧缓存依旧被明确拒绝（需要重新转换），上游文件正常打开。
+
+测试：`UpstreamContainerCompatTest`（当前版本可读 / 上游版本+对齐 manifest 可读 / 旧布局抛
+`UnsupportedEncodingException` / 哈希不匹配抛异常）与 `AssetContainerVersionTest`（minor 1、2 接受，
+0、3、patch 不符、qualifier 不符均拒绝）。容器有完整性校验，直接改文件字节会被 `Container verification failed`
+拒绝，所以 minor 版本的接受用单元测试而不是字节补丁验证。
+
+验证：`gradlew build` 通过，62 个测试 0 失败 3 跳过。

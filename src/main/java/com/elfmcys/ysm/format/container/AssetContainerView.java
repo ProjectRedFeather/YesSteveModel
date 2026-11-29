@@ -30,7 +30,7 @@ public final class AssetContainerView {
     }
 
     public boolean isAcceptedVersion() {
-        return minorVer == AssetContainerConstant.CURRENT_MINOR_VER
+        return AssetContainerConstant.isReadableMinorVersion(minorVer)
                 && patchVer == AssetContainerConstant.CURRENT_PATCH_VER
                 && qualifierVer.equals(AssetContainerConstant.CURRENT_QUALIFIER_VER);
     }

@@ -18,6 +18,7 @@ import mixel.manifest.ManifestOuterClass;
 import mixel.manifest.asset.RenderTargetOuterClass;
 import mixel.manifest.info.InfoOuterClass;
 import com.elfmcys.ysm.task.TaskContext;
+import com.elfmcys.ysm.util.ProtoBytes;
 import com.elfmcys.ysm.util.ProtoUtil;
 import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
 import org.jetbrains.annotations.Nullable;
@@ -64,8 +65,14 @@ public class ModelFileView {
         var version = new DefaultArtifactVersion(Objects.requireNonNull(assetView.getSchemaProperty(
                 ModelFileConstant.PROP_VERSION), "Version property not found"));
         if (!version.equals(ModelFileConstant.CURRENT_VERSION)) {
-            throw new UnsupportedEncodingException(String.format("Unsupported model version: \"%s\". Exported by \"%s\"",
-                    version, vendor));
+            var compatible = version.equals(ModelFileConstant.UPSTREAM_VERSION)
+                    && hasAlignedManifestLayout(
+                    assetView.getSchemaProperty(ModelFileConstant.PROP_MODEL_ID),
+                    manifestData.manifest());
+            if (!compatible) {
+                throw new UnsupportedEncodingException(String.format("Unsupported model version: \"%s\". Exported by \"%s\"",
+                        version, vendor));
+            }
         }
         supported = true;
 
@@ -101,6 +108,31 @@ public class ModelFileView {
         }
         renderTargets = List.copyOf(targets);
         renderTargetsById = Map.copyOf(byId);
+    }
+
+    /**
+     * Decides whether a manifest that claims the upstream schema version really uses the aligned
+     * field layout.
+     *
+     * <p>Before the realignment this mod wrote {@code Info.properties} at field 4 while upstream
+     * writes it at field 2, and both files call themselves {@code 0.1.0-unstable}. Comparing version
+     * strings therefore cannot tell them apart: an old local cache must not be parsed with the new
+     * numbering. The container property {@code PROP_MODEL_ID} is written from the model hash by both
+     * generations, so requiring the decoded {@code Properties.model_id} to be 32 bytes and to equal
+     * that property is a structural proof. An old-layout manifest decodes field 2 as something else
+     * entirely (its bytes were a settings/metadata message), so the hash never matches.</p>
+     */
+    static boolean hasAlignedManifestLayout(@Nullable String containerModelId,
+                                            ManifestOuterClass.Manifest manifest) {
+        if (containerModelId == null || containerModelId.isEmpty()
+                || !manifest.hasInfo() || !manifest.getInfo().hasProperties()) {
+            return false;
+        }
+        var modelId = manifest.getInfo().getProperties().getModelId();
+        if (modelId.length() != Hash256.SIZE) {
+            return false;
+        }
+        return new Hash256(ProtoBytes.copy(modelId)).toString().equals(containerModelId);
     }
 
     static void validatePlayerRenderTarget(ManifestOuterClass.Manifest manifest) throws IOException {

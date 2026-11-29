@@ -19,6 +19,18 @@ public class AssetContainerConstant {
     public static final int CURRENT_PATCH_VER = 0;
     public static final String CURRENT_QUALIFIER_VER = "unstable";
 
+    /**
+     * Oldest container minor version whose binary layout (preamble, header, TLV properties, chunk
+     * table) is identical to the current one. Upstream still stamps 0.1.x, so those containers are
+     * structurally readable; the model schema check in {@code ModelFileView} decides whether the
+     * payload really uses the aligned manifest layout.
+     */
+    public static final int MIN_READABLE_MINOR_VER = 1;
+
+    public static boolean isReadableMinorVersion(int minorVer) {
+        return minorVer >= MIN_READABLE_MINOR_VER && minorVer <= CURRENT_MINOR_VER;
+    }
+
     public static final String HASH_NAME = "BLAKE3";
     public static final int HASH_SIZE = Blake3.HASH_SIZE;
 

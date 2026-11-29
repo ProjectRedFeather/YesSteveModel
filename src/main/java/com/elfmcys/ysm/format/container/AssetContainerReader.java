@@ -65,7 +65,7 @@ public final class AssetContainerReader {
         var patchVer = reader.readUnsignedShort();
         var qualifierVer = BinaryUtil.readFixedString(reader,
                 AssetContainerConstant.HEADER_QUALIFIER_VERSION_SIZE);
-        if (minorVer != AssetContainerConstant.CURRENT_MINOR_VER
+        if (!AssetContainerConstant.isReadableMinorVersion(minorVer)
                 || patchVer != AssetContainerConstant.CURRENT_PATCH_VER
                 || !qualifierVer.equals(AssetContainerConstant.CURRENT_QUALIFIER_VER)) {
             throw new UnsupportedEncodingException("Container version is not supported: "
