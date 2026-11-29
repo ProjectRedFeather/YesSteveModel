@@ -741,3 +741,42 @@ page 2 off=127 seq=2 type=04 granule=32439 单页 34 个 Opus 包，6399 字节�
 结论：会话层的**共享字段编号已对齐**，但目录/传输的**消息集是重新设计的**（epoch/revision 增量目录、
 selector 批量资源请求、zstd 分片）。要让这些消息也与上游逐字段一致，只能按上游消息集重写该子系统，
 属于另立项目（见 10.4：跨 MC 版本本来也不存在可对讲的对端）。
+## 11. Native 仓库同步（2026-11-29）
+
+### 11.1 已合并上游并修通构建
+
+`YesSteveModel-Native` 的 `dev` 已合并 `origin/dev` 的 7 个新提交（渲染器热路径、MSVC/win7 兼容、
+建库单元测试、入口脚本 test/benchmark 等），合并提交 `2d4185b`，随后两个修复提交：
+
+- `2425420`：`render.cc` 合并时多写的右括号（4 处）；`opus_decoder.cc` 里上游新增的
+  `RestorePaused` 直接把 `&函数` 当作 `EntryRegistrar` 的 auto 非类型模板实参，MSVC 14.50 报 C2102，
+  改为与 `YSM_JNI_ENTRY` 宏一致的 constexpr 函数指针间接形式；
+- `6d782b7`：文档——升级依赖版本前必须删掉 `third-party/<name>/src` 暂存目录，否则
+  `exports_sources` 会把旧源码带进缓存、补丁打在旧文件上（tracy 0.13.1→0.14.1 实测复现）。
+
+17 个依赖按上游版本号升级，但保留本机可用的「archive 直链 + sha256」获取方式；
+`bootstrap.cmd setup && bootstrap.cmd build native` 全量构建通过。
+
+### 11.2 但新 dll 暂时没有替换进 Java 仓库
+
+新构建出的 `ysm.dll` 在 Java 侧**初始化失败**：
+
+```
+[YSM Native/ERROR] [init.cc:23]: Failed to bind native function: Class not found: com/elfmcys/ysm/natives/...
+java.lang.UnsatisfiedLinkError: unsupported JNI version 0xFFFFFFFF ...
+```
+
+原因是 `modules/java/src/entry.cc` 的 `BindEntry` **遇到找不到的类就立即返回失败**（没有跳过逻辑），
+而上游这次给 native 增加了这些 Java 绑定类的注册项：
+
+- `natives/storage/Native{BakeIndex,CacheCatalog,CacheRemote,Coordination,FileIdAllocator,PlayerData,StorageResult}`
+- `natives/sound/AudioNormalizer`
+- `natives/NativeCancellation`
+
+这些类**上游 Java `dev/1.20` 里同样不存在**（该仓库也只有这一个远程分支），即上游 native 已经走在
+上游 Java 前面。本地自然也没有，所以 `src/main/resources/META-INF/native/ysm.dll` 仍保留合并前构建的
+版本（12140032 字节；该资源不入 git，恢复时是从旧构建缓存 `build/tmp/.cache/expanded/...` 里取回的）。
+`gradlew build --rerun-tasks` 验证通过，native 正常初始化（`Simd type: AVX2`），63 个测试 0 失败。
+
+要启用新 dll，只有两条路：为上述类补齐 Java 绑定（上游 dev/1.20 没有可参照的实现，需要自行编写），
+或在 native 构建里裁掉这些没有 Java 对应类的模块。这属于后续工作，不在本次同步范围内。
