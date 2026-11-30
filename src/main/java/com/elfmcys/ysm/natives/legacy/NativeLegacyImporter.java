@@ -46,7 +46,10 @@ final class NativeLegacyImporter {
     private static NativeLegacyProtocol.Response invoke(NativeBuffer source) {
         var input = BufferArgument.packInput(source);
         try {
-            return NativeLegacyProtocol.accept(nImport(input.obj(), input.flags()));
+            // 上游 nImport 返回 NativeLegacyImportResult$Output，这里包装成原来的结果类型，
+            // 下游 NativeLegacyProtocol.accept 的语义不变。
+            return NativeLegacyProtocol.accept(
+                    new NativeLegacyImportResult(nImport(input.obj(), input.flags())));
         } finally {
             Reference.reachabilityFence(source);
         }
@@ -56,8 +59,12 @@ final class NativeLegacyImporter {
         nRelease(handle);
     }
 
-    private static native NativeLegacyImportResult nImport(
+    private static native NativeLegacyImportResult.Output nImport(
             Object source, long sourceFlags);
 
     private static native void nRelease(long handle);
+
+    // Upstream native API added after this class was written; required by RegisterNatives
+    // during JNI_OnLoad. Not called from this mod yet.
+    private static native long nShare(long a0);
 }

@@ -6,13 +6,11 @@ import java.util.Objects;
 
 public final class NativeRuntime {
     private static final int CONFIG_VERSION = 1;
-    private static final long VERSION_MASK = 0xFFL;
-    private static final int LOG_LEVEL_SHIFT = 8;
-    private static final long LOG_LEVEL_MASK = 0x7L << LOG_LEVEL_SHIFT;
-    private static final long JAVA_CONFIG_MASK = VERSION_MASK | LOG_LEVEL_MASK;
-    private static final long TRACY_ENABLED_MASK = 1L << 8;
-    private static final long DEBUG_LOGGING_ENABLED_MASK = 1L << 9;
-    private static final long NATIVE_CONFIG_MASK = VERSION_MASK | TRACY_ENABLED_MASK | DEBUG_LOGGING_ENABLED_MASK;
+    // 上游把运行期配置的版本字段去掉了：Java 侧只打包低 3 位 log_level，
+    // native 侧只返回 bit0=tracy、bit1=debug logging。
+    private static final long TRACY_ENABLED_MASK = 1L;
+    private static final long DEBUG_LOGGING_ENABLED_MASK = 1L << 1;
+    private static final long NATIVE_CONFIG_MASK = TRACY_ENABLED_MASK | DEBUG_LOGGING_ENABLED_MASK;
 
     private static volatile NativeConfig nativeConfig;
     private static long initializedJavaConfig = -1;
@@ -81,7 +79,7 @@ public final class NativeRuntime {
         }
 
         long pack() {
-            return CONFIG_VERSION | ((long) logLevel << LOG_LEVEL_SHIFT);
+            return logLevel;
         }
     }
 
@@ -90,10 +88,7 @@ public final class NativeRuntime {
             if ((packed & ~NATIVE_CONFIG_MASK) != 0) {
                 throw new IllegalStateException("Native runtime returned unknown config bits: " + packed);
             }
-            var version = (int) (packed & VERSION_MASK);
-            if (version != CONFIG_VERSION) {
-                throw new IllegalStateException("Native runtime config version mismatch: " + version);
-            }
+            var version = CONFIG_VERSION;
             return new NativeConfig(
                     version,
                     (packed & TRACY_ENABLED_MASK) != 0,
@@ -103,4 +98,11 @@ public final class NativeRuntime {
     }
 
     private static native long nInitialize(long javaConfig);
+
+    // Upstream native API added after this class was written; required by RegisterNatives
+    // during JNI_OnLoad. Not called from this mod yet.
+    public static native long[] nApplyThreadPolicy(int a0);
+    public static native int nClassifyDevice(long a0);
+    public static native String[] nMacUserDirectories();
+    public static native int nPhysicalCoreCount();
 }

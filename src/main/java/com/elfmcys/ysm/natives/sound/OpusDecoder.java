@@ -37,7 +37,9 @@ public final class OpusDecoder implements AutoCloseable {
             throw new IllegalArgumentException("input is not direct data");
         }
         try {
-            if (!nFeed(ptr, data.slice())) {
+            // 上游 nFeed 现在返回消费的输入字节数，失败时回退为 -1；
+            // 这里沿用「拒绝即抛异常」的语义。
+            if (nFeed(ptr, data.slice()) < 0) {
                 throw new IllegalArgumentException("Native Opus decoder rejected input");
             }
         } finally {
@@ -99,11 +101,24 @@ public final class OpusDecoder implements AutoCloseable {
 
     private static native long nCreate(long expectedFrames);
 
-    private static native boolean nFeed(long ptr, ByteBuffer data);
+    private static native int nFeed(long ptr, ByteBuffer data);
 
     private static native void nEndInput(long ptr);
 
     private static native int nDecode(long ptr, ByteBuffer destination);
 
     private static native void nDestroy(long ptr);
+
+    // Upstream native API added after this class was written; required by RegisterNatives
+    // during JNI_OnLoad. Not called from this mod yet.
+    public static native long nCaptureCheckpoint(long a0);
+    public static native long nCheckpointEmittedFrames(long a0);
+    public static native long nCheckpointSize(long a0);
+    public static native long nCreateCount();
+    public static native void nFailNextRestore();
+    public static native void nPauseNextRestore();
+    public static native long nRestoreCheckpoint(long a0);
+    public static native long nRestoreCount();
+    public static native boolean nRestorePaused();
+    public static native void nResumeRestore();
 }

@@ -19,6 +19,23 @@ final class NativeLegacyImportResult {
         this.payloads = payloads == null ? null : payloads.clone();
     }
 
+    NativeLegacyImportResult(Output output) {
+        this(output.statusCode(), output.diagnostic(), output.ownerHandle(),
+                output.descriptor(), output.payloads());
+    }
+
+    /**
+     * 上游 nImport 的返回类型。native 按这个规范构造器创建对象，
+     * 字段名与顺序必须与之一致。
+     */
+    record Output(int statusCode, String diagnostic, long ownerHandle,
+                  byte[] descriptor, ByteBuffer[] payloads) {
+        Output {
+            descriptor = descriptor == null ? null : descriptor.clone();
+            payloads = payloads == null ? null : payloads.clone();
+        }
+    }
+
     int statusCode() {
         return statusCode;
     }

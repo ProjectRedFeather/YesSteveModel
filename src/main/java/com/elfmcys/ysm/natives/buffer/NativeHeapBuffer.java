@@ -22,12 +22,15 @@ public class NativeHeapBuffer implements NativeBuffer {
         if (size > MAX_SIZE) {
             throw new IllegalArgumentException("Size too large");
         }
-        this.managedHeapPtr = nAlloc(size, alignment);
-        if (managedHeapPtr == 0) {
+        // 上游 nAlloc 现在直接返回 NewDirectByteBuffer 包装的分配结果，
+        // 不再是裸指针；地址仍可从该直接缓冲区取出，nFree 的语义不变。
+        var allocated = nAlloc(size, alignment);
+        if (allocated == null) {
             throw new OutOfMemoryError();
         }
+        this.managedHeapPtr = MemoryUtil.memAddress(allocated);
         this.headPtr = managedHeapPtr;
-        this.data = MemoryUtil.memByteBuffer(headPtr, size);
+        this.data = allocated.slice().order(java.nio.ByteOrder.nativeOrder());
         this.refCounter = new AtomicInteger(1);
     }
 
@@ -100,7 +103,7 @@ public class NativeHeapBuffer implements NativeBuffer {
         }
     }
 
-    private static native long nAlloc(int size, int alignment);
+    private static native java.nio.ByteBuffer nAlloc(int size, int alignment);
 
     private static native void nFree(long addr);
 }

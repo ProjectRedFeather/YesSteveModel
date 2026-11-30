@@ -27,8 +27,9 @@ class NativeRuntimeTest {
     }
 
     @Test
-    void packsVersionAndLogLevelIntoJavaConfig() {
-        assertEquals(1L | (3L << 8), NativeRuntime.JavaConfig.fromLog4j(Level.INFO).pack());
+    void packsOnlyLogLevelIntoJavaConfig() {
+        // 上游去掉了运行期配置的版本字段：Java 配置只剩低 3 位 log_level。
+        assertEquals(3L, NativeRuntime.JavaConfig.fromLog4j(Level.INFO).pack());
     }
 
     @Test

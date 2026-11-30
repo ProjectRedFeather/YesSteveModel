@@ -76,4 +76,9 @@ public class NativeArchive implements VirtualFileSystem, Closeable {
     private static native void nDestroy(long ptr);
     private static native String[] nList(long ptr, @Nullable String path, int type);
     private static native Object nGetFile(long ptr, String fileName, boolean dryRun);
+
+    // Upstream native API added after this class was written; required by RegisterNatives
+    // during JNI_OnLoad. Not called from this mod yet.
+    public static native long[] nMemberFacts(long a0);
+    public static native String[] nMemberNames(long a0);
 }

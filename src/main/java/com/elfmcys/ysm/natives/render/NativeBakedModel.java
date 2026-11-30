@@ -261,14 +261,22 @@ public final class NativeBakedModel extends NativeObject {
         }
         var sortedBoneIndices = new short[boneCount];
         var input = BufferArgument.packInput(modelData);
-        var output = nBake(input.obj(), input.flags(), sortedBoneIndices,
+        // 上游 nBake 现在直接返回 native BakedModel 句柄，序列化另走 nSerialize。
+        var handle = nBake(input.obj(), input.flags(), sortedBoneIndices,
                 texturePtr, textureWidth, textureHeight,
                 packBakeOptions(originVersion, forceCulling, forceTranslucent,
                         hasPbr));
-        if (output == null) {
+        if (handle == 0) {
             throw new RuntimeException("Failed to bake model");
         }
-        return new BakeResult(new NativeHeapBuffer(output), sortedBoneIndices);
+        try (var bakedModel = new NativeBakedModel(handle)) {
+            var serialized = nSerialize(handle);
+            if (serialized == null) {
+                throw new RuntimeException("Failed to serialize baked model");
+            }
+            // nSerialize 把数据所有权移交给调用方，沿用原有的释放路径。
+            return new BakeResult(new NativeHeapBuffer(serialized), sortedBoneIndices);
+        }
     }
 
     @Owned
@@ -346,7 +354,7 @@ public final class NativeBakedModel extends NativeObject {
         return options;
     }
 
-    private static native ByteBuffer nBake(Object modelDataBuf,
+    private static native long nBake(Object modelDataBuf,
                                            long modelDataFlags,
                                            short[] sortedBoneIndices,
                                            long texturePtr, int textureWidth,
@@ -372,4 +380,10 @@ public final class NativeBakedModel extends NativeObject {
     private static native boolean nGetCubeData(long bakedModel, int boneIndex,
                                                int bonePartition, int cubeIndex,
                                                int cubeCount, float[] dst);
+
+    // Upstream native API added after this class was written; required by RegisterNatives
+    // during JNI_OnLoad. Not called from this mod yet.
+    public static native long nSerializationBytes(long a0);
+    public static native java.nio.ByteBuffer nSerialize(long a0);
+    public static native long nStorageBytes(long a0);
 }

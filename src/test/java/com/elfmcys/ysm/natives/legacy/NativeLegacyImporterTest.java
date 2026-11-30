@@ -16,9 +16,10 @@ class NativeLegacyImporterTest {
                 .sorted((left, right) -> left.getName().compareTo(right.getName()))
                 .toList();
 
-        assertEquals(2, methods.size());
+        assertEquals(3, methods.size());
         assertEquals("nImport", methods.get(0).getName());
-        assertEquals(NativeLegacyImportResult.class,
+        // 上游 nImport 改为返回 NativeLegacyImportResult$Output。
+        assertEquals(NativeLegacyImportResult.Output.class,
                 methods.get(0).getReturnType());
         assertEquals(Arrays.asList(Object.class, long.class),
                 Arrays.asList(methods.get(0).getParameterTypes()));
@@ -26,6 +27,10 @@ class NativeLegacyImporterTest {
         assertEquals(void.class, methods.get(1).getReturnType());
         assertEquals(Arrays.asList(long.class),
                 Arrays.asList(methods.get(1).getParameterTypes()));
+        assertEquals("nShare", methods.get(2).getName());
+        assertEquals(long.class, methods.get(2).getReturnType());
+        assertEquals(Arrays.asList(long.class),
+                Arrays.asList(methods.get(2).getParameterTypes()));
         assertTrue(methods.stream().allMatch(method ->
                 Modifier.isPrivate(method.getModifiers())
                         && Modifier.isStatic(method.getModifiers())));

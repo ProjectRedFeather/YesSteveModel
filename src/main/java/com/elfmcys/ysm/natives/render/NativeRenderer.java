@@ -22,23 +22,27 @@ public class NativeRenderer {
         var lightAndOverlay = packLightAndOverlay(light, overlay);
         var flags = packFlags(vb.type, contextType);
 
-        Object bufferObj;
-        int bufferFlags;
+        // 上游 nRender 改为 ([IJIJJIJIJJ)I：fallback 传 null 时走 vertexAddress +
+        // byteCapacity 的宿主预留区间，因此 direct 区域与 direct fallback 可以统一处理，
+        // 不再需要把缓冲区对象和标志位拆成两个参数。
+        long vertexAddress;
+        int byteCapacity;
+        java.nio.ByteBuffer fallback = null;
         if (!isUnknownType && vb.region != null) {
-            bufferObj = vb.region.nio();
-            bufferFlags = vb.region.size();
+            vertexAddress = vb.region.ptr();
+            byteCapacity = vb.region.size();
         } else {
-            // fallback 走 direct ByteBuffer，让 native 用 GetDirectBuffer 写
-            // native 堆；bufferFlags 必须 > 0 才会走 direct 路径，避免
-            // GetPrimitiveArrayCritical 长持导致 GC 期间堆损坏。
-            var fallback = FallbackVertexWriter.getVertexData(vertexCount);
-            bufferObj = fallback;
-            bufferFlags = fallback.capacity();
+            fallback = FallbackVertexWriter.getVertexData(vertexCount);
+            vertexAddress = org.lwjgl.system.MemoryUtil.memAddress(fallback);
+            byteCapacity = fallback.capacity();
         }
 
-        var result = nRender(bufferObj, bufferFlags, matBuffer.ptr(), modelState.get(),
-                lightAndOverlay, packColor(color), flags, IrisCompat.getEntityId());
-        if (result) {
+        // 返回值为 RenderResult：0=kStateInvalid、1=kSuccess、2=kOutputRejected。
+        var result = nRender(null, vertexAddress, byteCapacity, matBuffer.ptr(),
+                modelState.get(), vertexCount, lightAndOverlay,
+                packColor(color), flags, IrisCompat.getEntityId());
+        java.lang.ref.Reference.reachabilityFence(fallback);
+        if (result == 1) {
             if (isUnknownType || vb.region == null) {
                 FallbackVertexWriter.write(vertexConsumer, vertexCount, overlay);
             } else if (vb.accessor != null) {
@@ -108,8 +112,10 @@ public class NativeRenderer {
         return ((long) lightUv << 32) | overlayOv;
     }
 
-    private static native boolean nRender(Object vertexBuffer, int vertexBufferFlag, long matPtr, long modelStatePtr,
-                                          long lightAndOverlay, int color, long flags, long irisEntityId);
+    private static native int nRender(int[] fallback, long vertexAddress, int byteCapacity,
+                                      long matPtr, long modelStatePtr, int vertexCount,
+                                      long lightAndOverlay, int color, long flags,
+                                      long irisEntityId);
 
     private static final class MatBufferHolder {
         private static final NativeBuffer BUFFER = NativeBuffer.allocate(256, 64);

@@ -399,4 +399,9 @@ public final class NativeModelState extends NativeObject {
                             getPartitionCubeCountInternal(boneIndex, 3)));
         }
     }
+
+    // Upstream native API added after this class was written; required by RegisterNatives
+    // during JNI_OnLoad. Not called from this mod yet.
+    public static native boolean nExtractSubtree(long a0, long a1, float[] a2, short[] a3, long[] a4, int a5);
+    public static native void nInvalidate(long a0);
 }
