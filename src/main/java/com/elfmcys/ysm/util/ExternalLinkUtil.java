@@ -79,15 +79,43 @@ public final class ExternalLinkUtil {
      */
     public static void openConfirmed(URI uri) {
         try {
-            Desktop desktop = Desktop.getDesktop();
-            if (Desktop.isDesktopSupported()
-                    && "file".equalsIgnoreCase(uri.getScheme())) {
-                desktop.open(new File(uri));
-            } else {
-                desktop.browse(uri);
+            if (Desktop.isDesktopSupported()) {
+                Desktop desktop = Desktop.getDesktop();
+                if ("file".equalsIgnoreCase(uri.getScheme())) {
+                    desktop.open(new File(uri));
+                } else {
+                    desktop.browse(uri);
+                }
+                return;
             }
         } catch (Exception error) {
-            YesSteveModel.LOGGER.warn("Failed to open external link: {}", uri, error);
+            YesSteveModel.LOGGER.warn("Desktop API unavailable, falling back to shell: {}", uri, error);
+        }
+        openWithShell(uri);
+    }
+
+    /**
+     * AWT Desktop 不可用时（headless、远程桌面、受限容器）退回平台命令：
+     * Windows 用 explorer / rundll32，macOS 用 open，其它桌面 Linux 用 xdg-open。
+     */
+    private static void openWithShell(URI uri) {
+        var os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
+        var isFile = "file".equalsIgnoreCase(uri.getScheme());
+        var target = isFile ? new File(uri).getAbsolutePath() : uri.toString();
+        try {
+            ProcessBuilder builder;
+            if (os.contains("win")) {
+                builder = isFile
+                        ? new ProcessBuilder("explorer.exe", target)
+                        : new ProcessBuilder("rundll32", "url.dll,FileProtocolHandler", target);
+            } else if (os.contains("mac")) {
+                builder = new ProcessBuilder("open", target);
+            } else {
+                builder = new ProcessBuilder("xdg-open", target);
+            }
+            builder.start();
+        } catch (Exception error) {
+            YesSteveModel.LOGGER.warn("Failed to open external link via shell: {}", uri, error);
         }
     }
 }
