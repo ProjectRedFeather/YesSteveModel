@@ -4,6 +4,23 @@ package ysm.network.model;
 
 option java_outer_classname = "ModelCatalogProto";
 
+// 与上游 CatalogPublication 对齐：model_id 为规范字符串（hash:<64 hex> 或命名形式），
+// container_id 为转换表示的哈希（本地 ModelDescriptor.descriptorHash）。
+// hierarchy_path 为包层级路径，access 为发布访问策略。
+message CatalogPublication {
+  string model_id = 1;
+  bytes container_id = 2;
+  string hierarchy_path = 3;
+  CatalogAccess access = 4;
+  bool runtime_content_allowed = 5;
+}
+
+enum CatalogAccess {
+  CATALOG_ACCESS_UNSPECIFIED = 0;
+  CATALOG_ACCESS_PUBLIC = 1;
+  CATALOG_ACCESS_AUTHORIZED = 2;
+}
+
 message ModelList {
   bytes epoch = 1;
   uint64 revision = 2;

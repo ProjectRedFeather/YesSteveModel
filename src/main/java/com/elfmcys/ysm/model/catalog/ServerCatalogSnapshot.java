@@ -18,6 +18,7 @@ public final class ServerCatalogSnapshot {
     private final UUID epoch;
     private final long revision;
     private final Map<Hash256, ModelFileHandle> byHash;
+    private final Map<Hash256, ModelFileHandle> byContainer;
     private final Map<CatalogModelLocation, Hash256> byLocation;
     private final List<ModelPackDescriptor> packs;
     private final ModelScanReport report;
@@ -41,6 +42,10 @@ public final class ServerCatalogSnapshot {
                     }
                 });
         this.byHash = Map.copyOf(hashIndex);
+        var containerIndex = new LinkedHashMap<Hash256, ModelFileHandle>();
+        models.forEach(model -> containerIndex.putIfAbsent(
+                model.descriptor().descriptorHash(), model));
+        this.byContainer = Map.copyOf(containerIndex);
         this.byLocation = Map.copyOf(locationIndex);
         this.packs = packs.stream().sorted().toList();
     }
@@ -75,6 +80,12 @@ public final class ServerCatalogSnapshot {
 
     public Optional<ModelFileHandle> find(Hash256 hash) {
         return Optional.ofNullable(byHash.get(hash));
+    }
+
+    /** Looks a model up by its converted container id (upstream {@code container_id}). */
+    public Optional<ModelFileHandle> byContainer(Hash256 containerId) {
+        Objects.requireNonNull(containerId, "containerId");
+        return Optional.ofNullable(byContainer.get(containerId));
     }
 
     public Optional<ModelFileHandle> find(CatalogModelLocation location) {
