@@ -803,3 +803,23 @@ java.lang.UnsatisfiedLinkError: unsupported JNI version 0xFFFFFFFF ...
 若之后要启用新 native，应以官方 `upstream/dev/1.20`（`3ec70681`）为基准做 Java 侧分层同步，
 第一步就是 `natives/buffer`、`natives/render`、`natives/compress`（Zstd）、`natives/legacy`、`natives/sound`
 这几个包及其调用点。
+### 11.4 新 dll 已启用（`4008d6d6`，分支 `native/layered-sync` 已合回）
+
+11.3 里判断「需要一次大版本分层同步」，实际落地时采用了**保留本地架构、逐点适配新 ABI**的做法，
+没有照搬上游新的 buffer/storage 架构。提交 `4008d6d6` 后，合并上游构建的 `ysm.dll` 在 Java 侧
+`JNI_OnLoad → BindEntry → RegisterNatives` 全部通过，`gradlew build --rerun-tasks` 全绿（63 测试 0 失败）。
+
+适配清单（除 11.3 列的 6 处签名外，还补了一处运行期配置变化）：
+
+| 位置 | 变化 | 本地适配 |
+| --- | --- | --- |
+| `NativeHeapBuffer.nAlloc` | 裸指针 → 直接 `ByteBuffer` | 从返回缓冲区取地址，生命周期仍走 `memByteBuffer` + `nFree` |
+| `OpusDecoder.nFeed` | `boolean` → `int`（消费字节数） | 以 `< 0` 判定拒绝 |
+| `NativeBakedModel.nBake` | 序列化 `ByteBuffer` → native 模型句柄 | `nBake` 取句柄后用 `nSerialize` 取字节（所有权同样移交），`BakeResult` 契约不变 |
+| `NativeLegacyImporter.nImport` | 外层结果类 → `$Output` | 新增 `Output` record，调用点包装回外层类型 |
+| `NativeRenderer.nRender` | 参数表变为 `([IJIJJIJIJJ)I` | 统一 `fallback = null` + `vertexAddress`/`byteCapacity` 宿主预留区间，补 `vertexCount`，`color` 为 `int`，按 `RenderResult.kSuccess = 1` 判定 |
+| `NativeRuntime` 运行期配置 | 版本字段被移除 | Java 配置只打包低 3 位 `log_level`；native 配置只读 bit0/bit1 |
+| `Zstd.nZstd` | 无变化（此前为比对脚本误报） | 不改 |
+
+另按 `BindEntry` 的强制要求补齐了 9 个新绑定类与 6 个已有类上的上游新增方法声明，
+并同步更新两个锁定旧 API 的契约测试（`NativeRuntimeTest`、`NativeLegacyImporterTest`）。
