@@ -11,6 +11,7 @@ import com.elfmcys.ysm.format.parser.pojo.model.GeoModel;
 import com.elfmcys.ysm.format.schema.model.ModelFileConstant;
 import com.elfmcys.ysm.format.schema.model.ModelFileWriter;
 import com.elfmcys.ysm.model.domain.Hash256;
+import com.elfmcys.ysm.model.domain.ModelId;
 import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.format.media.SupportedAudioProbe;
 import com.elfmcys.ysm.YesSteveModel;
@@ -100,7 +101,8 @@ final class RawModelAssembler implements Closeable {
             }
             var hashId = modelHash.toString();
             Objects.requireNonNull(manifest, "manifest")
-                    .getMutableInfo().getMutableProperties().setModelId(modelHash.bytes());
+                    .getMutableInfo().getMutableProperties()
+                    .setModelId(ModelId.of(modelHash).toString());
 
             writer().setManifest(manifest);
             Files.createDirectories(Objects.requireNonNull(dstDir, "dstDir"));

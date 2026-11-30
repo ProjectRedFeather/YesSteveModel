@@ -11,6 +11,7 @@ import com.elfmcys.ysm.format.schema.model.views.CommonAssetView;
 import com.elfmcys.ysm.format.schema.model.views.ModelInfoView;
 import com.elfmcys.ysm.format.schema.model.views.RenderTargetView;
 import com.elfmcys.ysm.model.domain.Hash256;
+import com.elfmcys.ysm.model.domain.ModelId;
 import com.elfmcys.ysm.model.domain.RenderTargetIds;
 import com.elfmcys.ysm.natives.image.Image;
 import com.elfmcys.ysm.natives.image.ImageSource;
@@ -128,11 +129,25 @@ public class ModelFileView {
                 || !manifest.hasInfo() || !manifest.getInfo().hasProperties()) {
             return false;
         }
-        var modelId = manifest.getInfo().getProperties().getModelId();
-        if (modelId.length() != Hash256.SIZE) {
+        var idText = manifest.getInfo().getProperties().getModelId().toString();
+        if (idText.isEmpty()) {
             return false;
         }
-        return new Hash256(ProtoBytes.copy(modelId)).toString().equals(containerModelId);
+        try {
+            var id = ModelId.parse(idText);
+            if (!id.isHashForm()) {
+                return false;
+            }
+            return id.toString().equals(normalizeModelIdProperty(containerModelId));
+        } catch (IllegalArgumentException invalid) {
+            // 旧的二进制 model_id 解不成规范字符串，说明不是对齐布局。
+            return false;
+        }
+    }
+
+    /** Accepts both {@code hash:<hex>} and the bare hex form used by older writers. */
+    private static String normalizeModelIdProperty(String value) {
+        return value.startsWith(ModelId.HASH_PREFIX) ? value : ModelId.HASH_PREFIX + value;
     }
 
     static void validatePlayerRenderTarget(ManifestOuterClass.Manifest manifest) throws IOException {
@@ -278,11 +293,15 @@ public class ModelFileView {
 
     public Hash256 getModelHash() throws IOException {
         var properties = manifest.getInfo().getProperties();
-        if (!properties.hasModelId() || properties.getModelId().length() != Hash256.SIZE) {
+        if (!properties.hasModelId()) {
             throw new IOException("Manifest contains no valid full model hash");
         }
-        var hash = properties.getModelId();
-        return new Hash256(hash.array(), 0, hash.length());
+        try {
+            return ModelId.parse(properties.getModelId().toString()).hash()
+                    .orElseThrow(() -> new IOException("Manifest model id is not a content hash"));
+        } catch (IllegalArgumentException invalid) {
+            throw new IOException("Manifest contains no valid full model hash", invalid);
+        }
     }
 
     private record ManifestData(ManifestOuterClass.Manifest manifest, byte[] bytes) {

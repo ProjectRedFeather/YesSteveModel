@@ -88,7 +88,7 @@ class UpstreamContainerCompatTest {
         var manifest = ManifestOuterClass.Manifest.newInstance();
         var info = manifest.getMutableInfo();
         if (withProperties) {
-            info.getMutableProperties().getMutableModelId().setInternalArray(modelId);
+            info.getMutableProperties().setModelId(com.elfmcys.ysm.model.domain.ModelId.of(new Hash256(modelId)).toString());
         }
         info.getMutableMetadata().setName("compat-test");
         var target = RenderTargetOuterClass.RenderTarget.newInstance()

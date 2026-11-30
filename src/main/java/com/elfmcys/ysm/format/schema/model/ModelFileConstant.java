@@ -7,7 +7,7 @@ public final class ModelFileConstant {
     public static final String MANIFEST_CHUNK_NAME = "manifest";
     public static final String THUMB_BUTTON_CHUNK_NAME = "thumb-button";
     public static final String THUMB_ICON_CHUNK_NAME = "thumb-icon";
-    public static final DefaultArtifactVersion CURRENT_VERSION = new DefaultArtifactVersion("0.2.0-unstable");
+    public static final DefaultArtifactVersion CURRENT_VERSION = new DefaultArtifactVersion("0.3.0-unstable");
     /** Version stamp used by upstream (and by this mod before the manifest realignment). */
     public static final DefaultArtifactVersion UPSTREAM_VERSION = new DefaultArtifactVersion("0.1.0-unstable");
     public static final short PROP_VERSION = 0;

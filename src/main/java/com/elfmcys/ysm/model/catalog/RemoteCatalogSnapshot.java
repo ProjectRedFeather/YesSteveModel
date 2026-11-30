@@ -12,6 +12,19 @@ import java.util.UUID;
 
 public record RemoteCatalogSnapshot(UUID epoch, long revision, Map<Hash256, ModelOffer> models,
                                     List<PackOffer> packs) {
+
+    /**
+     * Looks a publication up by its converted container id (upstream {@code container_id}),
+     * i.e. {@code ModelDescriptor.descriptorHash}. Models are few enough that a scan beats
+     * maintaining a second index in an immutable record.
+     */
+    public java.util.Optional<ModelOffer> byContainer(Hash256 containerId) {
+        Objects.requireNonNull(containerId, "containerId");
+        return models.values().stream()
+                .filter(offer -> offer.descriptor().descriptorHash().equals(containerId))
+                .findFirst();
+    }
+
     public RemoteCatalogSnapshot {
         Objects.requireNonNull(epoch, "epoch");
         var copy = new LinkedHashMap<Hash256, ModelOffer>();

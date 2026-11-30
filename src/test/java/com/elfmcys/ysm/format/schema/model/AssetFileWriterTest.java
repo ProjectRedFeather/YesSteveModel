@@ -100,7 +100,7 @@ class AssetFileWriterTest {
         Arrays.fill(modelHash, (byte) 3);
 
         var properties = PropertiesOuterClass.Properties.newInstance();
-        properties.getMutableModelId().setInternalArray(modelHash);
+        properties.setModelId(com.elfmcys.ysm.model.domain.ModelId.of(new Hash256(modelHash)).toString());
         var info = InfoOuterClass.Info.newInstance().setProperties(properties);
         var manifest = ManifestOuterClass.Manifest.newInstance().setInfo(info);
         byte[] raw = manifest.toByteArray();
@@ -115,7 +115,7 @@ class AssetFileWriterTest {
 
         try (var input = FileChannel.open(path, StandardOpenOption.READ)) {
             var view = AssetContainerReader.read(input);
-            assertEquals(new Hash256(modelHash).toString(),
+            assertEquals(com.elfmcys.ysm.model.domain.ModelId.of(new Hash256(modelHash)).toString(),
                     view.getSchemaProperty(ModelFileConstant.PROP_MODEL_ID));
             var manifestChunk = view.getChunkInfo(
                     ModelFileConstant.MANIFEST_CHUNK_NAME);
