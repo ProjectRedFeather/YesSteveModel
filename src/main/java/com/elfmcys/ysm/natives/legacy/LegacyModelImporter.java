@@ -10,6 +10,7 @@ import com.elfmcys.ysm.format.schema.model.ModelFileConstant;
 import com.elfmcys.ysm.format.schema.model.ModelFileView;
 import com.elfmcys.ysm.format.schema.model.ModelFileWriter;
 import com.elfmcys.ysm.model.domain.Hash256;
+import com.elfmcys.ysm.model.domain.ModelId;
 import com.elfmcys.ysm.natives.image.Image;
 import mixel.asset.model.ModelDataOuterClass.ModelData;
 import mixel.asset.strings.StringDataOuterClass.StringData;
@@ -168,8 +169,8 @@ public final class LegacyModelImporter {
     private static void validateManifestIdentity(
             Manifest manifest, Hash256 modelId) {
         var properties = manifest.getInfo().getProperties();
-        if (properties.getModelId().length() != Hash256.SIZE
-                || !ProtoBytes.equals(modelId, properties.getModelId())) {
+        // model_id 现在是规范字符串，与描述符里的内容哈希按 hash:<hex> 形式比对。
+        if (!ModelId.of(modelId).toString().equals(properties.getModelId().toString())) {
             throw new NativeLegacyProtocol.ProtocolException(
                     "Legacy manifest identity does not match the descriptor");
         }

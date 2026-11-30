@@ -4,7 +4,9 @@ syntax = "proto3";
 package mixel.manifest.info;
 
 message Properties {
-  bytes model_id = 1;
+  // 与上游一致：模型身份是规范字符串（hash:<64 hex> 或 namespace/name[@version]），
+  // 内容哈希继续作为内容寻址（ModelFileIdentity.containerId / ModelEntry.model_hash）。
+  string model_id = 1;
   bool free = 2;
   string origin_ver = 3;
 }

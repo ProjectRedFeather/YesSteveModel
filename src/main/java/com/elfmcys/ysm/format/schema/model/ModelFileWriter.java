@@ -46,11 +46,12 @@ public class ModelFileWriter extends AssetFileWriter {
 
     private void setManifestProperties(ManifestOuterClass.Manifest manifest) throws IOException {
         if (manifest.hasInfo() && manifest.getInfo().hasProperties()) {
-            // 本地 schema 里模型哈希字段叫 hash_id（上游改名为 model_id，语义相同）
-            var modelId = manifest.getInfo().getProperties().getModelId();
-            if (modelId.length() == Hash256.SIZE) {
-                setProperty(ModelFileConstant.PROP_MODEL_ID,
-                        new Hash256(ProtoBytes.copy(modelId)).toString());
+            // model_id 现在是规范字符串（hash:<64 hex> 或命名形式），容器属性直接保存该字符串，
+            // 供 ModelFileView 做布局一致性校验。
+            var modelIdText = manifest.getInfo().getProperties().getModelId().toString();
+            if (!modelIdText.isEmpty()) {
+                com.elfmcys.ysm.model.domain.ModelId.parse(modelIdText);
+                setProperty(ModelFileConstant.PROP_MODEL_ID, modelIdText);
             }
         }
         generateSummary(manifest);
