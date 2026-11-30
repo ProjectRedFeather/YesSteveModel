@@ -1,5 +1,11 @@
 # 模型层与上游同步方案
 
+> **基准更新（2026-11-30）**：本文第 1–10 节对齐的是 fork（`74c53b58`）那一代。
+> 官方 `YesSteveModel/YesSteveModel` 已到 `3ec70681`，模型身份与协议发生代际变化，
+> 试合并有 404 个冲突文件，不能按本文继续「逐字段对齐」。请先读
+> [upstream-rebaseline-2026-11.md](upstream-rebaseline-2026-11.md) 再决定后续方向。
+> 第 11 节（native ABI 适配）不受影响，仍然成立。
+
 > 制定于 2026-10-27。基于 `dev/1.20`（本地 `08039b55`）与上游 `origin/dev/1.20`（`74c53b58`）的实际差异。
 > 本文只讨论**模型层**（asset protobuf / codegen / baked cache / 模型加载链路），不涉及渲染事件 API 与附属模组兼容性检查。
 >
