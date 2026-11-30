@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+package ysm.network.model;
+
+import "network/model/model_catalog.proto";
+
+option java_outer_classname = "ModelSessionProto";
+
+// 与上游 model_session.proto 对齐的会话目录片段。
+// transfer_id 标识一次发布，sequence 为片段序号，final_fragment 标记最后一片。
+message SessionFullFragment {
+  uint64 transfer_id = 1;
+  uint32 sequence = 2;
+  bool final_fragment = 3;
+  oneof part {
+    CatalogCollectionOperation catalog = 4;
+    GrantCollectionOperation grants = 5;
+    PackPresentationCollectionOperation pack_presentations = 6;
+    DefaultAnimationCollectionOperation default_animations = 7;
+  }
+}
+
+message SessionDeltaFragment {
+  uint64 transfer_id = 1;
+  uint32 sequence = 2;
+  bool final_fragment = 3;
+  oneof part {
+    CatalogCollectionOperation catalog = 4;
+    GrantCollectionOperation grants = 5;
+    PackPresentationCollectionOperation pack_presentations = 6;
+    DefaultAnimationCollectionOperation default_animations = 7;
+  }
+}
+
+enum CollectionOperationType {
+  COLLECTION_OPERATION_TYPE_UNSPECIFIED = 0;
+  COLLECTION_OPERATION_TYPE_FULL = 1;
+  COLLECTION_OPERATION_TYPE_ADD = 2;
+  COLLECTION_OPERATION_TYPE_REMOVE = 3;
+  COLLECTION_OPERATION_TYPE_CLEAR = 4;
+}
+
+message CatalogCollectionOperation {
+  CollectionOperationType op_type = 1;
+  repeated CatalogPublication entries = 2;
+  repeated string model_ids = 3;
+}
+
+message GrantCollectionOperation {
+  CollectionOperationType op_type = 1;
+  repeated bytes model_ids = 2;
+}
+
+message PackPresentationCollectionOperation {
+  CollectionOperationType op_type = 1;
+  repeated PackPresentation entries = 2;
+  repeated string hierarchy_paths = 3;
+}
+
+message DefaultAnimationCollectionOperation {
+  CollectionOperationType op_type = 1;
+  repeated DefaultAnimation entries = 2;
+  repeated string names = 3;
+}
+
+message PackPresentation {
+  string hierarchy_path = 1;
+  string display_name = 2;
+  string description = 3;
+  bytes cover_hash = 4;
+  string cover_format = 5;
+  uint32 cover_size = 6;
+}
+
+message DefaultAnimation {
+  string name = 1;
+  bytes hash = 2;
+}
