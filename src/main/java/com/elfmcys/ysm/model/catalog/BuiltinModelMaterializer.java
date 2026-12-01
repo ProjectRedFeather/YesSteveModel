@@ -199,8 +199,9 @@ public final class BuiltinModelMaterializer {
             return;
         }
         for (var sound : common.getSounds()) {
+            var streamId = sound.getChunkIds().length() == 0 ? 0 : sound.getChunkIds().get(0);
             var chunk = view.getFileView().getAssetView().getChunkInfo(
-                    AssetFileConstant.STREAM_CHUNK_PREFIX + sound.getStreamId());
+                    AssetFileConstant.STREAM_CHUNK_PREFIX + streamId);
             if (chunk == null) {
                 throw new FileNotFoundException("Missing sound stream " + sound.getName());
             }

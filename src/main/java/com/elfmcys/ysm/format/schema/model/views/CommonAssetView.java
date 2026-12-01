@@ -36,7 +36,8 @@ public class CommonAssetView {
         if (sound == null) {
             return CompletableFuture.completedFuture(null);
         }
-        return view.openStream(ctx, source, sound.getStreamId()).thenApply(stream -> {
+        var streamId = sound.getChunkIds().length() == 0 ? 0 : sound.getChunkIds().get(0);
+        return view.openStream(ctx, source, streamId).thenApply(stream -> {
             if (stream != null) {
                 return new SoundStream(stream, SoundFormat.valueOf(sound.getEncoding()), sound.getSampleRate(), sound.getSamples(), sound.getChannels());
             }

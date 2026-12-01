@@ -13,12 +13,10 @@ import com.elfmcys.ysm.format.schema.model.ModelFileWriter;
 import com.elfmcys.ysm.model.domain.Hash256;
 import com.elfmcys.ysm.model.domain.ModelId;
 import com.elfmcys.ysm.YesSteveModel;
-import com.elfmcys.ysm.format.media.SupportedAudioProbe;
-import com.elfmcys.ysm.YesSteveModel;
+import com.elfmcys.ysm.format.media.OggPages;
 import com.elfmcys.ysm.format.media.SupportedAudioProbe;
 import com.elfmcys.ysm.natives.image.Image;
 import mixel.common.ImageOuterClass;
-import mixel.common.SoundOuterClass;
 import mixel.common.SoundOuterClass;
 import mixel.common.StringPairOuterClass;
 import mixel.asset.model.ModelDataOuterClass;
@@ -459,13 +457,15 @@ final class RawModelAssembler implements Closeable {
             }
             var media = inspection.media();
             var streamId = dryRun ? sounds.size() + 1 : writer().addStream(data);
+            // 与上游 Sound 对齐：first_page 保存首个 Ogg 页，chunk_ids 保存音频流编号。
             sounds.add(SoundOuterClass.Sound.newInstance()
                     .setName(name)
                     .setEncoding(media.encoding().name())
                     .setChannels(media.channels())
                     .setSampleRate((int) media.sampleRate())
                     .setSamples(media.frames())
-                    .setStreamId(streamId));
+                    .setFirstPage(OggPages.firstPage(data.nio()))
+                    .addChunkIds(streamId));
         });
         if (failure[0] != null) {
             throw failure[0];
