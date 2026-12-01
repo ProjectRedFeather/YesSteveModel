@@ -63,6 +63,126 @@ message DefaultAnimationCollectionOperation {
   repeated string names = 3;
 }
 
+// 与上游一致的元数据前缀请求/分片：container_id 为转换表示的哈希，
+// payload 为该容器的元数据前缀（容器前导 + schema manifest）。
+message MetadataPrefixRequest {
+  uint64 data_transfer_id = 1;
+  repeated bytes container_ids = 2;
+}
+
+message MetadataPrefixFragment {
+  uint64 data_transfer_id = 1;
+  bytes container_id = 2;
+  uint32 sequence = 3;
+  bool final_fragment = 4;
+  bytes payload = 5;
+}
+
+// 与上游一致的 chunk / presentation 请求与分片。
+message ModelChunkRequest {
+  uint64 data_transfer_id = 1;
+  bytes model_id = 2;
+  bytes container_id = 3;
+  repeated ChunkMember chunks = 4;
+}
+
+message ChunkMember {
+  string name = 1;
+  bytes expected_hash = 2;
+  uint64 stored_size = 3;
+  uint64 decoded_size = 4;
+  string encoding = 5;
+}
+
+message ChunkFragment {
+  uint64 data_transfer_id = 1;
+  string name = 2;
+  uint64 offset = 3;
+  bool final_fragment = 4;
+}
+
+message PresentationPageRequest {
+  uint64 data_transfer_id = 1;
+  repeated PreviewMember previews = 2;
+  repeated IconMember icons = 3;
+  repeated PackCoverMember pack_covers = 4;
+}
+
+message PreviewMember {
+  uint32 slot = 1;
+  bytes model_id = 2;
+  bytes container_id = 3;
+}
+
+message IconMember {
+  uint32 slot = 1;
+  bytes model_id = 2;
+  bytes container_id = 3;
+  string name = 4;
+  bytes expected_hash = 5;
+  uint64 stored_size = 6;
+  uint64 decoded_size = 7;
+  string encoding = 8;
+}
+
+message PackCoverMember {
+  uint32 slot = 1;
+  string hierarchy_path = 2;
+  bytes expected_hash = 3;
+  uint64 stored_size = 4;
+  uint64 decoded_size = 5;
+  string encoding = 6;
+}
+
+enum PresentationDelivery {
+  PRESENTATION_DELIVERY_UNSPECIFIED = 0;
+  PRESENTATION_DELIVERY_DATA = 1;
+  PRESENTATION_DELIVERY_UNAVAILABLE = 2;
+}
+
+message PreviewFragment {
+  uint64 data_transfer_id = 1;
+  uint32 slot = 2;
+  uint64 offset = 3;
+  bool final_fragment = 4;
+  PresentationDelivery delivery = 5;
+}
+
+message IconFragment {
+  uint64 data_transfer_id = 1;
+  uint32 slot = 2;
+  uint64 offset = 3;
+  bool final_fragment = 4;
+  PresentationDelivery delivery = 5;
+}
+
+message PackCoverFragment {
+  uint64 data_transfer_id = 1;
+  uint32 slot = 2;
+  uint64 offset = 3;
+  bool final_fragment = 4;
+  PresentationDelivery delivery = 5;
+}
+
+message ResourceTransferCancel {
+  uint64 data_transfer_id = 1;
+}
+
+message ResourceTransferFailure {
+  uint64 data_transfer_id = 1;
+  ResourceFailureReason reason = 2;
+}
+
+enum ResourceFailureReason {
+  RESOURCE_FAILURE_UNSPECIFIED = 0;
+  RESOURCE_FAILURE_UNAUTHORIZED = 1;
+  RESOURCE_FAILURE_NOT_FOUND = 2;
+  RESOURCE_FAILURE_BUSY = 3;
+  RESOURCE_FAILURE_INVALID_REQUEST = 4;
+  RESOURCE_FAILURE_ITEM_TOO_LARGE = 5;
+  RESOURCE_FAILURE_UNAVAILABLE = 6;
+}
+
 message PackPresentation {
   string hierarchy_path = 1;
   string display_name = 2;
