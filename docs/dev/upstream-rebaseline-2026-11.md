@@ -81,3 +81,24 @@ upstream/dev/1.20 领先 origin      20 个提交（官方新架构）
 - `dev/1.20`：模型格式与协议（fork 代）对齐完成；新构建的 `ysm.dll` 经 `4008d6d6` 适配后加载正常，
   `gradlew build` 全绿（63 测试 0 失败）；`runClient` 可进入世界并渲染。
 - `YesSteveModel-Native`：已合并官方 `origin/dev` 并能独立构建。
+
+## 完成情况（2026-12-01）：六个阶段全部落地
+
+按上文 B 路线推进，六阶段均已在 `dev/1.20` 合入并通过全量测试（99 个测试 0 失败 3 跳过）：
+
+| 阶段 | 内容 | 提交 |
+| --- | --- | --- |
+| 1 身份模型 | `ModelId`（`hash:<64 hex>` / `namespace/name[@version]`）、`ModelFileIdentity`；`Properties.model_id` 由 bytes 改为 string，读写与布局校验适配 | `6c173428` |
+| 2 目录身份与索引 | `CatalogPublication`/`CatalogAccess`、`CatalogPublicationMapper`、`byContainer` 索引 | `7fa35e85` |
+| 3 会话目录片段 | `model_session.proto`、`PublicationEntry`/`RemotePublicationSnapshot`、`SessionCatalogCodec` | `cc17ebab` |
+| 4 增量与元数据/chunk/presentation | `SessionCatalogDeltaCodec`、`MetadataPrefixCodec`、`ChunkTransferCodec`、`PresentationPageCodec` | `212d3ed5` |
+| 5 状态同步 | `selection.proto`（Selection 系列）、`SelectionSyncCodec`、`SelectionRoamingState` 与 `RoamingStateCodec` 桥接；`ModelReference.model_id` 改为 string | `026a4946` |
+| 6 音频与烘焙 | `Sound.first_page` + `chunk_ids` 取代 `stream_id`、`OggPages`、`BakedProgramTable`、`BakedExpressionMapper`、`baked/animation.proto` | `35e82a92` |
+
+合入主线的提交：`5c7809bd`（1+2）、`47c2fb7e`（3）、`f38f452c`（4）、`9c669b4c`（5+6）。
+
+**范围说明**：这些阶段交付的是**格式层**（proto 定义、身份模型、编解码器、索引与映射），
+与官方新格式在字段号、类型与语义上对齐；旧的状态同步与目录传输路径保持可用。
+把线上协议切换到这些新编解码器是另一项集成工作，需要按上述阶段逐段替换并回归测试，
+不在本轮范围内。模型容器/音频写出侧已实际使用新字段（`model_id` 字符串、`first_page`、`chunk_ids`），
+`ModelFileConstant` 升至 `0.3.0-unstable`、`PARSER_PROFILE_VERSION` 升至 4，旧缓存按版本失效。
