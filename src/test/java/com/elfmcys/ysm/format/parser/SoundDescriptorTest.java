@@ -47,7 +47,9 @@ class SoundDescriptorTest {
             assertTrue(sound.getChannels() > 0, "channels must come from the audio probe");
             assertTrue(sound.getSampleRate() > 0, "sample rate must come from the audio probe");
             assertTrue(sound.getSamples() > 0, "frame count must come from the audio probe");
-            assertEquals(1, sound.getStreamId(), "dry runs hand out increasing fake stream ids");
+            assertEquals(1, sound.getChunkIds().get(0), "dry runs hand out increasing fake stream ids");
+            assertTrue(sound.getFirstPage().length() > 0,
+                    "first_page must carry the Ogg header page instead of the old stream id field");
             assertTrue(sound.getEncoding().equals(SupportedAudioProbe.Encoding.OGG_VORBIS.name())
                             || sound.getEncoding().equals(SupportedAudioProbe.Encoding.OGG_OPUS.name()),
                     "unexpected encoding: " + sound.getEncoding());

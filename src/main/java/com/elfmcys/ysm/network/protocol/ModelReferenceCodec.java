@@ -1,6 +1,7 @@
 package com.elfmcys.ysm.network.protocol;
 
 import com.elfmcys.ysm.model.domain.Hash256;
+import com.elfmcys.ysm.model.domain.ModelId;
 import com.elfmcys.ysm.proto.network.protocol.v0.CommonV0;
 import org.jetbrains.annotations.Nullable;
 
@@ -14,7 +15,7 @@ public final class ModelReferenceCodec {
         if (hash == null || hash.equals(builtinDefaultHash)) {
             target.setBuiltinDefault(true);
         } else {
-            target.setModelHash(hash.bytes());
+            target.setModelId(ModelId.of(hash).toString());
         }
     }
 
@@ -26,15 +27,32 @@ public final class ModelReferenceCodec {
         if (value.hasBuiltinDefault() && value.getBuiltinDefault()) {
             return null;
         }
-        if (!value.hasModelHash() || value.getModelHash().length() != Hash256.SIZE) {
+        if (!value.hasModelId()) {
             throw new IllegalArgumentException("Invalid model reference");
         }
-        return new Hash256(value.getModelHash().array(), 0,
-                value.getModelHash().length());
+        try {
+            return ModelId.parse(value.getModelId().toString()).hash()
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "Model reference is not a content hash"));
+        } catch (IllegalArgumentException invalid) {
+            throw new IllegalArgumentException("Invalid model reference", invalid);
+        }
     }
 
     public static boolean valid(CommonV0.ModelReference value) {
-        return value != null && (value.hasBuiltinDefault() && value.getBuiltinDefault()
-                || value.hasModelHash() && value.getModelHash().length() == Hash256.SIZE);
+        if (value == null) {
+            return false;
+        }
+        if (value.hasBuiltinDefault() && value.getBuiltinDefault()) {
+            return true;
+        }
+        if (!value.hasModelId()) {
+            return false;
+        }
+        try {
+            return ModelId.parse(value.getModelId().toString()).hash().isPresent();
+        } catch (IllegalArgumentException invalid) {
+            return false;
+        }
     }
 }

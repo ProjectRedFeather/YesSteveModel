@@ -9,5 +9,8 @@ message Sound {
   uint32 channels = 3;
   uint32 sample_rate = 4;
   uint64 samples = 5;
-  uint32 stream_id = 6;
+  // 与上游一致：first_page 为首个 Ogg 页（含编解码头），
+  // chunk_ids 为容器内保存完整音频流的 chunk 编号（替代旧的 stream_id）。
+  bytes first_page = 6;
+  repeated uint32 chunk_ids = 7 [packed = true];
 }

@@ -46,7 +46,8 @@ class LegacySoundProjectionTest {
                 .setChannels(channels)
                 .setSampleRate(sampleRate)
                 .setSamples(frames)
-                .setStreamId(streamId);
+                .setFirstPage(new byte[0])
+                .addChunkIds(streamId);
     }
 
     private static Path fixtureRoot() {

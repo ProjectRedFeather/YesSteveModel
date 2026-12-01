@@ -204,7 +204,9 @@ public final class LegacyModelImporter {
             Manifest manifest) {
         var result = new HashMap<Integer, Sound>();
         for (var sound : manifest.getCommonAssets().getSounds()) {
-            if (sound.getStreamId() == 0 || result.putIfAbsent(sound.getStreamId(), sound) != null) {
+            // Sound.chunk_ids 取代旧的 stream_id：取第一个音频流编号。
+            var streamId = sound.getChunkIds().length() == 0 ? 0 : sound.getChunkIds().get(0);
+            if (streamId == 0 || result.putIfAbsent(streamId, sound) != null) {
                 throw new NativeLegacyProtocol.ProtocolException(
                         "Legacy manifest has duplicate or zero sound stream id");
             }
