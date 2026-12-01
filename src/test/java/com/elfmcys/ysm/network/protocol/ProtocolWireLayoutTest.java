@@ -40,10 +40,10 @@ class ProtocolWireLayoutTest {
 
     @Test
     void modelReferenceUsesUpstreamOneofFieldNumbers() {
-        var modelHash = new byte[]{9, 9};
-
-        assertArrayEquals(new byte[]{(byte) 0x0A, (byte) 0x02, (byte) 0x09, (byte) 0x09},
-                CommonV0.ModelReference.newInstance().setModelHash(modelHash).toByteArray());
+        // model_id = 1 is now a string: "hash:<64 hex>" (or a named identity).
+        assertArrayEquals(new byte[]{(byte) 0x0A, (byte) 0x06, (byte) 0x68, (byte) 0x61, (byte) 0x73,
+                        (byte) 0x68, (byte) 0x3A, (byte) 0x78},
+                CommonV0.ModelReference.newInstance().setModelId("hash:x").toByteArray());
         assertArrayEquals(new byte[]{(byte) 0x10, (byte) 0x01},
                 CommonV0.ModelReference.newInstance().setBuiltinDefault(true).toByteArray());
     }

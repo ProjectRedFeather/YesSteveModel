@@ -21,7 +21,8 @@ enum StateWriteMode {
 }
 message ModelReference {
   oneof value {
-    bytes model_hash = 1;
+    // 与上游一致：模型身份为规范字符串（hash:<64 hex> 或命名形式）。
+    string model_id = 1;
     bool builtin_default = 2;
   }
 }

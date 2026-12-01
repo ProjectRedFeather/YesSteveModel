@@ -1,0 +1,84 @@
+syntax = "proto3";
+
+package ysm.network.protocol.v0;
+
+import "network/protocol/v0/common.proto";
+import "network/protocol/v0/player_state.proto";
+
+option java_outer_classname = "SelectionV0";
+
+// 与官方 player_state.proto 对齐的 Selection 代状态同步消息。
+message SelectionChange {
+  optional Selection selection = 1;
+}
+
+message Selection {
+  int32 entity_id = 1;
+  optional ModelReference model = 2;
+  uint64 intent_id = 3;
+  repeated string roaming_names = 4;
+  optional SelectionState state = 5;
+}
+
+message SelectionStateSync {
+  int32 entity_id = 1;
+  uint64 intent_id = 2;
+  oneof payload {
+    SelectionState state = 3;
+    SyncArguments sync = 4;
+  }
+}
+
+message SyncArguments {
+  repeated float arguments = 1 [packed = true];
+}
+
+message SelectionState {
+  optional string texture_id = 1;
+  optional AnimationState animation = 2;
+  optional SelectionRoamingState roaming = 3;
+}
+
+// 与官方 RoamingState 线格式一致（ids/values 平行 packed 数组），
+// 独立类型名以免改动正在使用的旧 RoamingState（model_key + MolangVariable）。
+message SelectionRoamingState {
+  repeated uint32 ids = 1 [packed = true];
+  repeated float values = 2 [packed = true];
+}
+
+message EntityStateSync {
+  int32 entity_id = 1;
+  optional EntityState state = 2;
+}
+
+message EntityState {
+  optional GameplayState gameplay = 1;
+  optional EffectStateSet effects = 2;
+}
+
+message EntityTrack {
+  optional Selection selection = 1;
+  optional EntityState state = 2;
+  optional PlayerFlagsState flags = 3;
+}
+
+message PlayerFlagsState {
+  bool disabled = 1;
+}
+
+message PlayerFlags {
+  int32 entity_id = 1;
+  optional PlayerFlagsState state = 2;
+}
+
+message ServerFlags {
+  bool can_switch_model = 1;
+}
+
+message SelectionDirective {
+  optional ModelReference model = 1;
+  string texture_id = 2;
+}
+
+message SelectionInvalidated {
+}
