@@ -338,8 +338,12 @@ public final class SupportedAudioProbe {
             }
             require(granule >= 0, "invalid Opus granule");
             if (origin == Long.MIN_VALUE) {
-                require(granule >= decodedFrames, "Opus granule precedes decoded packets");
-                origin = granule - decodedFrames;
+                // 末页允许 end-trim（granule 小于已解码帧数），单页流同样适用；
+                // 非末页不允许 granule 小于已解码帧数，且起始偏移不能为负。
+                if (!eos) {
+                    require(granule >= decodedFrames, "Opus granule precedes decoded packets");
+                }
+                origin = Math.max(0, granule - decodedFrames);
             }
             long decodedGranule = Math.addExact(origin, decodedFrames);
             if (eos) {
