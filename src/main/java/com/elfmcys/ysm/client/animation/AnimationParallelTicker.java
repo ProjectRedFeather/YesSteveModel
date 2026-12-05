@@ -1,5 +1,6 @@
 package com.elfmcys.ysm.client.animation;
 
+import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.client.entity.CustomEntity;
 import com.elfmcys.ysm.config.ClientConfig;
 import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
@@ -76,7 +77,7 @@ public class AnimationParallelTicker {
             try {
                 animatable.waitForAsyncUpdate();
             } catch (Throwable throwable) {
-                throwable.printStackTrace();
+                YesSteveModel.LOGGER.error("Async animation update failed", throwable);
             }
         }
         TASK_LIST.clear();

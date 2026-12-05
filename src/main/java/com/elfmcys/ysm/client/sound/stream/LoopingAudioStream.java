@@ -1,5 +1,6 @@
 package com.elfmcys.ysm.client.sound.stream;
 
+import com.elfmcys.ysm.YesSteveModel;
 import net.minecraft.client.sounds.AudioStream;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.BufferUtils;
@@ -22,7 +23,7 @@ public class LoopingAudioStream implements CustomAudioStream {
         try {
             this.stream = provider.openStream();
         } catch (IOException | UnsupportedAudioFileException e) {
-            e.printStackTrace();
+            YesSteveModel.LOGGER.error("Failed to open the initial looping audio stream", e);
             throw e;
         }
         this.format = this.stream.getFormat();
@@ -43,7 +44,7 @@ public class LoopingAudioStream implements CustomAudioStream {
                     clear();
                     stream = provider.openStream();
                 } catch (Throwable e) {
-                    e.printStackTrace();
+                    YesSteveModel.LOGGER.error("Failed to reopen the looping audio stream", e);
                     return EMPTY_BUFFER;
                 }
                 buf = stream.read(size);

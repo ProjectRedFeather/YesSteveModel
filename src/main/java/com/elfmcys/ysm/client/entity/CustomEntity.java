@@ -20,6 +20,7 @@ import com.elfmcys.ysm.geckolib3.geo.render.built.GeoModel;
 import com.elfmcys.ysm.geckolib3.model.AnimatableEntity;
 import com.elfmcys.ysm.model.domain.Hash256;
 import com.elfmcys.ysm.model.domain.RenderTargetIds;
+import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.util.ThreadTools;
 import com.elfmcys.ysm.util.UnsafeUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -273,7 +274,7 @@ public abstract class CustomEntity<T extends Entity> extends AnimatableEntity<T>
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             } catch (Throwable e) {
-                e.printStackTrace();
+                YesSteveModel.LOGGER.error("Async animation update failed", e);
             }
             asyncTask = null;
             return result;
