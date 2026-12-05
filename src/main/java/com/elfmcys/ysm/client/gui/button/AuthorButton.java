@@ -6,7 +6,6 @@ import com.elfmcys.ysm.client.model.ModelRenderTarget;
 import com.elfmcys.ysm.info.ModelAuthor;
 import com.google.common.collect.Lists;
 import net.minecraft.ChatFormatting;
-import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

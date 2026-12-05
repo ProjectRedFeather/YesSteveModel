@@ -1,6 +1,5 @@
 package com.elfmcys.ysm.model.catalog;
 
-import com.elfmcys.ysm.proto.network.model.ModelSessionProto;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;

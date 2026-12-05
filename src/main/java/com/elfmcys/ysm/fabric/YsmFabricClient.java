@@ -4,7 +4,6 @@ import com.elfmcys.ysm.client.event.ClientLoggedEvent;
 import com.elfmcys.ysm.client.event.ClientSetupEvent;
 import com.elfmcys.ysm.client.event.ClientTickEvent;
 import com.elfmcys.ysm.client.event.RegisterEntityRenderersEvent;
-import com.elfmcys.ysm.client.event.RenderFirstPlayerBackground;
 import com.elfmcys.ysm.client.event.VanillaPlayerRenderEvent;
 import com.elfmcys.ysm.config.ClientConfig;
 import com.elfmcys.ysm.init.ModSounds;

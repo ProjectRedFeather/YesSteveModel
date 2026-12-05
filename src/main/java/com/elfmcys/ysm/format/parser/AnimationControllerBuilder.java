@@ -5,7 +5,6 @@ import com.elfmcys.ysm.format.parser.pojo.controller.AnimationControllerFile;
 import com.elfmcys.ysm.format.parser.pojo.controller.State;
 import mixel.asset.model.data.AnimationControllerOuterClass;
 
-
 import java.util.Objects;
 
 /**

@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
-import java.nio.FloatBuffer;
 
 class FallbackVertexWriter {
     // native 侧 vertex::FallbackVertex 是 pack(1) 的 8-float 布局：

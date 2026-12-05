@@ -16,7 +16,6 @@ import mixel.asset.model.ModelDataOuterClass.ModelData;
 import mixel.asset.strings.StringDataOuterClass.StringData;
 import mixel.common.SoundOuterClass.Sound;
 import mixel.manifest.ManifestOuterClass.Manifest;
-import com.elfmcys.ysm.util.ProtoBytes;
 import com.elfmcys.ysm.util.ProtoUtil;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;

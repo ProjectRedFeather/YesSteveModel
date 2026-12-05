@@ -3,9 +3,7 @@ package com.elfmcys.ysm.format.schema.model;
 import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.buffer.UniBuffer;
 import com.elfmcys.ysm.format.schema.file.AssetFileWriter;
-import com.elfmcys.ysm.model.domain.Hash256;
 import com.elfmcys.ysm.natives.image.Image;
-import com.elfmcys.ysm.util.ProtoBytes;
 import mixel.manifest.ManifestOuterClass;
 import net.fabricmc.loader.api.FabricLoader;
 

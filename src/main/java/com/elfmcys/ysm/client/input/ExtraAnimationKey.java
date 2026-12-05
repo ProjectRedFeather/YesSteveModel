@@ -9,7 +9,6 @@ import com.elfmcys.ysm.network.forge.ClientProtocolGateway;
 import com.elfmcys.ysm.util.InputCheckUtil;
 import com.elfmcys.ysm.util.InputConstantsCompat;
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;

@@ -6,11 +6,9 @@ import com.elfmcys.ysm.fabric.FabricEnv;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 轻量 TOML 配置系统，替代 NeoForge ModConfigSpec（Fabric 无对应物）。

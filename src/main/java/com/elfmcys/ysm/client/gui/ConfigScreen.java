@@ -6,7 +6,6 @@ import com.elfmcys.ysm.client.gui.button.PositionButton;
 import com.elfmcys.ysm.config.ClientConfig;
 import com.elfmcys.ysm.config.ExtraPlayerScreenConfig;
 import com.elfmcys.ysm.config.LoadingStateScreenConfig;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;

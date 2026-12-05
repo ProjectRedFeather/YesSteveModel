@@ -7,7 +7,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import com.elfmcys.ysm.event.bus.Cancelable;
 import com.elfmcys.ysm.event.bus.Event;
 import com.elfmcys.ysm.event.bus.ModBusEvent;
-import org.jetbrains.annotations.ApiStatus;
 
 @Cancelable
 public class RenderLayerEvent extends Event implements ModBusEvent {

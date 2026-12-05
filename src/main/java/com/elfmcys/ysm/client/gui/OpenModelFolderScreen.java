@@ -2,7 +2,6 @@ package com.elfmcys.ysm.client.gui;
 
 import com.elfmcys.ysm.util.ExternalLinkUtil;
 import com.elfmcys.ysm.model.catalog.ModelCatalogSources;
-import net.minecraft.util.Util;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;

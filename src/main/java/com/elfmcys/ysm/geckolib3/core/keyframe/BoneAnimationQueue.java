@@ -18,7 +18,7 @@ public class BoneAnimationQueue {
     public final BoneTopLevelSnapshot topLevelSnapshot;
     public final BoneSnapshot transitionOffset;
 
-    @Nullable 
+    @Nullable
     public OrderedSegmentSearcher<BoneKeyFrame> rotationKeyFrames;
     @Nullable
     public OrderedSegmentSearcher<BoneKeyFrame> positionKeyFrames;

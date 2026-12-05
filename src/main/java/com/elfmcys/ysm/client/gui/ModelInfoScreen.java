@@ -16,7 +16,6 @@ import com.elfmcys.ysm.info.ModelMetadata;
 import com.elfmcys.ysm.model.source.ModelAssetSelector;
 import com.elfmcys.ysm.task.TaskScope;
 import com.google.common.collect.ImmutableMap;
-import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;

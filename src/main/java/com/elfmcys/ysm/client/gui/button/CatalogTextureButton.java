@@ -11,7 +11,6 @@ import com.elfmcys.ysm.client.texture.CustomTexture;
 import com.elfmcys.ysm.model.domain.Hash256;
 import com.elfmcys.ysm.task.TaskContext;
 import com.elfmcys.ysm.util.RenderUtil;
-import com.mojang.blaze3d.platform.Window;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;

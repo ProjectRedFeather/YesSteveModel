@@ -7,7 +7,6 @@ import com.elfmcys.ysm.geckolib3.util.IRenderCycle;
 import com.elfmcys.ysm.natives.render.NativeRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.logging.LogUtils;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;

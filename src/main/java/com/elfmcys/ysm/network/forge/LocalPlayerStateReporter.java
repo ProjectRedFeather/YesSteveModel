@@ -14,7 +14,6 @@ import com.elfmcys.ysm.proto.network.protocol.v0.CommonV0;
 import com.elfmcys.ysm.proto.network.protocol.v0.PlayerStateV0;
 import it.unimi.dsi.fastutil.ints.Int2FloatMap;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.HashMap;
 import java.util.Map;

@@ -3,7 +3,6 @@ package com.elfmcys.ysm.network.forge;
 import com.elfmcys.ysm.capability.PlayerAnimatableCapability;
 import com.elfmcys.ysm.model.domain.Hash256;
 import com.elfmcys.ysm.client.model.ClientModelService;
-import com.elfmcys.ysm.network.protocol.ModelReferenceCodec;
 import com.elfmcys.ysm.network.protocol.EntityRefEncoder;
 import com.elfmcys.ysm.network.protocol.ProtocolMessages;
 import com.elfmcys.ysm.proto.network.protocol.v0.ControlV0;

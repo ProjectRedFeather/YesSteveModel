@@ -25,7 +25,6 @@ import com.elfmcys.ysm.network.forge.ClientProtocolGateway;
 import com.elfmcys.ysm.util.FifoHashMap;
 import com.google.common.collect.Lists;
 import com.elfmcys.ysm.util.InputConstantsCompat;
-import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

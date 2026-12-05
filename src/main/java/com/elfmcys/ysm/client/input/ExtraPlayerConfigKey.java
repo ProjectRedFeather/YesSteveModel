@@ -4,7 +4,6 @@ import com.elfmcys.ysm.YesSteveModel;
 import com.elfmcys.ysm.client.gui.ExtraPlayerConfigScreen;
 import com.elfmcys.ysm.util.InputCheckUtil;
 import com.elfmcys.ysm.util.InputConstantsCompat;
-import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;

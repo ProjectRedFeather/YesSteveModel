@@ -3,7 +3,6 @@ package com.elfmcys.ysm.model.catalog;
 import com.elfmcys.ysm.model.domain.Hash256;
 import com.elfmcys.ysm.model.domain.ModelFileIdentity;
 import com.elfmcys.ysm.model.domain.ModelId;
-import com.elfmcys.ysm.model.source.AccessPolicy;
 import com.elfmcys.ysm.proto.network.model.ModelCatalogProto;
 import com.elfmcys.ysm.proto.network.model.ModelSessionProto;
 
@@ -11,7 +10,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Upstream-shaped catalog deltas: encodes the difference between two publication snapshots as a

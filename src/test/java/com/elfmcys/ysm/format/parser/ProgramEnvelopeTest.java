@@ -9,7 +9,6 @@ import com.elfmcys.ysm.format.parser.pojo.controller.State;
 import com.elfmcys.ysm.format.parser.pojo.controller.Transition;
 import com.elfmcys.ysm.geckolib3.core.builder.LoopType;
 import mixel.asset.model.data.AnimationControllerOuterClass;
-import mixel.asset.model.data.AnimationOuterClass;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

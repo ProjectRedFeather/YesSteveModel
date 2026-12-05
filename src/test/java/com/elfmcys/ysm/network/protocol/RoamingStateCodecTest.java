@@ -3,7 +3,6 @@ package com.elfmcys.ysm.network.protocol;
 import com.elfmcys.ysm.geckolib3.core.molang.util.StringPool;
 import com.elfmcys.ysm.proto.network.protocol.v0.CommonV0;
 import com.elfmcys.ysm.proto.network.protocol.v0.PlayerStateV0;
-import com.elfmcys.ysm.proto.network.protocol.v0.SelectionV0;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

@@ -19,7 +19,6 @@ import mixel.manifest.ManifestOuterClass;
 import mixel.manifest.asset.RenderTargetOuterClass;
 import mixel.manifest.info.InfoOuterClass;
 import com.elfmcys.ysm.task.TaskContext;
-import com.elfmcys.ysm.util.ProtoBytes;
 import com.elfmcys.ysm.util.ProtoUtil;
 import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
 import org.jetbrains.annotations.Nullable;

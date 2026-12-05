@@ -2,7 +2,6 @@ package com.elfmcys.ysm.init;
 
 import com.elfmcys.ysm.YesSteveModel;
 import net.minecraft.resources.Identifier;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 

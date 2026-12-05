@@ -8,7 +8,6 @@ import com.elfmcys.ysm.molang.runtime.ExecutionContext;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
-import net.minecraft.world.effect.MobEffect;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.resources.Identifier;

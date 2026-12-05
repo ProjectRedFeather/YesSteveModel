@@ -1,7 +1,6 @@
 package com.elfmcys.ysm.client.gui;
 
 import com.elfmcys.ysm.capability.ClientAnimatableCache;
-import com.elfmcys.ysm.client.event.RegisterEntityRenderersEvent;
 import com.elfmcys.ysm.util.RenderUtil;
 import com.elfmcys.ysm.init.ModAttachments;
 import com.elfmcys.ysm.client.gui.button.CatalogModelButton;
@@ -25,7 +24,6 @@ import com.elfmcys.ysm.task.TaskScope;
 import com.elfmcys.ysm.fabric.FabricEnv;
 import com.elfmcys.ysm.util.ModelIdUtil;
 import com.elfmcys.ysm.util.InputConstantsCompat;
-import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -33,7 +31,6 @@ import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
