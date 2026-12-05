@@ -44,9 +44,6 @@ loom {
             runDir 'run/client_a'
             vmArg '-XX:+IgnoreUnrecognizedVMOptions'
             vmArg '-XX:+AllowEnhancedClassRedefinition'
-            // 临时调试：自动进入存档（验证后删除）
-            programArg '--quickPlaySingleplayer'
-            programArg 'New World'
         }
         server {
             server()

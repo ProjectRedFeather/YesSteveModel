@@ -33,3 +33,11 @@ forge*changelog.txt
 
 # dark past
 hs_err_pid*
+
+# local debug artifacts
+/b[0-9]*.log
+/runclient*.log
+replay_pid*.log
+/compile_*.txt
+/YesSteveModel.zip
+/.workbuddy/
